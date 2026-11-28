@@ -3,11 +3,13 @@
 
 """The XPath parser opm evaluates ODD expressions with.
 
-XPath 3.1 as elementpath implements it, with three changes: ``fn:id()`` answers
+XPath 3.1 as elementpath implements it, with four changes: ``fn:id()`` answers
 from a per-document index instead of walking the whole document on every call,
-a lookup may start a path (``$parameters?root/ancestor::TEI``), and paths
+a lookup may start a path (``$parameters?root/ancestor::TEI``), paths
 return their nodes in document order (see
-[`_PathOperatorMixin`][opm.runtime.xpath_parser._PathOperatorMixin]).
+[`_PathOperatorMixin`][opm.runtime.xpath_parser._PathOperatorMixin]), and
+``doc()`` accepts a node, such as ``doc(@href)`` (see
+[`_AtomizedUriMixin`][opm.runtime.xpath_parser._AtomizedUriMixin]).
 elementpath visits every node of the target document for each lookup, which on
 register-heavy editions — ``id($key, collection(...))`` in a predicate or param
 — dominated whole runs. ODDs are shared with TEI Publisher, so the fix has to
@@ -27,7 +29,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
-from elementpath.datatypes import Id
+from elementpath.datatypes import Id, UntypedAtomic
 from elementpath.xpath31.xpath31_parser import XPath31Parser
 from elementpath.xpath_context import XPathSchemaContext
 from elementpath.xpath_nodes import DocumentNode, ElementNode, EtreeElementNode, XPathNode
@@ -181,6 +183,32 @@ for _symbol in ('/', '//'):
     _base = OpmXPathParser.symbol_table[_symbol]
     OpmXPathParser.symbol_table[_symbol] = type(
         _base.__name__, (_PathOperatorMixin, _base), {'__module__': __name__},
+    )
+del _symbol, _base
+
+
+class _AtomizedUriMixin:
+    """``doc()`` and ``doc-available()`` atomizing their argument, as XPath requires.
+
+    The parameter is ``xs:string?``, so a node is atomized and an untyped value
+    cast to a string. elementpath rejects a node with ``XPTY0004`` and an
+    untyped value with ``FODC0002``, which breaks ``doc(@href)`` — the usual
+    way an ODD follows an ``xi:include`` or a ``@target``.
+    """
+
+    def get_argument(self, context: Any, index: int = 0, *args: Any, **kwargs: Any) -> Any:
+        item = super().get_argument(context, index, *args, **kwargs)  # type: ignore[misc]
+        if isinstance(item, XPathNode):
+            return item.string_value
+        if isinstance(item, UntypedAtomic):
+            return str(item)
+        return item
+
+
+for _symbol in ('doc', 'doc-available'):
+    _base = OpmXPathParser.symbol_table[_symbol]
+    OpmXPathParser.symbol_table[_symbol] = type(
+        _base.__name__, (_AtomizedUriMixin, _base), {'__module__': __name__},
     )
 del _symbol, _base
 OpmXPathParser.build()
