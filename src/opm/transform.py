@@ -317,6 +317,7 @@ def project_xpath_env(
         variables=dict(config.xpath_variables),
         namespaces=dict(config.xpath_namespaces),
         extensions=config.extensions,
+        document_roots=config.document_roots,
     )
 
 

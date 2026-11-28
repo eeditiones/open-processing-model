@@ -175,7 +175,9 @@ def _config_hint(code: str, message: str) -> tuple[str, str] | None:
             )
         return (
             'document',
-            'doc() could not load a document; list it under [transform] documents in opm.toml.',
+            'doc() could not load a document; check the path, or, if it lies outside the '
+            'project directory, add its directory to [transform] document_roots in opm.toml '
+            '(or list the file under [transform] documents).',
         )
     return None
 

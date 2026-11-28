@@ -108,6 +108,47 @@ def test_doc_function_uses_configured_documents_and_input_base_uri(tmp_path) -> 
     assert env.select(root, 'doc-available("lookup.xml")') is True
 
 
+def test_doc_function_loads_files_under_document_roots_on_demand(tmp_path) -> None:
+    project = tmp_path / 'project'
+    chapters = tmp_path / 'vol-01'
+    outside = tmp_path / 'other'
+    for d in (project, chapters, outside):
+        d.mkdir()
+    master = project / 'master.xml'
+    master.write_text(
+        '<corpus xmlns:xi="http://www.w3.org/2001/XInclude">'
+        '<xi:include href="../vol-01/b.xml"/><xi:include href="../vol-01/a.xml"/></corpus>',
+        encoding='utf-8',
+    )
+    (chapters / 'a.xml').write_text('<ch xml:id="x1"><t>A</t></ch>', encoding='utf-8')
+    (chapters / 'b.xml').write_text('<ch xml:id="x1"><t>B</t></ch>', encoding='utf-8')
+    (outside / 'c.xml').write_text('<ch><t>C</t></ch>', encoding='utf-8')
+    (project / 'broken.xml').write_text('<ch>', encoding='utf-8')
+    (project / 'opm.toml').write_text(
+        '[transform]\ndocument_roots = ["../vol-01"]\n', encoding='utf-8',
+    )
+
+    cfg = load_project_config(project / 'opm.toml')
+    root = etree.parse(str(master)).getroot()
+    env = XPathEnvironment(base_uri=master.resolve().as_uri(), document_roots=cfg.document_roots)
+
+    assert env.evaluate(
+        root,
+        'for $i in //*:include return doc($i/@href)//t/string()',
+    ) == ['B', 'A']
+    # Each file keeps its own tree, so ids stay unique per chapter.
+    assert env.select(root, 'id("x1", doc("../vol-01/a.xml"))/t/string()') == 'A'
+    assert env.select(root, 'document-uri(root(doc("../vol-01/b.xml")//t))') == (
+        (chapters / 'b.xml').resolve().as_uri()
+    )
+    assert env.select(root, 'doc-available("../other/c.xml")') is False
+    assert env.select(root, 'doc-available("broken.xml")') is False
+    assert env.select(root, 'doc-available("missing.xml")') is False
+    assert XPathEnvironment(base_uri=master.resolve().as_uri()).select(
+        root, 'doc-available("../vol-01/a.xml")',
+    ) is False
+
+
 def test_transform_file_passes_configured_documents_to_doc_function(tmp_path) -> None:
     main_path = tmp_path / 'main.xml'
     lookup_path = tmp_path / 'lookup.xml'

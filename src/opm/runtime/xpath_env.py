@@ -28,7 +28,10 @@ from __future__ import annotations
 
 from contextvars import ContextVar
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
+from urllib.parse import unquote, urlparse
+from urllib.request import url2pathname
 
 import elementpath
 from elementpath import XPathContext
@@ -36,6 +39,8 @@ from elementpath.tree_builders import get_node_tree
 from elementpath.xpath_nodes import XPathNode
 from elementpath.xpath31.xpath31_parser import XPath31Parser
 from lxml import etree
+
+from opm.xml_parser import parse as parse_xml
 
 from . import source_map
 from .xpath_diagnostics import record_xpath_error
@@ -264,7 +269,7 @@ class DocumentCache:
     long as the cache — and with it the run's environment — exists.
     """
 
-    __slots__ = ('trees', 'parameter_maps', 'id_indexes', 'context_maps')
+    __slots__ = ('trees', 'parameter_maps', 'id_indexes', 'context_maps', 'on_demand', 'on_demand_roots')
 
     def __init__(self) -> None:
         self.trees: dict[tuple, Any] = {}
@@ -274,6 +279,11 @@ class DocumentCache:
         self.context_maps: dict[tuple, tuple] = {}
         # Keyed by id() of the root node, which the entry keeps alive.
         self.id_indexes: dict[int, tuple[XPathNode, IdIndex]] = {}
+        # Documents doc() loaded from disk on first use (see
+        # XPathEnvironment.load_on_demand), by URI; None marks a failed load.
+        self.on_demand: dict[str, Any] = {}
+        # The same documents by id() of their root element, for wrapped().
+        self.on_demand_roots: dict[int, Any] = {}
 
     def tree(self, doc_root: etree._Element, base_uri: str | None):
         key = (doc_root, base_uri)
@@ -282,6 +292,37 @@ class DocumentCache:
             hit = get_node_tree(doc_root.getroottree(), uri=base_uri)  # type: ignore[arg-type]
             self.trees[key] = hit
         return hit
+
+
+class OnDemandDocuments(dict):
+    """The ``documents`` map of an XPathContext, loading missing files on lookup.
+
+    elementpath's ``doc()`` and ``doc-available()`` only look their URI up in
+    ``context.documents``. A miss lands in ``__missing__``, which asks the
+    environment to load the file; a ``KeyError`` from there is what elementpath
+    turns into ``FODC0002`` (or ``false`` for ``doc-available()``).
+    """
+
+    __slots__ = ('_env',)
+
+    def __init__(self, items: dict[str, Any], env: XPathEnvironment) -> None:
+        super().__init__(items)
+        self._env = env
+
+    def __missing__(self, uri: str) -> Any:
+        doc = self._env.load_on_demand(uri)
+        if doc is None:
+            raise KeyError(uri)
+        self[uri] = doc
+        return doc
+
+
+def _file_path(uri: str) -> Path | None:
+    """The local path of a ``file:`` URI, else ``None``."""
+    parsed = urlparse(uri)
+    if parsed.scheme != 'file' or parsed.netloc not in ('', 'localhost'):
+        return None
+    return Path(url2pathname(unquote(parsed.path)))
 
 
 # ── the environment ──────────────────────────────────────────────────────────
@@ -306,11 +347,14 @@ class XPathEnvironment:
         parameters: Bound as ``$parameters``.
         root: Bound as ``$parameters?root``. ``None`` binds the document element
             of the context node, unless *parameters* has a ``root`` of its own.
+        document_roots: Directories ``doc()`` may load files from on first
+            use, beyond those in *documents*. Empty (the default) allows
+            only the documents given.
         cache: Shared document caches; a fresh one by default.
     """
 
     __slots__ = (
-        'base_uri', 'documents', 'collections', 'variables',
+        'base_uri', 'documents', 'collections', 'variables', 'document_roots',
         'project_namespaces', 'odd_namespaces', 'extensions', 'parameters', 'root',
         '_cache', '_ext_fp', '_ns_key', '_params_key', '_loaded',
     )
@@ -326,12 +370,14 @@ class XPathEnvironment:
         extensions=None,
         parameters: dict[str, Any] | None = None,
         root: etree._Element | None = None,
+        document_roots=(),
         cache: DocumentCache | None = None,
     ) -> None:
         self.base_uri = base_uri or None
         self.documents: dict[str, Any] = documents or {}
         self.collections: dict[str, list] = collections or {}
         self.variables: dict[str, Any] = dict(variables) if variables else {}
+        self.document_roots: tuple[Path, ...] = tuple(Path(r).resolve() for r in document_roots)
         self.project_namespaces: dict[str, str] = dict(namespaces) if namespaces else {}
         self.odd_namespaces: dict[str, str] = {}
         self.extensions = normalize_extensions(extensions)
@@ -403,9 +449,38 @@ class XPathEnvironment:
         """
         root = node.getroottree().getroot()
         loaded = self._loaded_documents().get(id(root))
+        if loaded is None:
+            loaded = self._cache.on_demand_roots.get(id(root))
         if loaded is not None:
             return loaded
         return self._cache.tree(root, self.base_uri)
+
+    def load_on_demand(self, uri: str) -> Any:
+        """The document ``doc(uri)`` names, parsed and wrapped once per run.
+
+        Only local files inside one of [`document_roots`][opm.runtime.xpath_env.XPathEnvironment]
+        are read; ``None`` for anything else, or for a file that does not
+        parse. Unlike ``[transform] documents``, nothing is loaded until an
+        expression asks for it, so a master file can reach every chapter of a
+        volume through ``doc(@href)`` without each being configured.
+        """
+        cache = self._cache.on_demand
+        if uri in cache:
+            return cache[uri]
+        doc = None
+        path = _file_path(uri) if self.document_roots else None
+        if path is not None:
+            path = path.resolve()
+            if path.is_file() and any(path.is_relative_to(r) for r in self.document_roots):
+                try:
+                    tree = parse_xml(str(path))
+                except (OSError, etree.XMLSyntaxError):
+                    tree = None
+                if tree is not None:
+                    doc = get_node_tree(tree, None, uri)
+                    self._cache.on_demand_roots[id(tree.getroot())] = doc
+        cache[uri] = doc
+        return doc
 
     def _loaded_documents(self) -> dict[int, Any]:
         """The ``doc()`` and ``collection()`` documents by their root element's id."""
@@ -514,16 +589,21 @@ class XPathEnvironment:
         The cached entry holds the maps it was built from, so the id()s in its
         key cannot be reused while it exists.
         """
-        key = (id(self.documents), id(self.collections), view_tree_root, self.base_uri)
+        key = (
+            id(self.documents), id(self.collections), view_tree_root, self.base_uri,
+            self.document_roots,
+        )
         hit = self._cache.context_maps.get(key)
         if hit is not None:
             return hit[0], hit[1]
         documents: dict[str, Any] | None = None
-        if self.documents or view_tree_root is not None:
+        if self.documents or view_tree_root is not None or self.document_roots:
             documents = {
                 uri: get_node_tree(doc, {}, uri) if doc is not None else doc
                 for uri, doc in self.documents.items()
             }
+            if self.document_roots:
+                documents = OnDemandDocuments(documents, self)
             if view_tree_root is not None:
                 documents.setdefault(self.base_uri or '', self.wrapped(view_tree_root))
         collections: dict[str, list] | None = None

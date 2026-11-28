@@ -879,6 +879,12 @@ class ProjectConfig:
     footnotes themselves, so it has no effect on the others.
     """
     xpath_documents: tuple[Path, ...] = ()
+    document_roots: tuple[Path, ...] = ()
+    """Directories ``doc()`` may open any XML file in, loaded on first use.
+
+    The project directory, plus ``[transform] document_roots``. Files listed
+    in ``[transform] documents`` are loaded up front wherever they are.
+    """
     xpath_collections: tuple[CollectionConfig, ...] = ()
     """Collections addressable from XPath via ``fn:collection`` (``[[transform.collections]]``)."""
     xpath_variables: dict[str, Any] = field(default_factory=dict)
@@ -1119,6 +1125,18 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
         )
     xpath_documents = tuple(config_path.parent / str(path) for path in raw_xpath_documents)
 
+    raw_document_roots = transform.get('document_roots', [])
+    if isinstance(raw_document_roots, str):
+        raw_document_roots = [raw_document_roots]
+    elif not isinstance(raw_document_roots, list):
+        raise ValueError(
+            'opm.toml: transform.document_roots must be a string or list of strings',
+        )
+    document_roots = (
+        config_path.parent,
+        *(config_path.parent / str(path) for path in raw_document_roots),
+    )
+
     raw_collections = transform.get('collections', [])
     if isinstance(raw_collections, dict):
         raw_collections = [raw_collections]
@@ -1288,6 +1306,7 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
         extensions=extensions,
         footnote_order=footnote_order,
         xpath_documents=xpath_documents,
+        document_roots=document_roots,
         xpath_collections=tuple(collections),
         xpath_variables=xpath_variables,
         xpath_namespaces=xpath_namespaces,

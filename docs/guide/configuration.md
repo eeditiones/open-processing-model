@@ -20,8 +20,13 @@ profiles = ["edition-navigation"]
 [transform]
 # Default ODD for every output mode (compiled on demand)
 odd = "odd/my-customisation.odd"
-# XML documents available to XPath doc(); paths are relative to this config file
+# XML documents loaded up front for XPath doc(), such as registers that most
+# pages look things up in; paths are relative to this config file
 documents = ["data/authority.xml", "data/lookup.xml"]
+# doc() can also open any other XML file in this project's folder, read the
+# first time an expression asks for it. List further folders here to allow
+# files outside the project, e.g. the chapters a master file points to.
+document_roots = ["../texts"]
 # Orders each run's footnotes before they are placed, for the output modes that
 # place them (web, markdown). See the Footnotes guide.
 footnote_order = "opm.runtime.footnote_order.labelled_first"
@@ -112,7 +117,7 @@ index_title = "Correspondence"
 | `[project]` | `pythonpath` additions so local extension modules import; `profiles` to switch on | [Extension modules](xpath-extensions.md), [Profiles](profiles.md) |
 | `[context.features.<name>]` | Settings of a profile | [Profiles](profiles.md) |
 | `[[transform.extensions]]` | Extension modules with their own prefix and custom behaviours (`module`, `prefix`, `namespace`, `output`) | [Extension modules](xpath-extensions.md) |
-| `[transform]` | Shared settings (`odd`, `documents`, `footnote_order`, `parameters`, base `css`) | [Output formats](output-formats.md), [ODD `$parameters`](odd-files.md#parameters), [Footnotes](footnotes.md), [Templates & CSS](templates-and-css.md#adding-custom-css) |
+| `[transform]` | Shared settings (`odd`, `documents`, `document_roots`, `footnote_order`, `parameters`, base `css`) | [Output formats](output-formats.md), [ODD `$parameters`](odd-files.md#parameters), [Footnotes](footnotes.md), [Templates & CSS](templates-and-css.md#adding-custom-css) |
 | `[transform.web]` | Optional web-only `odd` override, HTML `template` and its `assets` | [Templates & CSS](templates-and-css.md), [Assets](assets.md) |
 | `[transform.print]` | Optional print `odd` and HTML `template` | [Output formats](output-formats.md#print-paged-media) |
 | `[transform.epub]` | Optional EPUB `odd`, `css` and `skip_title` | [Output formats](output-formats.md#epub) |
