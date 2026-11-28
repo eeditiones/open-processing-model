@@ -202,6 +202,42 @@ def test_opm_output_prefix_matches_web_mode_in_document_order(tmp_path: Path) ->
     assert 'pmf.paragraph' not in src
 
 
+def test_stylesheet_leaves_out_models_the_output_never_reaches(tmp_path: Path) -> None:
+    """Rules of shadowed models and of sequences for other outputs are not emitted."""
+    from opm.odd_compiler import compile_odd
+
+    odd = tmp_path / 'reach.odd'
+    odd.write_text(
+        '<?xml version="1.0"?>\n'
+        '<TEI xmlns="http://www.tei-c.org/ns/1.0">'
+        '<teiHeader><fileDesc><titleStmt><title>t</title></titleStmt>'
+        '<publicationStmt><p>p</p></publicationStmt>'
+        '<sourceDesc><p>s</p></sourceDesc></fileDesc></teiHeader>'
+        '<text><body>'
+        '<schemaSpec ident="x" ns="http://www.tei-c.org/ns/1.0">'
+        '<elementSpec ident="pb" mode="change">'
+        '<model output="epub" behaviour="omit"/>'
+        '<model behaviour="break"><outputRendition>color: grey;</outputRendition></model>'
+        '</elementSpec>'
+        '<elementSpec ident="hi" mode="change">'
+        '<modelSequence output="epub" predicate="@rend">'
+        '<model behaviour="inline"><outputRendition>color: red;</outputRendition></model>'
+        '</modelSequence>'
+        '<model behaviour="inline"><outputRendition>color: blue;</outputRendition></model>'
+        '</elementSpec>'
+        '</schemaSpec>'
+        '</body></text></TEI>',
+        encoding='utf-8',
+    )
+    epub = compile_odd(str(odd), output_mode='epub')
+    web = compile_odd(str(odd), output_mode='web')
+    assert '.tei-pb2 { color: grey; }' not in epub
+    assert '.tei-pb2 { color: grey; }' in web
+    assert '.tei-hi1 { color: red; }' in epub
+    assert '.tei-hi1 { color: red; }' not in web
+    assert '.tei-hi2 { color: blue; }' in epub and '.tei-hi2 { color: blue; }' in web
+
+
 def test_opm_output_prefix_ignored_for_other_compile_modes(tmp_path: Path) -> None:
     from opm.odd_compiler import compile_odd
 

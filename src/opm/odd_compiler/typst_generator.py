@@ -12,13 +12,12 @@ from lxml import etree
 from opm.runtime.output_functions import XML_ID
 
 from .css_generator import (
-    _all_models_in_spec,
     _collect_tagsdecl_renditions,
-    _model_matches_output_mode,
     _model_ordinal,
     _normalize_css_body,
     _sanitize_ident,
 )
+from .codegen import reachable_models
 from .parse_odd import ParsedOdd, iter_element_specs
 
 TEI_NS = 'http://www.tei-c.org/ns/1.0'
@@ -205,9 +204,7 @@ def collect_odd_generated_typst(
         if not ident or ident in ('*', 'text()'):
             continue
         san = _sanitize_ident(ident)
-        for model_el in _all_models_in_spec(spec):
-            if not _model_matches_output_mode(model_el, output_mode):
-                continue
+        for model_el in reachable_models(spec, output_mode):
             rends = model_el.findall(f'{{{TEI_NS}}}outputRendition')
             if not rends:
                 continue
