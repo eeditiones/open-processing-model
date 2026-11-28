@@ -351,6 +351,30 @@ def test_strip_footnotes_leaves_the_tail_behind() -> None:
     assert 'the note' not in body.replace('after the note', '')
 
 
+def test_footnotes_link_back_to_their_first_citation() -> None:
+    """For readers that show the footnotes section instead of popups."""
+    from opm.epub import assemble_xhtml
+
+    src = etree.fromstring(
+        f'<div xmlns="{XHTML_NS}" xmlns:epub="http://www.idpf.org/2007/ops"><p>'
+        'text<a epub:type="noteref" href="#fn1">1</a>'
+        '<aside epub:type="footnote" id="fn1"><div class="fn-body">'
+        '<span class="fn-number">1</span> the note</div></aside>'
+        ' again<a epub:type="noteref" href="#fn1">1</a>'
+        ' <a epub:type="noteref" href="#fn2">word</a>'
+        '<aside epub:type="footnote" id="fn2"><div class="fn-body">reading</div></aside>'
+        '</p></div>'
+    )
+    doc = assemble_xhtml('t', 'de', [src])
+    ns = {'h': XHTML_NS}
+    refs = doc.xpath('//h:a[@href="#fn1"]', namespaces=ns)
+    assert refs[0].get('id') == 'ref-fn1' and refs[1].get('id') is None
+    back = doc.xpath('//h:aside[@id="fn1"]//h:span[@class="fn-number"]/h:a', namespaces=ns)
+    assert [(a.get('href'), a.text, a.get('role')) for a in back] == [('#ref-fn1', '1', 'doc-backlink')]
+    alt = doc.xpath('//h:aside[@id="fn2"]//h:a', namespaces=ns)
+    assert [(a.get('href'), a.text) for a in alt] == [('#ref-fn2', '↩')]
+
+
 def test_register_entry_models_stay_flat_in_epub() -> None:
     """A register entry becomes one footnote: no aside or paragraph nested inside it."""
     tei_ns = 'http://www.tei-c.org/ns/1.0'
@@ -427,6 +451,17 @@ def test_rendered_heading_stops_at_the_body_proper() -> None:
         '</div>'
     )
     assert _rendered_heading_text([body]) == 'Transcription (la)'
+
+
+def test_rendered_heading_skips_page_markers_before_the_heading() -> None:
+    """A chapter opening on a printed page number is still named by its heading."""
+    body = etree.fromstring(
+        f'<div xmlns="{XHTML_NS}" xmlns:epub="http://www.idpf.org/2007/ops"><div class="chapter">'
+        '<span class="tei-pb">|</span><span epub:type="pagebreak" id="page7">7</span>'
+        '<div class="tei-body"><h2>VORWORT</h2><p>Eduard Thurneysen erinnerte</p></div>'
+        '</div></div>'
+    )
+    assert _rendered_heading_text([body]) == 'VORWORT'
 
 
 def test_rendered_heading_absent_when_the_chapter_opens_with_text() -> None:

@@ -85,18 +85,25 @@ h2 { margin: 1.6em 0 0.6em; font-size: 1.35em; }
 h3 { margin: 1.4em 0 0.5em; font-size: 1.15em; }
 h4, h5, h6 { margin: 1.2em 0 0.4em; font-size: 1em; }
 
-/* A chapter opens on a fresh page — no leading whitespace above its title,
-   however deeply the ODD wrapped it. Also cancel the common reader default
-   ``break-before: page`` on h1: each spine item is already a new chapter, so
-   that default inserts a blank page before the heading (e.g. between
-   transcription and translation when both start with an h1). */
-body > h1:first-child,
-body > h2:first-child,
-body > :first-child h1:first-child,
-body > :first-child h2:first-child {
-    margin-top: 0;
+/* Cancel the common reader default ``break-before: page`` on h1: each spine
+   item is already a new chapter, so that default inserts a blank page before
+   the heading (e.g. between transcription and translation when both start
+   with an h1). */
+h1, h2 {
     page-break-before: auto;
     break-before: auto;
+}
+
+/* A chapter opens on a fresh page — no leading whitespace above its title,
+   however deeply the ODD wrapped it. Only the heading at the very top: it and
+   every element around it up to <body> are first children. A heading that
+   merely opens a later division keeps its margin, which is what sets a new
+   section off from the text before it. */
+body > h1:first-child,
+body > h2:first-child,
+body h1:first-child:not(body :not(:first-child) h1),
+body h2:first-child:not(body :not(:first-child) h2) {
+    margin-top: 0;
 }
 
 .doc-title { font-size: 1.9em; }

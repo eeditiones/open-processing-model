@@ -237,6 +237,18 @@ def _has_text(el: etree._Element) -> bool:
     return bool(' '.join(el.itertext()).strip())
 
 
+def _is_marker(el: etree._Element) -> bool:
+    """A page number or note marker, which a chapter may open with before its heading.
+
+    Either opm's own ``epub:type`` markers or whatever the ODD renders for a
+    TEI ``pb`` (``tei-pb`` class): editions mark the printed page at the very
+    start of a chapter, ahead of the heading that names it.
+    """
+    if el.get(EPUB_TYPE) in _NOT_HEADING_TEXT:
+        return True
+    return 'tei-pb' in (el.get('class') or '').split()
+
+
 def _collect_opening_headings(el: etree._Element, parts: list[str]) -> bool:
     """Gather the headings *el* opens with; return False at the body proper."""
     if el.text and el.text.strip():
@@ -244,7 +256,9 @@ def _collect_opening_headings(el: etree._Element, parts: list[str]) -> bool:
     for child in el:
         if not isinstance(child.tag, str):
             continue
-        if _local(child) in HEADING_TAGS:
+        if _is_marker(child):
+            pass
+        elif _local(child) in HEADING_TAGS:
             text = _heading_text(child)
             if text:
                 parts.append(text)
@@ -271,7 +285,7 @@ def _rendered_heading_text(nodes: Sequence[etree._Element]) -> str | None:
     """
     parts: list[str] = []
     for node in nodes:
-        if not isinstance(node.tag, str):
+        if not isinstance(node.tag, str) or _is_marker(node):
             continue
         if _local(node) in HEADING_TAGS:
             text = _heading_text(node)
@@ -507,7 +521,64 @@ def assemble_xhtml(
         section.set(EPUB_TYPE, 'footnotes')
         for fn in footnotes:
             section.append(fn)
+        _link_notes_back(html)
     return html
+
+
+def _link_notes_back(html: etree._Element) -> None:
+    """Link each footnote back to the place that cites it.
+
+    Readers that show footnotes as popups hide the footnotes section, so the
+    link is never seen there. Readers that do not (Adobe Digital Editions and
+    many smaller apps) show the notes at the end of the chapter, where the
+    reader otherwise has no way back to the text. The note's number becomes
+    the link; a note without one (an alternate reading) gets a trailing ``↩``.
+    A note cited more than once links back to its first citation.
+    """
+    first_ref: dict[str, etree._Element] = {}
+    for ref in html.iter(f'{{{XHTML_NS}}}a'):
+        href = ref.get('href') or ''
+        if ref.get(EPUB_TYPE) == 'noteref' and href.startswith('#'):
+            first_ref.setdefault(href[1:], ref)
+    used = {el.get('id') for el in html.iter() if el.get('id')}
+    for aside in list(html.iter(f'{{{XHTML_NS}}}aside')):
+        note_id = aside.get('id')
+        ref = first_ref.get(note_id or '')
+        if ref is None or not _is_footnote_aside(aside):
+            continue
+        ref_id = ref.get('id')
+        if not ref_id:
+            ref_id = f'ref-{note_id}'
+            n = 2
+            while ref_id in used:
+                ref_id = f'ref-{note_id}-{n}'
+                n += 1
+            used.add(ref_id)
+            ref.set('id', ref_id)
+        link = etree.Element(f'{{{XHTML_NS}}}a')
+        link.set('href', f'#{ref_id}')
+        link.set('role', 'doc-backlink')
+        link.set('class', 'fn-backlink')
+        number = next(
+            (el for el in aside.iter(f'{{{XHTML_NS}}}span')
+             if 'fn-number' in (el.get('class') or '').split()),
+            None,
+        )
+        if number is not None:
+            link.text = number.text
+            number.text = None
+            for child in list(number):
+                link.append(child)
+            number.append(link)
+        else:
+            link.text = '↩'
+            target = aside[-1] if len(aside) and isinstance(aside[-1].tag, str) else aside
+            if len(target):
+                last = target[-1]
+                last.tail = (last.tail or '') + ' '
+            else:
+                target.text = (target.text or '') + ' '
+            target.append(link)
 
 
 def _serialize_xhtml(doc: etree._Element) -> bytes:

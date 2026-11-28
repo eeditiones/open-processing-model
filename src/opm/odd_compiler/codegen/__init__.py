@@ -181,6 +181,50 @@ def _model_children(seq_or_grp, output_mode: str) -> list:
     return _filter_by_output_mode(kids, output_mode)
 
 
+def _selected_models(models: list) -> list:
+    """The alternatives among *models* the generated dispatch can ever pick.
+
+    Mirrors [`_emit_process_models`][opm.odd_compiler.codegen.python_generator.PythonGenerator]:
+    a first model without a predicate is the only one used; otherwise every
+    conditional model is tried in order, with the first unconditional one as
+    the fallback. *models* must already be filtered by output mode.
+    """
+    if not models:
+        return []
+    if not models[0].get('predicate'):
+        return [models[0]]
+    conds = [m for m in models if m.get('predicate')]
+    unconds = [m for m in models if not m.get('predicate')]
+    return conds + unconds[:1]
+
+
+def reachable_models(spec_el, output_mode: str) -> list:
+    """The ``model`` elements of *spec_el* that can render in *output_mode*.
+
+    Leaves out models for other outputs, including those inside a
+    ``modelSequence`` or ``modelGrp`` whose own ``@output`` excludes the mode,
+    and alternatives shadowed by an earlier model without a predicate. The CSS
+    and Typst generators use it so a stylesheet carries only rules the
+    output can match.
+    """
+    out: list = []
+
+    def walk(el) -> None:
+        loc = _local(el.tag)
+        if loc == 'model':
+            out.append(el)
+        elif loc == 'modelSequence':
+            for child in _model_children(el, output_mode):
+                walk(child)
+        elif loc == 'modelGrp':
+            for child in _selected_models(_model_children(el, output_mode)):
+                walk(child)
+
+    for top in _selected_models(_top_level_models(spec_el, output_mode)):
+        walk(top)
+    return out
+
+
 def _gather_params(model_el, *, default_content: str = '.') -> dict[str, str]:
     """Extract parameter names and values from a model element.
 
