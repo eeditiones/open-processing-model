@@ -66,7 +66,9 @@ page lists its notes in the order of their callouts.
   apparatus. See the [Footnotes](../../docs/guide/footnotes.md) guide.
 - **Lemma ranges.** A text-critical note sits at the end of the passage it
   comments on; `<anchor type="note"/>` marks where that passage begins. The
-  start shows as `a-`, the end as `-a`, and the footnote is labelled `a-a`.
+  ODD writes the markers: the `anchor` model shows `a-` at the start, the
+  `note` model passes `-a` as the label at the end, and in print the
+  footnote is listed as `a-a`.
 - **Headings.** `<head type="sub">` (the Bible passage under a section title)
   is set smaller and closer to the heading above.
 - **Breadcrumbs.** Each page shows the work, chapter, and current section.

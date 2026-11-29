@@ -532,22 +532,17 @@ def test_epub_labelled_note_keeps_its_label_and_the_running_number() -> None:
     assert aside_1[0][0].text == '1'
 
 
-def test_epub_lemma_range_markers() -> None:
-    """``a-`` at the anchor, ``-a`` at the note, ``a-a`` on the note itself."""
+def test_epub_note_label_is_shown_exactly_as_the_odd_passes_it() -> None:
+    """No lemma-range markers of opm's own: ``-b`` from the ODD stays ``-b``."""
     tei = 'http://www.tei-c.org/ns/1.0'
     root = etree.fromstring(
         f'<p xmlns="{tei}">x <anchor type="note" xml:id="r1"/>lemma'
         f'<note n="b" target="#r1" xml:id="nb">reading</note></p>'
     )
-    anchor, note = root[0], root[1]
-    pmf = EpubOutputFunctions()
-    config = _config()
-    (start,) = pmf.note(config, anchor, [], (), place='start', label='b')
-    ref, aside = pmf.note(config, note, [], 'reading', label='b')
-    assert start.text == 'b-'
-    assert start.get('href') == ref.get('href') == f'#{aside.get("id")}'
+    ref, aside = EpubOutputFunctions().note(_config(), root[1], [], 'reading', label='-b')
     assert ref.text == '-b'
-    assert aside[0][0].text == 'b-b'
+    assert ref.get('data-range') is None
+    assert aside[0][0].text == '-b'
 
 
 def test_epub_alternate_without_extra_content_stays_text() -> None:

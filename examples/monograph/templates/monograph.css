@@ -142,9 +142,9 @@
 
 .opm-reader-page .content .tei-note > a.note:hover { text-decoration: underline; }
 
-/* Lemma range: a- at the start (anchor), -a at the end (note). Same look as
-   other lettered apparatus markers. */
-.opm-reader-page .content .note-range-start > a.note {
+/* Lemma range: a- at the start (the ODD's anchor model), -a at the end (the
+   note). Same look as other lettered apparatus markers. */
+.opm-reader-page .content .note-range-start {
   margin-left: 0;
   padding: 0 0.1em;
   font-family: var(--font-serif);

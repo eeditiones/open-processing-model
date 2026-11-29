@@ -27,9 +27,12 @@ All notable changes to this project are documented here. The format follows
 - A `[[pages]]` entry with `path = "index.html"` replaces the generated collection index: the site's own landing page
 - Template expressions can read the project's documents and `[[transform.collections]]` with `doc()` and `collection()`
 - `opm templates list` and `opm templates show <name>` (`--header`, `--path`) list or display the default templates of opm without copying them into the project (`opm/layout.html.tpl`, `opm/defaults.toml`, `opm/opm-layout.css`, profile templates).
+- `doc()` opens any XML file in the project directory the first time an expression asks for it, without listing it under `[transform] documents`; `[transform] document_roots` adds further directories. A master file can reach its chapters through `doc(@href)` on each `xi:include`, each chapter keeping its own tree (and its own `xml:id`s)
+- EPUB footnotes link back to the place that cites them (`role="doc-backlink"`): the note's number, or a trailing ↩ for a note without one. Readers that show notes at the end of the chapter instead of as popups (Adobe Digital Editions and others) otherwise offer no way back
 
 ### Changed
 
+- The `note` behaviour shows its `label` exactly as the ODD passes it, as `pmf:note` in tei-publisher-lib does. opm no longer formats lemma ranges itself (`a-` … `-a`, `a-a` on the footnote, the `place="start"` convention, `data-range`): ODDs that want those markers write them, as the monograph example now does. The packaged `teipublisher.odd` drops its lemma-range `anchor` model and matches upstream again
 - A `/` in the value of `[chunking] document_name` now nests the document directory; it used to be replaced by `-`
 - `opm/base.html.tpl` writes `<pb-page>` only on pages built with web components; elsewhere it was an inert wrapper
 - Theme stylesheets are named `opm-theme-<name>.css`: `opm-theme-chapbook.css`, `opm-theme-handbook.css`, `opm-theme-journal.css`, which `opm init` copies beside the template of the same name. The monograph and Escher examples' design is the theme `opm-theme-paper.css` (formerly their `chapbook.css`)
@@ -39,6 +42,7 @@ All notable changes to this project are documented here. The format follows
 - The monograph and Escher design ("Der Römerbrief") hands its palette to the tokens and switches to dark through `theme.color_scheme` instead of its own `data-theme`; the docbook, monograph and Escher examples set `color_scheme = "auto"`
 - The Serafin example uses the packaged collection index (its parchment as the masthead picture) instead of its own, and its wordmark through `context.logo` instead of a logo override; `letter.css` is built on the design tokens
 - Shakespeare's facsimile column moved to its own `facsimile.css`, so its `chapbook.css` is the scaffold's again; the jats example's `journal.*` are the scaffold's
+- The stylesheet compiled from an ODD (CSS and Typst) carries only the renditions of models the output mode can reach: not those of a `modelSequence` or `modelGrp` whose `@output` excludes the mode, nor those after a model without a predicate
 
 ### Fixed
 
@@ -49,6 +53,9 @@ All notable changes to this project are documented here. The format follows
 - Breadcrumbs no longer inherit the toolbar's wide gap between items, and wrap even where an ODD stylesheet sets them `nowrap`
 - Focus rings in a coloured menubar take its text colour
 - The journal line in the journal masthead shows in the accent colour again
+- `doc()` and `doc-available()` accept a node, as XPath requires: `doc(@href)` failed with `XPTY0004` (elementpath does not atomize the argument)
+- EPUB chapter titles in the table of contents: a page number or note marker at the start of a chapter no longer hides the heading after it ("Untitled")
+- EPUB: only the heading at the very top of a chapter file loses its top margin; the baseline stylesheet took it from every heading that opens a division, so section titles sat close against the text before them
 
 ## [0.10.0] - 2026-10-29
 

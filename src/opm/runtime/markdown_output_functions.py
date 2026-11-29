@@ -17,8 +17,6 @@ from opm.runtime.output_functions import (
     ProcessingModelFunctions,
     apply_children_without_normalization,
     apply_pb_template,
-    is_lemma_range_note,
-    lemma_range_markers,
     literal_code_body,
     child_nodes,
     maybe_normalize_text,
@@ -414,18 +412,9 @@ class MarkdownOutputFunctions(ProcessingModelFunctions):
         [`footnote_order`][opm.runtime.context.RenderContext]
         hook to sort on. The hook decides the order of the definition block
         this writes out.
-
-        Lemma ranges still write the ``a-`` / ``-a`` markers into the text;
-        the definition is prefixed with ``a-a`` so the label survives
-        rendering.
         """
         label_s = param_str(label) or None
         place_s = param_str(place) or None
-        if place_s == 'start':
-            if not label_s:
-                return []
-            start_marker, _end, _fn = lemma_range_markers(label_s)
-            return [start_marker]
         # A stand-off lookup that found nothing is not a note.
         if not label_s and isinstance(content, (list, tuple)) and not content:
             return []
@@ -435,19 +424,12 @@ class MarkdownOutputFunctions(ProcessingModelFunctions):
         # As in HTML, the id falls back to its own counter so two labelled
         # notes without an ``xml:id`` cannot collide.
         safe_id = note_element_id(node, str(config.state.next_id()))
-        range_note = bool(label_s) and is_lemma_range_note(node)
-        if range_note:
-            _start, end_marker, fn_marker = lemma_range_markers(label_s)
-            ref = f'{end_marker}[^{safe_id}]'
-            prefix = f'{fn_marker} '
-        else:
-            ref = f'[^{safe_id}]'
-            prefix = ''
+        ref = f'[^{safe_id}]'
         buf: list = []
         config.apply_children(config, node, content, buf)
         body = _join_buf(buf).strip()
         config.state.add_note(
-            f'\n[^{safe_id}]: {prefix}{body}\n',
+            f'\n[^{safe_id}]: {body}\n',
             number=nr,
             label=label_s,
             anchor=safe_id,

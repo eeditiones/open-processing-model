@@ -220,8 +220,17 @@ a.noteref[data-n] {
   color: var(--entity);
 }
 
-a.noteref.note-range-start {
-  margin-left: 0;
+/* Lemma range: the a- the ODD's anchor model writes at the start of the
+   passage, in the voice of the lettered callouts. */
+.note-range-start {
+  padding: 0 0.1em;
+  font-family: var(--font-serif);
+  font-size: 0.65em;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--entity);
 }
 
 /* ── Notes ────────────────────────────────────────────────── */

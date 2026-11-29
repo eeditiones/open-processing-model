@@ -122,53 +122,27 @@ def test_unresolved_standoff_note_emits_nothing() -> None:
     assert config.state.note_counter == 0, 'no number was consumed either'
 
 
-def _lemma_range_doc(label: str = 'b') -> tuple[etree._Element, etree._Element]:
-    """Build ``<anchor type="note"/>…<note target="…">`` and return both ends."""
+def test_note_label_is_shown_exactly_as_the_odd_passes_it() -> None:
+    """Like ``pmf:note``: a lemma range's markers are the ODD's to format.
+
+    The note closing a range (``@target`` on an ``<anchor>``) gets no markers
+    of opm's own; ``'-' || @n`` in the ODD reads ``-b`` in text and footnote.
+    """
     tei = f'{{{TEI_NS}}}'
     root = etree.Element(f'{tei}p')
     anchor = etree.SubElement(root, f'{tei}anchor', {'type': 'note'})
     anchor.set(XML_ID, 'fn-b')
-    anchor.tail = 'lemma text'
-    note = etree.SubElement(root, f'{tei}note', {
-        'n': label,
-        'target': 'fn-b',
-        'type': 'textcritical',
-    })
+    note = etree.SubElement(root, f'{tei}note', {'n': 'b', 'target': 'fn-b'})
     note.set(XML_ID, 'nb')
     note.text = 'Apparatus'
-    return anchor, note
-
-
-def test_lemma_range_start_emits_opening_marker() -> None:
-    """``place="start"`` writes ``a-`` and links to the end note's footnote."""
     pmf = HtmlOutputFunctions()
     config = _config(pmf)
-    anchor, _note = _lemma_range_doc('b')
 
-    result = pmf.note(config, anchor, ['tei-anchor'], [], place='start', label='b')
-
-    assert len(result) == 1
-    span = result[0]
-    assert span.get('data-range') == 'start'
-    assert span.find('a').text == 'b-'
-    assert span.find('a').get('href') == '#fn_nb'
-    assert config.state.footnotes == []
-
-
-def test_lemma_range_end_uses_paired_markers() -> None:
-    """A note with ``@target`` on an anchor shows ``-a`` in text and ``a-a`` below."""
-    pmf = HtmlOutputFunctions()
-    config = _config(pmf)
-    _anchor, note = _lemma_range_doc('b')
-
-    ref = pmf.note(config, note, ['tei-note'], note, label=note.get('n'))[0]
+    ref = pmf.note(config, note, ['tei-note'], note, label='-b')[0]
 
     assert ref.find('a').text == '-b'
-    assert ref.get('data-range') == 'end'
-    footnote = config.state.footnotes[0]
-    assert footnote.label == 'b'
-    assert footnote.marker == 'b'
-    assert footnote.body.find('dt').text == 'b-b'
+    assert ref.get('data-range') is None
+    assert config.state.footnotes[0].body.find('dt').text == '-b'
 
 
 def test_markdown_note_records_the_label_for_a_hook() -> None:

@@ -16,11 +16,8 @@ from opm.runtime.output_functions import (
     add_lang_attrs,
     apply_pb_template,
     classes,
-    is_lemma_range_note,
-    lemma_range_markers,
     normalize,
     note_element_id,
-    note_for_anchor,
     param_str,
     child_nodes,
 )
@@ -233,19 +230,15 @@ class HtmlOutputFunctions(ProcessingModelFunctions):
         does — so CSS can tell a note carrying its own ``@n`` from one numbered
         by the running counter without parsing the marker back out.
 
-        Lemma ranges (``<anchor type="note"/>`` … ``<note target="…">``) show
-        ``a-`` at the start, ``-a`` at the end, and ``a-a`` on the footnote.
+        The label is shown exactly as the ODD passes it, in the text and on the
+        footnote, as ``pmf:note`` in tei-publisher-lib does: markers such as
+        ``a-`` … ``-a`` for a lemma range are the ODD's to format.
         """
         # An ODD param whose XPath selected nothing arrives as an empty
         # sequence, not as None — the stand-off ``anchor`` models look the note
         # up in a ``listAnnotation`` the document may not have.
         label_s = param_str(label) or None
         place_s = param_str(place) or None
-
-        # Start of a lemma range: the ODD passes place="start" and the label
-        # of the note that closes the range. Emit only the opening marker.
-        if place_s == 'start':
-            return self._lemma_range_start(config, node, cls, label_s)
 
         # Such a lookup that found neither content nor a label is not a note:
         # emit nothing rather than an empty numbered entry, and leave both
@@ -288,13 +281,9 @@ class HtmlOutputFunctions(ProcessingModelFunctions):
         # draw on the running counter — otherwise the two series of a critical
         # edition share one sequence and the numbered commentary skips every
         # value the lettered apparatus took (1, 3, 4, 7, …).
-        range_note = bool(label_s) and is_lemma_range_note(node)
         if label_s:
             counter = config.state.note_counter
-            if range_note:
-                _start, ref_marker, fn_marker = lemma_range_markers(label_s)
-            else:
-                ref_marker = fn_marker = label_s
+            ref_marker = fn_marker = label_s
         else:
             counter = config.state.next_note()
             ref_marker = fn_marker = str(counter)
@@ -305,8 +294,6 @@ class HtmlOutputFunctions(ProcessingModelFunctions):
         ref_span.set('class', classes(*cls))
         if label_s:
             ref_span.set('data-n', label_s)
-            if range_note:
-                ref_span.set('data-range', 'end')
         a = etree.SubElement(ref_span, 'a')
         a.set('class', 'note')
         a.set('rel', 'footnote')
@@ -318,8 +305,6 @@ class HtmlOutputFunctions(ProcessingModelFunctions):
         dl.set('id', f'fn_{safe_id}')
         if label_s:
             dl.set('data-n', label_s)
-            if range_note:
-                dl.set('data-range', 'end')
         dt = etree.SubElement(dl, 'dt')
         dt.set('class', 'fn-number')
         dt.text = fn_marker
@@ -340,29 +325,6 @@ class HtmlOutputFunctions(ProcessingModelFunctions):
             place=place_s,
             node=node,
         )
-        return [ref_span]
-
-    def _lemma_range_start(self, config, node, cls, label_s: str | None) -> PMResult:
-        """Opening marker of a lemma range (``a-``), linking to the end note."""
-        if not label_s:
-            return []
-        start_marker, _end, _fn = lemma_range_markers(label_s)
-        end_note = note_for_anchor(node)
-        if end_note is not None:
-            safe_id = note_element_id(end_note, str(config.state.next_id()))
-        else:
-            safe_id = note_element_id(node, str(config.state.next_id()))
-
-        ref_span = etree.Element('span')
-        ref_span.set('style', 'display:inline-block')
-        ref_span.set('class', classes(*cls, 'note-range-start'))
-        ref_span.set('data-n', label_s)
-        ref_span.set('data-range', 'start')
-        a = etree.SubElement(ref_span, 'a')
-        a.set('class', 'note')
-        a.set('rel', 'footnote')
-        a.set('href', f'#fn_{safe_id}')
-        a.text = start_marker
         return [ref_span]
 
     def cit(self, config, node, cls, content, source=None) -> PMResult:

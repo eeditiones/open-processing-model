@@ -321,10 +321,6 @@ body.print > title {
   content: none;
 }
 
-.footnote[data-n][data-range]::footnote-call {
-  content: none;
-}
-
 a[data-footnote-call] {
   display: none;
 }
@@ -370,11 +366,6 @@ a[data-footnote-call] {
   font-family: var(--font-serif);
   font-weight: 400;
   color: var(--entity);
-}
-
-/* Lemma range: listed as a-a, with a non-breaking hyphen. */
-.footnote[data-n][data-range="end"]::footnote-marker {
-  content: attr(data-n) "\2011" attr(data-n) "\2002";
 }
 
 /* The a- at the start of the passage. */

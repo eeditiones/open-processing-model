@@ -19,10 +19,7 @@ from opm.runtime.output_functions import (
     XML_ID,
     add_lang_attrs,
     classes,
-    is_lemma_range_note,
-    lemma_range_markers,
     normalize,
-    note_for_anchor,
     param_str,
 )
 
@@ -111,27 +108,20 @@ class EpubOutputFunctions(HtmlOutputFunctions):
     def note(self, config, node, cls, content, place=None, label=None) -> PMResult:
         """Emit an EPUB noteref + footnote aside (in-flow; packager may hoist).
 
-        Labels and lemma ranges follow
+        Labels follow
         [`HtmlOutputFunctions.note`][opm.runtime.html_output_functions.HtmlOutputFunctions.note]:
-        a note carrying its own ``@n`` shows that label and leaves the running
-        number alone, and a range reads ``a-`` … ``-a`` in the text and ``a-a``
-        on the note. The label is kept as ``data-n`` so a stylesheet can set the
-        two series apart.
+        a note carrying its own ``@n`` shows that label, exactly as the ODD
+        passes it, and leaves the running number alone. The label is kept as
+        ``data-n`` so a stylesheet can set the two series apart.
         """
+        _ = place
         label_s = param_str(label) or None
-        place_s = param_str(place) or None
-        if place_s == 'start':
-            return self._lemma_range_start(config, node, cls, label_s)
         # A lookup that found neither content nor a label is not a note.
         if not label_s and isinstance(content, (list, tuple)) and not content:
             return []
 
-        range_note = bool(label_s) and is_lemma_range_note(node)
         if label_s:
-            if range_note:
-                _start, ref_marker, fn_marker = lemma_range_markers(label_s)
-            else:
-                ref_marker = fn_marker = label_s
+            ref_marker = fn_marker = label_s
         else:
             ref_marker = fn_marker = str(config.state.next_note())
         fn_id = _epub_safe_id(node, config)
@@ -149,27 +139,9 @@ class EpubOutputFunctions(HtmlOutputFunctions):
         if label_s:
             for el in (ref, aside):
                 el.set('data-n', label_s)
-                if range_note:
-                    el.set('data-range', 'end')
         add_lang_attrs(aside, node)
         aside.append(_footnote_body(config, node, content, fn_marker))
         return [ref, aside]
-
-    def _lemma_range_start(self, config, node, cls, label_s: str | None) -> PMResult:
-        """Opening marker of a lemma range (``a-``), linking to the end note."""
-        if not label_s:
-            return []
-        start_marker, _end, _fn = lemma_range_markers(label_s)
-        end_note = note_for_anchor(node)
-        target = end_note if end_note is not None else node
-        ref = etree.Element('a', nsmap={'epub': EPUB_NS})
-        ref.set(EPUB_TYPE, 'noteref')
-        ref.set('href', f'#fn{_epub_safe_id(target, config)}')
-        ref.set('class', classes('noteref', *cls, 'note-range-start'))
-        ref.set('data-n', label_s)
-        ref.set('data-range', 'start')
-        ref.text = start_marker
-        return [ref]
 
     def alternate(self, config, node, cls, content, default, alternate, optional=None) -> PMResult:
         """Default reading as noteref; alternate body as footnote aside.

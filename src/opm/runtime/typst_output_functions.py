@@ -23,8 +23,6 @@ from opm.runtime.output_functions import (
     ProcessingModelFunctions,
     apply_children_without_normalization,
     apply_pb_template,
-    is_lemma_range_note,
-    lemma_range_markers,
     literal_code_body,
     child_nodes,
     maybe_normalize_text,
@@ -628,11 +626,6 @@ class TypstOutputFunctions(ProcessingModelFunctions):
         label_s = param_str(label)
         # Trailing ';' ends the code expression so a following ".Word" is
         # markup, not field access (``#footnote[n].Sciatis``).
-        if place_s == 'start':
-            if not label_s:
-                return []
-            start_marker, _end, _fn = lemma_range_markers(label_s)
-            return [start_marker]
         if place_s and place_s.lower() == 'margin':
             # Document shells define ``#marginnote``; finish cleanup will not stub it.
             if label_s:
@@ -640,15 +633,8 @@ class TypstOutputFunctions(ProcessingModelFunctions):
             return [f'#marginnote[{body}];']
         if label_s:
             # The source's own marker (`@n`: a, b, … for text-critical notes and
-            # 1, 2, … for commentary, say) instead of Typst's running number.
-            # A lemma-range note shows ``-a`` in the text and ``a-a`` in the
-            # footnote area.
-            if is_lemma_range_note(node):
-                _start, end_marker, fn_marker = lemma_range_markers(label_s)
-                marker = _typst_string_literal(fn_marker)
-                return [
-                    f'{end_marker}#footnote(numbering: (..) => {marker})[{body}];'
-                ]
+            # 1, 2, … for commentary, say) instead of Typst's running number,
+            # exactly as the ODD passes it.
             marker = _typst_string_literal(label_s)
             return [f'#footnote(numbering: (..) => {marker})[{body}];']
         return [f'#footnote[{body}];']

@@ -30,19 +30,12 @@
             <schemaSpec ident="monograph" start="TEI teiCorpus" source="teipublisher.odd">
                 <elementSpec ident="anchor" mode="change">
                     <model predicate="$parameters?mode=('toc', 'title', 'breadcrumb')" behaviour="omit"/>
-                    <model output="typst" predicate="@type = 'note'" behaviour="inline" cssClass="note-range-start">
-                        <desc>Typst: the opening marker (a-) as a styled superscript, like the
-                            web's lettered callouts; the note itself supplies -a.</desc>
-                        <param name="content" value="let $id := @xml:id return (root($parameters?root)//note[@target = $id or @target = '#' || $id])[1]/@n/string() || '-'"/>
-                    </model>
-                    <model predicate="@type = 'note'" behaviour="note">
+                    <model predicate="@type = 'note' and (let $id := @xml:id return exists(root($parameters?root)//note[@target = $id or @target = '#' || $id]))" behaviour="inline" cssClass="note-range-start">
                         <desc>Start of a lemma range: the text-critical note sits at the end of
-                            the passage with @target pointing here. Emit the opening marker
-                            (a-) only; the note at the end supplies -a and the a-a footnote
-                            label. This edition keeps notes inline, not in listAnnotation.</desc>
-                        <param name="place" value="'start'"/>
-                        <param name="label" value="let $id := @xml:id return (root($parameters?root)//note[@target = $id or @target = '#' || $id])[1]/@n/string()"/>
-                        <param name="content" value="()"/>
+                            the passage with @target pointing here. The anchor shows the opening
+                            marker (a-); the note shows -a. This edition keeps notes inline, not
+                            in listAnnotation.</desc>
+                        <param name="content" value="let $id := @xml:id return (root($parameters?root)//note[@target = $id or @target = '#' || $id])[1]/@n/string() || '-'"/>
                     </model>
                 </elementSpec>
                 <elementSpec ident="note" mode="change">
@@ -74,12 +67,14 @@
                         </model>
                         <model behaviour="note" cssClass="rb-apparatus">
                             <param name="place" value="@place"/>
-                            <param name="label" value="@n"/>
+                            <param name="label" value="let $t := replace(@target, '^#', '') return if ($t and root($parameters?root)//anchor[@xml:id = $t]) then @n || '‑' || @n else string(@n)"/>
                         </model>
                     </modelSequence>
                     <model behaviour="note">
+                        <desc>At the end of a lemma range (@target on an anchor) the callout
+                            reads -a; the anchor shows a-.</desc>
                         <param name="place" value="@place"/>
-                        <param name="label" value="@n"/>
+                        <param name="label" value="let $t := replace(@target, '^#', '') return if ($t and root($parameters?root)//anchor[@xml:id = $t]) then '-' || @n else string(@n)"/>
                     </model>
                 </elementSpec>
                 <elementSpec ident="body" mode="change">
