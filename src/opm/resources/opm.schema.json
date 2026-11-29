@@ -1,0 +1,402 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/eeditiones/open-processing-model/opm.schema.json",
+  "$comment": "SPDX-FileCopyrightText: 2026 e-editiones. SPDX-License-Identifier: CC0-1.0",
+  "title": "opm.toml",
+  "description": "Project configuration for the Open Processing Model. Relative paths resolve against the directory of opm.toml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "project": {
+      "description": "Python paths and profiles of the project.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pythonpath": {
+          "description": "Extra Python paths, relative to opm.toml, so the project's extension modules can be imported.",
+          "$ref": "#/definitions/stringOrList",
+          "default": ["."]
+        },
+        "profiles": {
+          "description": "Profiles to switch on: ready-made features such as registers, search or a facsimile viewer. `opm profile list` shows them.",
+          "$ref": "#/definitions/profileList"
+        }
+      }
+    },
+    "transform": { "$ref": "#/definitions/transform" },
+    "context": {
+      "description": "Free-form values handed to every template as `context`. TOML types are kept. A [transform.<type>.context] table overlays this per output type.",
+      "type": "object",
+      "properties": {
+        "site_name": { "description": "Title of the site, shown in the menu bar of opm's page layout.", "type": "string" },
+        "logo": { "description": "Logo shown in the menu bar, as a URL relative to the page.", "type": "string" },
+        "webcomponents_url": { "description": "URL of the TEI Publisher web components bundle, to serve it yourself or pin another version.", "type": "string" },
+        "menu": {
+          "description": "The menu bar of opm's page layout.",
+          "type": "object",
+          "properties": {
+            "items": {
+              "description": "Links in the menu bar, after the logo.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": { "description": "Text of the link.", "type": "string" },
+                  "url": { "description": "Target of the link.", "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "features": {
+          "description": "Settings of profiles, one table per profile: [context.features.<name>]. They override the defaults in the profile's opm-profile.toml.",
+          "type": "object",
+          "additionalProperties": { "type": "object" }
+        }
+      }
+    },
+    "chunking": {
+      "description": "How `opm chunk` splits documents into pages. A [chunking] table is one run; a [[chunking]] array declares several, run in order into one output directory.",
+      "anyOf": [
+        { "$ref": "#/definitions/chunkingRun" },
+        { "type": "array", "items": { "$ref": "#/definitions/chunkingRun" } }
+      ]
+    },
+    "pages": {
+      "description": "Auxiliary pages of the chunked site, written by `opm chunk` after the chunking runs: an about page, register overviews, one page per register entry.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/page" }
+    },
+    "index": { "$ref": "#/definitions/index" },
+    "document": {
+      "description": "Makes this project an `opm odd document` site.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": { "description": "The ODD, compiled spec document or Specs directory to document.", "type": "string" },
+        "lang": { "description": "xml:lang to prefer for gloss, desc and remarks.", "type": "string" }
+      }
+    },
+    "editor": {
+      "description": "Settings for editors (opm studio, ODDity). opm itself ignores them.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "description": "RELAX NG schema to check documents against when they have no <?xml-model?> of their own.", "type": "string" }
+      }
+    },
+    "web": { "$ref": "#/definitions/webSection", "deprecated": true, "description": "Deprecated: use [transform.web]." },
+    "print": { "$ref": "#/definitions/printSection", "deprecated": true, "description": "Deprecated: use [transform.print]." },
+    "epub": { "$ref": "#/definitions/epubSection", "deprecated": true, "description": "Deprecated: use [transform.epub]." },
+    "markdown": { "$ref": "#/definitions/typeSection", "deprecated": true, "description": "Deprecated: use [transform.markdown]." },
+    "docx": { "$ref": "#/definitions/docxSection", "deprecated": true, "description": "Deprecated: use [transform.docx]." },
+    "typst": { "$ref": "#/definitions/typstSection", "deprecated": true, "description": "Deprecated: use [transform.typst]." },
+    "json": { "$ref": "#/definitions/typeSection", "deprecated": true, "description": "Deprecated: use [transform.json]." }
+  },
+  "definitions": {
+    "stringOrList": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "profileList": {
+      "anyOf": [
+        { "$ref": "#/definitions/profileName" },
+        { "type": "array", "items": { "$ref": "#/definitions/profileName" } }
+      ]
+    },
+    "profileName": {
+      "type": "string",
+      "examples": ["edition-navigation", "iiif", "pagefind", "registers"]
+    },
+    "outputType": {
+      "type": "string",
+      "enum": ["web", "print", "epub", "markdown", "docx", "typst", "json", "json-web", "json-print", "json-epub", "json-markdown", "json-docx", "json-typst"]
+    },
+    "scalar": { "type": ["string", "number", "boolean"] },
+    "odd": { "description": "ODD for this output type, overriding [transform] odd.", "type": "string" },
+    "typeContext": {
+      "description": "Template context for this output type only, over [context].",
+      "type": "object"
+    },
+    "transform": {
+      "description": "Settings shared by every output type, and one table per type.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "description": "Default ODD for every output type, compiled on demand. Without one, the packaged teipublisher.odd is used.", "type": "string" },
+        "css": { "description": "Base rules compiled into the ODD stylesheet for every output type, replacing the packaged defaults. Design CSS belongs in [transform.web] assets.", "type": "string" },
+        "documents": {
+          "description": "XML documents loaded up front for XPath doc(), such as registers that most pages look things up in.",
+          "$ref": "#/definitions/stringOrList"
+        },
+        "document_roots": {
+          "description": "Further folders doc() may open any XML file in, read the first time an expression asks for it. The project folder is always allowed.",
+          "$ref": "#/definitions/stringOrList"
+        },
+        "footnote_order": {
+          "description": "Dotted path of a callable that orders each run's footnotes before they are placed (web, markdown).",
+          "type": "string",
+          "examples": ["opm.runtime.footnote_order.labelled_first"]
+        },
+        "xpath_extensions": {
+          "description": "Python modules whose functions the ODD calls as tp:…(). [[transform.extensions]] does the same and more.",
+          "$ref": "#/definitions/stringOrList"
+        },
+        "extensions": {
+          "description": "Python modules whose functions the ODD calls, one table each. A module may use its own prefix and define behaviours.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/extension" }
+        },
+        "collections": {
+          "description": "Documents returned by XPath collection() for a URI.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["uri"],
+            "properties": {
+              "uri": { "description": "Absolute URI matched against the argument of collection(), e.g. urn:registers.", "type": "string" },
+              "documents": { "description": "Files of the collection; an entry may be a glob such as data/*.xml.", "$ref": "#/definitions/stringOrList" }
+            }
+          }
+        },
+        "namespaces": {
+          "description": "Namespace prefixes for XPath written in the ODD, as prefix = URI.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "variables": {
+          "description": "Values of XPath variables. A key straight under this table is $name; a sub-table named after a prefix from [transform.namespaces] holds that namespace's variables.",
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "$ref": "#/definitions/scalar" },
+              { "type": "object", "additionalProperties": { "$ref": "#/definitions/scalar" } }
+            ]
+          }
+        },
+        "parameters": {
+          "description": "Values of the ODD's $parameters, for every output type.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/scalar" }
+        },
+        "web": { "$ref": "#/definitions/webSection" },
+        "print": { "$ref": "#/definitions/printSection" },
+        "epub": { "$ref": "#/definitions/epubSection" },
+        "markdown": { "$ref": "#/definitions/typeSection", "description": "Markdown output." },
+        "docx": { "$ref": "#/definitions/docxSection" },
+        "typst": { "$ref": "#/definitions/typstSection" },
+        "json": { "$ref": "#/definitions/typeSection", "description": "JSON data output, for every json-<type> channel." }
+      }
+    },
+    "typeSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" }
+      }
+    },
+    "webSection": {
+      "description": "HTML output of a whole document, and the defaults for chunk pages.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" },
+        "template": { "description": "Jinks page template for HTML output (.html.tpl).", "type": "string" },
+        "webcomponents": { "description": "Emit TEI Publisher web components and let the template load their bundle.", "type": "boolean", "default": false },
+        "assets": {
+          "description": "Stylesheets, images and fonts the template uses, copied into an assets/ folder beside the output. An entry may be a glob.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pages": {
+          "description": "Show the document page by page: dotted path of a chunk selector, one <section class=\"opm-page\"> per page.",
+          "type": "string",
+          "examples": ["opm.navigation.tei_pb_chunks"]
+        }
+      }
+    },
+    "printSection": {
+      "description": "Paged HTML for print.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" },
+        "template": { "description": "Jinks page template for print output (.html.tpl).", "type": "string" }
+      }
+    },
+    "epubSection": {
+      "description": "EPUB output.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" },
+        "css": { "description": "Stylesheet for the EPUB, replacing the packaged one.", "type": "string" },
+        "skip_title": { "description": "Leave out the generated title page.", "type": "boolean", "default": false },
+        "xpath": { "description": "XPath selecting the elements that become the EPUB's chapters, instead of [chunking] xpath.", "type": "string" },
+        "selector": { "description": "Dotted path of a chunk selector for the chapters, instead of [chunking] selector.", "type": "string" },
+        "depth": { "description": "Heading depth for chapters, instead of [chunking] depth.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "docxSection": {
+      "description": "Word output.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" },
+        "template": { "description": "Word document whose styles the output uses (.docx).", "type": "string" }
+      }
+    },
+    "typstSection": {
+      "description": "Typst output.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" },
+        "template": { "description": "Typst template (.typ.tpl).", "type": "string" }
+      }
+    },
+    "extension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module"],
+      "properties": {
+        "module": { "description": "Dotted path of the Python module.", "type": "string", "examples": ["opm.runtime.common_xpath_functions"] },
+        "prefix": { "description": "Prefix the ODD calls the module's functions with.", "type": "string", "default": "tp" },
+        "namespace": { "description": "Namespace URI of the prefix. Not allowed for tp, whose namespace is fixed.", "type": "string" },
+        "output": {
+          "description": "Output types the module is used for; all when empty.",
+          "anyOf": [
+            { "$ref": "#/definitions/outputType" },
+            { "type": "array", "items": { "$ref": "#/definitions/outputType" } }
+          ]
+        }
+      }
+    },
+    "fragment": {
+      "description": "A piece of HTML rendered beside each chunk or once for the document, e.g. a table of contents or a register, available to templates by name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "description": "Name templates use to place the fragment.", "type": "string" },
+        "scope": { "description": "per-chunk: rendered for each chunk; global: once for the document.", "type": "string", "enum": ["per-chunk", "global"], "default": "per-chunk" },
+        "xpath": { "description": "XPath selecting what the fragment renders, relative to the chunk root.", "type": "string", "default": "." },
+        "xpath_dynamic": { "description": "The xpath the consuming pb-view sends, when it differs from xpath (pb-view index keys only).", "type": "string" },
+        "parameters": { "description": "Values of the ODD's $parameters for this fragment, e.g. { mode = \"register\" }.", "type": "object" },
+        "odd": { "description": "ODD to render the fragment with.", "type": "string" },
+        "mode": { "description": "Output type the ODD is compiled for.", "$ref": "#/definitions/outputType", "default": "web" }
+      }
+    },
+    "chunkingRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "Label of the run, for [[chunking]] arrays: names it in manifest.json, progress and errors, and for `opm chunk --run`.", "type": "string" },
+        "input": { "description": "What the run reads: an XML file, a directory or a glob pattern (** matches any number of subdirectories).", "type": "string", "examples": ["data/**/*.xml"] },
+        "odd": { "description": "ODD used for chunking; falls back to [transform] odd.", "type": "string" },
+        "xpath": { "description": "XPath selecting the chunk root elements.", "type": "string", "examples": ["//text/body/div"] },
+        "xpath_dynamic": { "description": "The xpath the consuming pb-view sends, when it differs from xpath (pb-view index keys only).", "type": "string" },
+        "selector": { "description": "Dotted path of a Python callable that selects the chunks, instead of xpath.", "type": "string", "examples": ["opm.navigation.tei_pb_chunks"] },
+        "depth": { "description": "Maximum heading depth for splitting.", "type": "integer", "minimum": 1, "default": 1 },
+        "output_dir": { "description": "Output directory, relative to the project root. Only the first run may set it.", "type": "string", "default": "chunks" },
+        "template": { "description": "Page template for chunk pages; defaults to the [transform.web] template.", "type": "string" },
+        "index_template": { "description": "Page template for the collection index written when chunking several documents.", "type": "string" },
+        "index_title": { "description": "Heading of the collection index; defaults to the input directory name.", "type": "string" },
+        "assets": {
+          "description": "Files copied into <output>/assets/ instead of the [transform.web] assets; [] for none. An entry may be a glob.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "file_pattern": { "description": "File name of chunk pages, with {xml_id}, {ident}, {index} or {stem}. Default: 001.html, 002.html, …", "type": "string", "examples": ["{xml_id}.html", "{index:03d}.html"] },
+        "document_name": { "description": "XPath naming each document's output directory (default: its file name); a / in the name nests it.", "type": "string", "examples": ["/TEI/@xml:id"] },
+        "link_pattern": { "description": "URL of cross-chunk links, with {file}, {stem}, {anchor}, {doc} or {doc_stem}. Default: {file}#{anchor}.", "type": "string", "examples": ["/{doc}/{file}"] },
+        "webcomponents": { "description": "Web components for this run's pages only; defaults to [transform.web] webcomponents.", "type": "boolean" },
+        "fragments": {
+          "description": "Fragments rendered beside the chunks, such as a table of contents or a register.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/fragment" }
+        },
+        "view": { "description": "pb-view view mode in index keys (--format pb-view).", "type": "string", "enum": ["div", "page", "single"], "default": "div" },
+        "map": { "description": "pb-view map parameter in index keys (--format pb-view).", "type": "string" },
+        "parameters": { "description": "pb-view user parameters in index keys (--format pb-view), emitted as user.<key>=<value>.", "type": "object" },
+        "doc_path": { "description": "Subdirectory for --format pb-view data; must match the path of the consuming pb-document.", "type": "string" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "description": "Output path below the chunk output root. With {xml_id}, {ident}, {stem} or {index}, one page per node xpath selects.", "type": "string", "examples": ["about.html", "places/{xml_id}.html"] },
+        "template": { "description": "Page template; defaults to the first chunking run's.", "type": "string" },
+        "context": { "description": "Template context for this page only, over [context].", "type": "object" },
+        "source": { "description": "XML file or directory the page is generated from. Without one the page is static: only the template is rendered.", "type": "string" },
+        "xpath": { "description": "XPath selecting the nodes rendered into the page, from source.", "type": "string" },
+        "selector": { "description": "Dotted path of a chunk selector, instead of xpath.", "type": "string" },
+        "odd": { "description": "ODD for this page; defaults to the first chunking run's.", "type": "string" },
+        "parameters": { "description": "Values of the ODD's $parameters for this page, over [transform.parameters].", "type": "object" },
+        "fragments": {
+          "description": "Fragments rendered into the page, as for chunks.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/fragment" }
+        },
+        "enabled": { "description": "false switches the page off, e.g. one a profile contributes with the same path.", "type": "boolean", "default": true }
+      }
+    },
+    "index": {
+      "description": "Search index written by `opm index`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "granularity": { "description": "split: one record per unit, cut to max_chars, for vector search; page: one record per published page, for site search.", "type": "string", "enum": ["split", "page"], "default": "split" },
+        "max_chars": { "description": "Maximum length of a passage.", "type": "integer", "minimum": 1, "default": 1500 },
+        "min_chars": { "description": "Records shorter than this are not indexed on their own.", "type": "integer", "minimum": 0, "default": 40 },
+        "overlap": { "description": "Records carried over from the end of one part into the next, for context (split only).", "type": "integer", "minimum": 0, "default": 1 },
+        "units": {
+          "description": "JSON records that open a passage; declaring any replaces the default walk over titled divisions.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "behaviours": { "description": "ODD behaviours whose records open a unit.", "$ref": "#/definitions/stringOrList" },
+              "elements": { "description": "Elements whose records open a unit.", "$ref": "#/definitions/stringOrList" },
+              "models": { "description": "ODD models whose records open a unit.", "$ref": "#/definitions/stringOrList" },
+              "emit": { "description": "false: use the match only as context, e.g. a heading for the following paragraph, and write no record of its own.", "type": "boolean", "default": true },
+              "min_chars": { "description": "Overrides [index] min_chars for this unit.", "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "fields": {
+          "description": "Material pulled out of passages: a facet for filtering, a record of its own, or a chunking fragment copied onto every record of a page.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "fragment": { "description": "Name of a [[chunking.fragments]] entry, copied onto every record of its page. Cannot be mixed with behaviours, elements or models.", "type": "string" },
+              "behaviours": { "description": "ODD behaviours whose records the field takes its text from.", "$ref": "#/definitions/stringOrList" },
+              "elements": { "description": "Elements whose records the field takes its text from.", "$ref": "#/definitions/stringOrList" },
+              "models": { "description": "ODD models whose records the field takes its text from.", "$ref": "#/definitions/stringOrList" },
+              "metadata": { "description": "true: copy the text onto the passage, for filtering; false: write it as a record of its own.", "type": "boolean", "default": true },
+              "inline": { "description": "Whether the text stays in the passage's own text; defaults to metadata.", "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
