@@ -1,0 +1,19 @@
+% Footnotes and margin notes of opm's LaTeX output, built on bigfoot.
+% Leave this file out when the template uses another footnote package
+% (reledmac, say) and define \labellednote and \marginnote there.
+
+\usepackage{bigfoot}             % footnote series that break across pages
+
+% A note that carries its own marker in the source (TEI @n): a, b, c for
+% text-critical notes next to numbered commentary, say. It goes into a series
+% of its own, printed above the numbered footnotes.
+\DeclareNewFootnote{B}
+\newcommand{\labellednote}[2]{%
+  \begingroup
+  \renewcommand{\thefootnoteB}{#1}%
+  \footnoteB{#2}%
+  \addtocounter{footnoteB}{-1}%
+  \endgroup}
+
+% A note in the outer margin.
+\providecommand{\marginnote}[1]{\marginpar{\footnotesize\raggedright #1}}

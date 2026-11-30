@@ -14,7 +14,8 @@ defined commands differ, e.g. only ``scrartcl`` has ``abstract``) and writes
 the union of every defined command whose name is letters only to
 ``src/opm/resources/latex_names.txt``.
 
-Run it again after changing the packages ``opm_latex_defaults.tex`` loads::
+Run it again after changing the packages ``opm_latex_notes.tex`` or
+``opm_latex_base.tex`` load::
 
     uv run python scripts/build_latex_names.py
 """
@@ -34,7 +35,8 @@ OUTPUT = ROOT / 'src' / 'opm' / 'resources' / 'latex_names.txt'
 _CLASSES = ('scrartcl', 'scrbook')
 
 _DOCUMENT = r"""\documentclass[11pt]{scrartcl}
-\input{opm_latex_defaults.tex}
+\input{opm_latex_notes.tex}
+\input{opm_latex_base.tex}
 \usepackage{polyglossia}
 \setdefaultlanguage{english}
 \begin{document}
@@ -61,7 +63,8 @@ def main() -> int:
         return 1
     with tempfile.TemporaryDirectory(prefix='opm-latex-names-') as tmp:
         work = Path(tmp)
-        shutil.copy(TEMPLATES / 'opm_latex_defaults.tex', work)
+        for name in ('opm_latex_notes.tex', 'opm_latex_base.tex'):
+            shutil.copy(TEMPLATES / name, work)
         (work / 'names.txt').write_text('', encoding='utf-8')
         for class_ in _CLASSES:
             document = _DOCUMENT.replace('scrartcl', class_, 1)

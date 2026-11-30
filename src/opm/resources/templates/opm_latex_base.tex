@@ -1,0 +1,30 @@
+% The packages and commands of opm's LaTeX output that do not touch footnotes.
+% A template using a different footnote system (reledmac, say) includes this
+% file after it and defines \labellednote and \marginnote itself, instead of
+% including opm_latex_notes.tex. It loads hyperref, so include it last.
+
+\usepackage{fontspec}            % Unicode text and system fonts
+\usepackage{graphicx}            % \includegraphics
+\usepackage[table]{xcolor}       % \textcolor, \colorbox
+\usepackage[normalem]{ulem}      % \sout (strike-through), \uline (underline)
+\usepackage{tabularx}            % tables with wrapping columns
+\usepackage{hyperref}            % links and PDF bookmarks
+\hypersetup{hidelinks}
+
+% A page break of the source edition (TEI <pb n="12"/>): its number in the
+% margin. Inside a footnote or a float there is no margin, so nothing is shown.
+\newcommand{\sourcepage}[1]{\ifinner\else\marginpar{\footnotesize [#1]}\fi}
+
+% A link to a place in the document (#id). Links to an id that has no
+% \label become plain text instead of a broken link.
+\newcommand{\xref}[2]{\ifcsname r@#1\endcsname\hyperref[#1]{#2}\else #2\fi}
+
+% An image that cannot be found shows its file name in a box, with a warning,
+% instead of stopping the build.
+\makeatletter
+\let\opm@includegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+  \IfFileExists{#2}{\opm@includegraphics[#1]{#2}}{%
+    \fbox{\ttfamily\detokenize{#2}}%
+    \PackageWarning{opm}{Image #2 not found}}}
+\makeatother

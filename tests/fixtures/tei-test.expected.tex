@@ -3,16 +3,16 @@
 \documentclass[11pt]{scrartcl}
 
 % Packages and commands the LaTeX output of opm relies on.
-% Include this file in your own template, or copy what you need.
+% Include this file in your own template, or copy what you need. It has two
+% parts: the footnotes of opm_latex_notes.tex (bigfoot) and everything else in
+% opm_latex_base.tex, which loads hyperref and so comes last. To use another
+% footnote package, include only opm_latex_base.tex, after that package.
 
-\usepackage{fontspec}            % Unicode text and system fonts
-\usepackage{graphicx}            % \includegraphics
-\usepackage[table]{xcolor}       % \textcolor, \colorbox
-\usepackage[normalem]{ulem}      % \sout (strike-through), \uline (underline)
-\usepackage{tabularx}            % tables with wrapping columns
+% Footnotes and margin notes of opm's LaTeX output, built on bigfoot.
+% Leave this file out when the template uses another footnote package
+% (reledmac, say) and define \labellednote and \marginnote there.
+
 \usepackage{bigfoot}             % footnote series that break across pages
-\usepackage{hyperref}            % links and PDF bookmarks
-\hypersetup{hidelinks}
 
 % A note that carries its own marker in the source (TEI @n): a, b, c for
 % text-critical notes next to numbered commentary, say. It goes into a series
@@ -27,6 +27,19 @@
 
 % A note in the outer margin.
 \providecommand{\marginnote}[1]{\marginpar{\footnotesize\raggedright #1}}
+
+% The packages and commands of opm's LaTeX output that do not touch footnotes.
+% A template using a different footnote system (reledmac, say) includes this
+% file after it and defines \labellednote and \marginnote itself, instead of
+% including opm_latex_notes.tex. It loads hyperref, so include it last.
+
+\usepackage{fontspec}            % Unicode text and system fonts
+\usepackage{graphicx}            % \includegraphics
+\usepackage[table]{xcolor}       % \textcolor, \colorbox
+\usepackage[normalem]{ulem}      % \sout (strike-through), \uline (underline)
+\usepackage{tabularx}            % tables with wrapping columns
+\usepackage{hyperref}            % links and PDF bookmarks
+\hypersetup{hidelinks}
 
 % A page break of the source edition (TEI <pb n="12"/>): its number in the
 % margin. Inside a footnote or a float there is no margin, so nothing is shown.
@@ -45,6 +58,7 @@
     \fbox{\ttfamily\detokenize{#2}}%
     \PackageWarning{opm}{Image #2 not found}}}
 \makeatother
+
 
 
 \usepackage{polyglossia}

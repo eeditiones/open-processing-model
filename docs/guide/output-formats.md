@@ -400,6 +400,35 @@ ODD's macros are inserted with `[[ $context?odd_latex ]]` and the text with
 `metadata` behaviour are available as `$context?metadata?title` and
 `$context?metadata?authors`.
 
+### Critical editions with reledmac
+
+`opm_latex_defaults.tex` is made of two parts: `opm_latex_notes.tex` sets up
+the notes with `bigfoot`, and `opm_latex_base.tex` holds everything else. A
+template that wants another footnote package, such as `reledmac` for an
+apparatus with line numbers, includes only `opm_latex_base.tex`, after that
+package, and defines `\labellednote` and `\marginnote` itself:
+
+```latex
+\usepackage{reledmac}
+\usepackage{reledpar}
+[% include "opm_latex_base.tex" %]
+
+\newcommand{\labellednote}[2]{%
+  \textsuperscript{#1}\edtext{}{\lemma{#1)}\Afootnote{#2}}}
+\newcommand{\marginnote}[1]{\ledsidenote{#1}}
+```
+
+reledmac's own markup (`\beginnumbering`, `\pstart … \pend`, `\edtext`) is
+written by the ODD, with `output="latex"` models and `pb:template`. Such an ODD
+then needs its template; opm's default one does not load reledmac.
+
+The Serafin example (`examples/serafin`) shows the whole setup: each `seg`
+becomes one `\pstart … \pend`, the Latin transcription and the Polish
+translation are set side by side with reledpar, aligned seg by seg, the
+lettered text-critical notes go into the apparatus and the commentary into
+numbered footnotes. See `templates/letter.tex.tpl` and the `latex` models in
+`odd/serafin.odd`.
+
 ## JSON
 
 The flag `-t json` does not render the document. It records **what the processing model

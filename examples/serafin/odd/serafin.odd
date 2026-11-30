@@ -203,6 +203,18 @@
                         </attDef>
                     </attList>
                     <model predicate="$parameters?mode=('toc', 'breadcrumb')" behaviour="omit"/>
+                    <model output="latex" predicate="@type='note' and (let $target := '#' || @xml:id return root($parameters?root)//listAnnotation/note[@target=$target]/@type = 'transcription')" behaviour="note">
+                        <desc>LaTeX: the text-critical note goes into reledmac's apparatus,
+                            with its letter.</desc>
+                        <param name="content" value="let $target := '#' || @xml:id return root($parameters?root)//listAnnotation/note[@target=$target]/node()"/>
+                        <param name="label" value="let $target := '#' || @xml:id return root($parameters?root)//listAnnotation/note[@target=$target]/@n/string()"/>
+                    </model>
+                    <model output="latex" predicate="@type='note'" behaviour="note">
+                        <desc>LaTeX: the commentary becomes reledmac's numbered footnotes
+                            (\footnoteA), which work inside numbered text.</desc>
+                        <param name="content" value="let $target := '#' || @xml:id return root($parameters?root)//listAnnotation/note[@target=$target]/node()"/>
+                        <param name="series" value="'A'"/>
+                    </model>
                     <model predicate="@corresp" behaviour="note">
                         <param name="content" value="let $target := @corresp return root($parameters?root)/id($target)/node()"/>
                         <param name="label" value="@n"/>
@@ -285,12 +297,15 @@
                         <param name="translation" value="let $id := @xml:id return root()//seg[@corresp = '#' || $id]"/>
                         <pb:template xml:space="preserve" xmlns=""><![CDATA[#opm-parallel([[[content]]], [[[translation]]]);]]></pb:template>
                     </model>
+                    <model output="latex" behaviour="inline">
+                        <desc>One reledmac paragraph per seg, so reledpar can line up each
+                            Latin sentence with its translation.</desc>
+                        <pb:template xml:space="preserve" xmlns=""><![CDATA[\pstart [[content]] \pend
+]]></pb:template>
+                    </model>
                     <model output="print" behaviour="inline"/>
                     <model output="plain" behaviour="inline"/>
                     <model output="docx" behaviour="inline"/>
-                    <model output="latex" behaviour="inline">
-                        <pb:template xml:space="preserve" xmlns=""><![CDATA[\pstart [[content]] \pend]]></pb:template>
-                    </model>
                     <model output="epub" behaviour="inline"/>
                     <model predicate="@corresp" behaviour="webcomponent" useSourceRendition="true">
                         <desc>SERAFIN</desc>
@@ -315,6 +330,37 @@
                     <model output="print" behaviour="document">
                         <desc>SERAFIN</desc>
                         <param name="content" value="(.//titleStmt/title[not(@level)], .//fileDesc/sourceDesc/msDesc, .//profileDesc/correspDesc/correspAction[@type='sent']/date, .//text[@type='source'], .//text[@type='translation'])"/>
+                    </model>
+                    <model output="latex" behaviour="block">
+                        <desc>LaTeX with reledpar (see templates/letter.tex.tpl): the
+                            transcription on the left, the translation on the right, one
+                            \pstart … \pend per seg. Each source seg is paired with the
+                            translation seg pointing to it, so the two sides stay aligned.
+                            The header only feeds the metadata behaviour.</desc>
+                        <param name="header" value="teiHeader"/>
+                        <param name="source" value=".//text[@type='source']//seg"/>
+                        <param name="translation" value="for $seg in .//text[@type='source']//seg return .//text[@type='translation']//seg[@corresp = '#' || $seg/@xml:id]"/>
+                        <pb:template xml:space="preserve" xmlns=""><![CDATA[[[header]]
+\begin{pairs}
+\begin{Leftside}
+\selectlanguage{latin}
+\beginnumbering
+[[source]]
+\endnumbering
+\end{Leftside}
+\begin{Rightside}
+\beginnumbering
+[[translation]]
+\endnumbering
+\end{Rightside}
+\end{pairs}
+\Columns]]></pb:template>
+                    </model>
+                    <model output="typst" behaviour="document">
+                        <desc>Typst accepts "plain" models too, so without this one the plain
+                            sequence below would print the translation a second time after the
+                            parallel rows. The header and both texts go through their own
+                            models, which pair the translation with the source.</desc>
                     </model>
                     <modelSequence output="plain">
                         <desc>SERAFIN</desc>

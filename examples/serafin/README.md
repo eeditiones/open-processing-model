@@ -30,6 +30,7 @@ cd examples/serafin
 ```bash
 opm transform data/letters/serafin01.xml -t typst -o letter.pdf
 opm transform data/letters/serafin01.xml -t epub -o letter.epub
+opm transform data/letters/serafin01.xml -t latex -o letter.pdf
 ```
 
 Styling was optimized for chunked HTML and other output formats. For preview in the browser,
@@ -64,6 +65,45 @@ The alignment is the encoding's: every translation `<seg>` carries
 `@corresp="#<id>"` pointing at its source `<seg>`, so `odd/serafin.odd` looks the
 counterpart up and emits the pair as one row of a two-column grid. The
 translation `<text>` is then omitted, or it would print again underneath.
+
+## Parallel text in LaTeX
+
+`opm transform -t latex` produces the same parallel layout with
+[reledmac](https://ctan.org/pkg/reledmac) and
+[reledpar](https://ctan.org/pkg/reledpar): line numbers on both sides, the
+lettered text-critical notes in an apparatus keyed to the line, the commentary
+as numbered footnotes.
+
+```bash
+opm transform data/letters/serafin01.xml -t latex -o letter.pdf
+```
+
+Each `<seg>` becomes one `\pstart … \pend`, and every source `<seg>` is paired
+with the translation `<seg>` pointing at it, so reledpar keeps the pairs side by
+side. The `output="latex"` models in `odd/serafin.odd` write that markup;
+`templates/letter.tex.tpl`, set in `[transform.latex]`, loads the packages.
+opm's default LaTeX template does not load reledmac, so the two belong together.
+
+The template needs these LaTeX packages, besides what opm's own LaTeX output
+uses: `reledmac`, `reledpar`, `xargs`, `xstring`, `luavlna`, which
+polyglossia loads for Polish under LuaLaTeX, and `hyphen-latin`, the Latin
+hyphenation patterns. A full TeX Live has them all; TeX Live basic (BasicTeX)
+has none:
+
+```bash
+sudo tlmgr install reledmac reledpar xargs xstring luavlna hyphen-latin
+```
+
+Without the Latin patterns the PDF still builds, but the narrow Latin column
+cannot hyphenate and its spacing gets loose.
+
+Or let [Tectonic](https://tectonic-typesetting.github.io/), which fetches
+missing packages itself, typeset the PDF:
+
+```toml
+[transform.latex]
+engine = "tectonic"
+```
 
 ## Parallel text in an EPUB
 
@@ -112,6 +152,7 @@ its own (`register_people`, `register_places`), and
 - `odd/serafin.odd` — processing model (plus `serafin.css`)
 - `templates/letter.html.tpl` — parallel panes for source and translation
 - `templates/letter.typ.tpl` — parallel-text print edition (two aligned columns)
+- `templates/letter.tex.tpl` — the same in LaTeX, with reledmac/reledpar
 - `opm.toml` — collections, `$global:register-root`, chunk fragments
 - `data/letters/` — sample TEI
 - `data/registers/` — persons, places, organizations, works

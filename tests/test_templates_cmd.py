@@ -100,6 +100,7 @@ def test_show_an_unknown_template_suggests_names(tmp_path: Path, monkeypatch, ca
     ('/* Layout: grid. */\nbody {}', '/* Layout: grid. */', 'Layout: grid.'),
     ('# Defaults for\n# the context.\n\n[a]\n', '# Defaults for\n# the context.', 'Defaults for the context.'),
     ('// Typst shell\n#let x = 1\n', '// Typst shell', 'Typst shell'),
+    ('% LaTeX notes.\n% More.\n\\usepackage{x}\n', '% LaTeX notes.\n% More.', 'LaTeX notes.'),
     ('<p/>', None, ''),
 ])
 def test_header_and_summary_by_kind(tmp_path: Path, text: str, header: str | None, summary: str) -> None:
