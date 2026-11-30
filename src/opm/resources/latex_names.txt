@@ -1059,6 +1059,7 @@ abovecaptionskip
 abovedisplayshortskip
 abovedisplayskip
 abovewithdelims
+abstract
 abstractname
 accent
 activateareas
@@ -1658,6 +1659,7 @@ encodingdefault
 end
 endForm
 endNoHyper
+endabstract
 endaddmargin
 endamerican
 endarray
@@ -2905,6 +2907,7 @@ raggedleft
 raggedpart
 raggedright
 raggedsection
+raggedsectionentry
 raise
 raisebox
 randomseed

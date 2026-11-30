@@ -96,6 +96,17 @@ def cache_key(odd_path: Path, output_mode: str, base_css: str | None = None) -> 
         h.update(Path(generator_module.__file__).read_bytes())
         h.update(b'\0')
 
+    # Same for the other generators whose output is baked into the module:
+    # the CSS and the typst/LaTeX rendition macros. The reserved-name list
+    # decides the LaTeX macro names, so regenerating it has to invalidate too.
+    from opm.odd_compiler import css_generator, latex_generator, typst_generator
+
+    for generator_module in (css_generator, latex_generator, typst_generator):
+        h.update(Path(generator_module.__file__).read_bytes())
+        h.update(b'\0')
+    h.update(' '.join(sorted(latex_generator.reserved_names())).encode())
+    h.update(b'\0')
+
     # The base rules are compiled into ODD_GENERATED_CSS, so a project that
     # overrides them via [transform] css needs its own cached module — and
     # editing the packaged default in a checkout has to invalidate too.

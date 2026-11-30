@@ -8,9 +8,11 @@ The ODD's renditions become macros named after the element they style
 (``\\th``, ``\\div``, ``\\underline``) would clash, so
 [`opm.odd_compiler.latex_generator`][opm.odd_compiler.latex_generator] gives
 those a ``tei`` prefix. This script asks LuaLaTeX which names are taken: it
-loads the preamble of ``default_document.tex.tpl`` with the KOMA-Script book
-class (a superset of the article class) and writes every defined command
-whose name is letters only to ``src/opm/resources/latex_names.txt``.
+loads the preamble of ``default_document.tex.tpl`` with each KOMA-Script class
+the template can use (``scrartcl`` is the default, ``scrbook`` for books; their
+defined commands differ, e.g. only ``scrartcl`` has ``abstract``) and writes
+the union of every defined command whose name is letters only to
+``src/opm/resources/latex_names.txt``.
 
 Run it again after changing the packages ``opm_latex_defaults.tex`` loads::
 
@@ -29,7 +31,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / 'src' / 'opm' / 'resources' / 'templates'
 OUTPUT = ROOT / 'src' / 'opm' / 'resources' / 'latex_names.txt'
 
-_DOCUMENT = r"""\documentclass[11pt]{scrbook}
+_CLASSES = ('scrartcl', 'scrbook')
+
+_DOCUMENT = r"""\documentclass[11pt]{scrartcl}
 \input{opm_latex_defaults.tex}
 \usepackage{polyglossia}
 \setdefaultlanguage{english}
@@ -42,7 +46,7 @@ _DOCUMENT = r"""\documentclass[11pt]{scrbook}
     end
   end
   table.sort(names)
-  local f = io.open('names.txt', 'w')
+  local f = io.open('names.txt', 'a')
   f:write(table.concat(names, '\string\n'), '\string\n')
   f:close()
 }
@@ -58,15 +62,19 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix='opm-latex-names-') as tmp:
         work = Path(tmp)
         shutil.copy(TEMPLATES / 'opm_latex_defaults.tex', work)
-        (work / 'names.tex').write_text(_DOCUMENT, encoding='utf-8')
-        result = subprocess.run(
-            [lualatex, '-interaction=nonstopmode', '-halt-on-error', 'names.tex'],
-            cwd=work, stdout=subprocess.DEVNULL, check=False,
-        )
-        if result.returncode != 0:
-            print((work / 'names.log').read_text(errors='replace')[-3000:], file=sys.stderr)
-            return result.returncode
-        OUTPUT.write_text((work / 'names.txt').read_text(encoding='utf-8'), encoding='utf-8')
+        (work / 'names.txt').write_text('', encoding='utf-8')
+        for class_ in _CLASSES:
+            document = _DOCUMENT.replace('scrartcl', class_, 1)
+            (work / 'names.tex').write_text(document, encoding='utf-8')
+            result = subprocess.run(
+                [lualatex, '-interaction=nonstopmode', '-halt-on-error', 'names.tex'],
+                cwd=work, stdout=subprocess.DEVNULL, check=False,
+            )
+            if result.returncode != 0:
+                print((work / 'names.log').read_text(errors='replace')[-3000:], file=sys.stderr)
+                return result.returncode
+        names = sorted(set((work / 'names.txt').read_text(encoding='utf-8').split()))
+        OUTPUT.write_text('\n'.join(names) + '\n', encoding='utf-8')
     count = len(OUTPUT.read_text(encoding='utf-8').split())
     print(f'Wrote {count} names to {OUTPUT.relative_to(ROOT)}')
     return 0
