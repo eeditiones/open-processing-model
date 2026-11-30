@@ -371,3 +371,27 @@
 @media screen and (max-width: 44.98em) {
   .md-typeset .opm-overview__hint { display: none; }
 }
+
+/* Lead line under the home page title */
+.md-typeset .opm-lead {
+  text-align: center;
+  font-size: 1.25em;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Keep the home page h1 for screen readers and search engines, but hide it
+   visually since the logo already shows the name. Without an h1, Material
+   would insert the front matter title instead. */
+.md-typeset .opm-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
