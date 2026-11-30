@@ -34,12 +34,24 @@ cd examples/docbook
 opm transform data/doc/quickstart.xml --preview
 opm transform data/doc/quickstart.xml -t print --preview
 opm transform data/doc/quickstart.xml -t typst -o /tmp/quickstart.typ
+opm transform data/doc/quickstart.xml -t latex -o /tmp/quickstart.pdf
 ```
 
 `-t print` uses `templates/print.html.tpl` (no handbook chrome / web components).
 The ODD’s `docbook.css` supplies `@page` and `float: footnote` rules for Prince,
 Paged.js, or the browser print dialog. Screen-only layout in `print.css` stays
 under `@media screen` so those engines see the print rules.
+
+`-t latex` uses `templates/docbook.tex.tpl`, a handbook layout on KOMA-Script
+with nothing beyond TeX Live basic: a title page with genre, author and
+abstract, a table of contents, numbered sections, running heads with the
+current section, code on a grey ground with long lines wrapped (listings), notes
+as callouts with an orange bar, and `guilabel`, `guibutton` and `guimenuitem`
+styled as in the web view. The `output="latex"` models in `odd/docbook.odd` for
+those elements write commands the template defines (`callout`, `\guibutton`, …),
+so the two belong together. The screenshots are not part of this example, so
+the PDF shows their file names in a box instead.
+
 ## Chunk and preview
 
 Sections are split at depth 2 (same as the `<?teipublisher … depth="2"?>`
@@ -67,6 +79,7 @@ documents into `chunks/assets/search/`.
 - `odd/docbook.odd` — DocBook processing model (plus `docbook.css`)
 - `templates/handbook.html.tpl` — documentation template with sidebar TOC
 - `templates/print.html.tpl` — paged-media template for `-t print`
+- `templates/docbook.tex.tpl` — handbook template for `-t latex`
 - `opm.toml` — `dbk_section_chunks`, depth 2, title/toc/breadcrumb fragments
 - `data/doc/` — sample DocBook articles
 
