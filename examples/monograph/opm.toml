@@ -107,6 +107,12 @@ template = "templates/default.docx"
 [transform.typst]
 template = "templates/book.typ.tpl"
 
+# LaTeX in the design of the printed Gesamtausgabe: EB Garamond, two note
+# series (apparatus and commentary), page numbers of the edition in the margin.
+# The ODD's output="latex" models write the commands this template defines.
+[transform.latex]
+template = "templates/book.tex.tpl"
+
 [transform.epub]
 # The "Der Römerbrief" design for reading systems; cascades after opm's
 # EPUB baseline and the ODD's own CSS.
