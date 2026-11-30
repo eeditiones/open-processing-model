@@ -13,9 +13,10 @@ implementation used to generate that output.
 | `markdown` | Markdown | `MarkdownOutputFunctions` |
 | `docx` | Word `.docx` (binary) | `DocxOutputFunctions` |
 | `typst` | Typst markup | `TypstOutputFunctions` |
+| `latex` | LaTeX | `LatexOutputFunctions` |
 | `json` | The processing model's decisions as data | `JsonOutputFunctions` |
 
-`print`, `epub` and `json` extend `web`, which means they will also accept ODD models tagged `@output="web"`. `markdown` and `typst` both extend `plain`: a model tagged `@output="plain"` serves the two text formats at once. Models without `@output` apply always.
+`print`, `epub` and `json` extend `web`, which means they will also accept ODD models tagged `@output="web"`. `markdown`, `typst` and `latex` all extend `plain`: a model tagged `@output="plain"` serves the text formats at once. Models without `@output` apply always.
 
 Models may use an optional `opm-` prefix on `@output` (e.g. `opm-web`) for rules
 that apply only when compiling with this Python implementation. tei-publisher-lib
@@ -247,6 +248,157 @@ From Python, `transform_file()` returns the Typst source; pass it to
 `opm.typst_compile.compile_pdf()` for the PDF.
 
 Refer to the [Typst documentation](https://typst.app/docs/) for more information about running the command.
+
+## LaTeX
+
+LaTeX output typesets with LuaLaTeX, XeLaTeX or Tectonic. Choose it over Typst
+when your edition needs what LaTeX's long tradition of scholarly typesetting
+offers, such as several series of footnotes that break across pages.
+
+The `.tex` file opm writes is meant to be read. It uses standard LaTeX
+(`\section`, `\emph`, `\footnote`, `itemize`), indents lists and other
+environments, and leaves accented letters, Greek or quotation marks as they are.
+You can open it, correct a line break or a hyphenation by hand, and typeset it.
+
+### Installing LaTeX
+
+opm typesets with `lualatex` by default (`xelatex` works as well, see below), so
+you need a TeX distribution that provides it — or Tectonic, which needs none.
+The output relies on the LaTeX packages `bigfoot` and `ncctools` for footnote
+series that break across pages.
+
+**TeX Live** provides both engines:
+
+- **macOS** — BasicTeX is small (about 100 MB):
+
+  ```bash
+  brew install --cask basictex
+  sudo tlmgr update --self
+  sudo tlmgr install bigfoot ncctools
+  ```
+
+  Open a new terminal window afterwards, so that `lualatex` is found.
+
+- **Linux** — install TeX Live from your distribution (on Debian/Ubuntu:
+  `sudo apt install texlive-full`) or with the net installer from
+  [tug.org](https://tug.org/texlive/acquire-netinstall.html). If your
+  installation lacks the two packages, add them with
+  `tlmgr install bigfoot ncctools`.
+
+- **Windows** — run `install-tl-windows.exe` from
+  [tug.org](https://tug.org/texlive/windows.html), then
+  `tlmgr install bigfoot ncctools`. MiKTeX is an alternative; it downloads
+  missing packages on the first run instead.
+
+The first run of `lualatex` takes a few minutes on any platform while it
+indexes your fonts.
+
+**Tectonic** is an alternative that needs no TeX distribution at all. It is a
+single program that downloads the LaTeX packages a document needs the first
+time it is used, so that first run needs an internet connection and takes a few
+minutes. On macOS or Linux with Homebrew:
+
+```bash
+brew install tectonic
+```
+
+On Windows, download a prebuilt binary from the [GitHub
+releases](https://github.com/tectonic-typesetting/tectonic/releases). On Linux
+you can also use your distribution's package (`sudo apt install tectonic` on
+Debian/Ubuntu) or `cargo install tectonic`.
+
+opm uses `lualatex` when it is installed and Tectonic otherwise. To choose the
+program yourself, name it in `opm.toml`. `xelatex` works as well:
+
+```toml
+[transform.latex]
+engine = "tectonic"
+```
+
+### Writing LaTeX and PDF
+
+```bash
+opm transform examples/tei-test.xml -t latex -o out.tex    # the LaTeX source
+opm transform examples/tei-test.xml -t latex -o out.pdf    # typeset with lualatex
+opm transform examples/tei-test.xml -t latex --preview     # opens the PDF
+```
+
+For a PDF, opm runs `lualatex` twice in a temporary directory, so references
+and notes come out right. Tectonic decides by itself how often to run. Images are looked up relative to the XML document. If
+the build fails, opm shows the end of the LaTeX log, where the error is
+reported.
+
+### What the output looks like
+
+Notes become `\footnote{…}`. A note that carries its own marker in the source
+(`<note n="a">`) becomes `\labellednote{a}{…}` and goes into a series of its
+own. It is printed above the numbered notes, as critical editions usually
+print text-critical notes first and the commentary below them. A note with `place="margin"` becomes
+`\marginnote{…}`, and a page break of the source (`<pb n="12"/>`) puts the page
+number in the margin with `\sourcepage{12}`.
+
+An ODD model can send notes to a series of its own with the `series`
+parameter. This parameter is understood by opm only:
+
+```xml
+<model output="latex" predicate="@type='editorial'" behaviour="note">
+    <param name="series" value="'C'"/>
+</model>
+```
+
+Declare the series in your template with `\DeclareNewFootnote{C}`; the note
+then comes out as `\footnoteC{…}`.
+
+The styling in the ODD's `outputRendition`s becomes one LaTeX command per
+styled element, named after the element, at the end of the preamble:
+
+```latex
+% Styles from the ODD: one macro per styled element.
+\newcommand{\del}[1]{\sout{#1}}       % <del>
+\newcommand{\persName}[1]{\textsc{#1}} % <persName>
+```
+
+Bold, italic, small capitals, underline, strike-through, superscript,
+subscript, colour, font size and text added `before` or `after` carry over.
+Other CSS, such as margins or borders, has no LaTeX counterpart and is
+left out. Where an element's name is already a LaTeX command, the macro gets
+a `tei` prefix: `<title>` becomes `\teiTitle`.
+
+To write LaTeX directly, use a `pb:template` in a model with `@output="latex"`.
+Its text goes into the output as it is, without escaping:
+
+```xml
+<model output="latex" behaviour="inline">
+    <param name="content" value="string()"/>
+    <pb:template xml:space="preserve">\( [[content]] \)</pb:template>
+</model>
+```
+
+### Templates
+
+The packaged template `default_document.tex.tpl` uses the KOMA-Script article
+class, Latin Modern fonts and English hyphenation. Two parameters change the
+class and the language:
+
+```bash
+opm transform letter.xml -t latex -p class=scrbook -p language=german -o letter.pdf
+```
+
+For anything more, such as other fonts, page size or headers, copy the template
+into your project and point to it in `opm.toml`:
+
+```toml
+[transform.latex]
+template = "templates/edition.tex.tpl"
+```
+
+The template includes `opm_latex_defaults.tex`, which loads the packages opm's
+output needs and defines `\labellednote`, `\marginnote`, `\sourcepage` and
+`\xref`. Keep that include, or copy its definitions into your template. The
+ODD's macros are inserted with `[[ $context?odd_latex ]]` and the text with
+`[[ $context?content_latex ]]`. A title and authors collected by the ODD's
+`metadata` behaviour are available as `$context?metadata?title` and
+`$context?metadata?authors`.
 
 ## JSON
 

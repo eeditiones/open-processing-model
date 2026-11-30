@@ -10,12 +10,13 @@ separate ``compile`` command.
 
 from __future__ import annotations
 
+import functools
 import shutil
 import sys
 import tempfile
 import webbrowser
 from pathlib import Path
-from typing import Annotated, Any, NoReturn, Optional, TYPE_CHECKING
+from typing import Annotated, Any, Callable, NoReturn, Optional, TYPE_CHECKING
 
 import typer
 from typer.main import get_command
@@ -30,10 +31,12 @@ except ImportError:  # typer < 0.27 still depends on the click package
     from click.exceptions import NoArgsIsHelpError, UsageError
 
 
-from opm.config import load_project_config
+from opm.config import ProjectConfig, load_project_config
 from opm.odd_cache import ResolvedTransform
 from opm.output_modes import CONFIG_SECTIONS, RENDER_MODES, OutputMode, module_mode, output_mode
-from opm.typst_compile import compile_pdf, typst_available, typst_executable
+# The compilers' functions are also reached by name through _PDF_COMPILERS.
+from opm.latex_compile import compile_pdf as latex_pdf, latex_available, latex_executable  # noqa: F401
+from opm.typst_compile import compile_pdf, typst_available, typst_executable  # noqa: F401
 from opm.resources import opm_version
 from opm.scaffold import (
     EXAMPLE_NAMES,
@@ -730,13 +733,41 @@ def _preview_output(
         _preview_plain_terminal(text)
 
 
-def _pdf_request(mode: OutputMode, output: Path | None, preview: bool) -> tuple[bool, bool]:
+#: [`OutputMode.compiler`][opm.output_modes.OutputMode.compiler] → names of the
+#: functions telling whether it is installed, finding it, and compiling to PDF;
+#: then the command's name.
+_PDF_COMPILERS = {
+    'typst': ('typst_available', 'typst_executable', 'compile_pdf', 'typst'),
+    'latex': ('latex_available', 'latex_executable', 'latex_pdf', 'lualatex or tectonic'),
+}
+
+
+def _pdf_compiler(
+    name: str, config: ProjectConfig | None = None,
+) -> tuple[Callable, Callable, Callable, str]:
+    """The functions for compiler *name*, looked up when called (tests replace them).
+
+    For LaTeX, they use the engine from ``[transform.latex] engine`` in *config*.
+    """
+    available, executable, compile_, command = _PDF_COMPILERS[name]
+    found = globals()
+    funcs = found[available], found[executable], found[compile_]
+    engine = config.latex_engine if config is not None and name == 'latex' else None
+    if engine:
+        funcs = tuple(functools.partial(f, engine=engine) for f in funcs)
+        command = engine
+    return *funcs, command
+
+
+def _pdf_request(
+    mode: OutputMode, output: Path | None, preview: bool, config: ProjectConfig | None = None,
+) -> tuple[bool, bool]:
     """``(pdf, view)``: whether to compile the output to PDF, and whether to open it.
 
-    Typst output becomes a PDF when ``--output`` names a ``.pdf`` file, or for
-    ``--preview`` when the typst command is installed; the compiler then opens
-    it. Otherwise it stays Typst source. ``--output`` wins over ``--preview``,
-    as for every other type.
+    Typst and LaTeX output become a PDF when ``--output`` names a ``.pdf``
+    file, or for ``--preview`` when the compiler is installed; the PDF is then
+    opened. Otherwise the output stays source. ``--output`` wins over
+    ``--preview``, as for every other type.
     """
     if mode.compiler is None:
         return False, False
@@ -744,9 +775,10 @@ def _pdf_request(mode: OutputMode, output: Path | None, preview: bool) -> tuple[
         return output.suffix.lower() == '.pdf', False
     if not preview:
         return False, False
-    if typst_available():
+    available, _executable, _compile, command = _pdf_compiler(mode.compiler, config)
+    if available():
         return True, True
-    _note('the typst command is not on PATH; showing the Typst source instead of the PDF.')
+    _note(f'the {command} command is not on PATH; showing the source instead of the PDF.')
     return False, False
 
 
@@ -1112,7 +1144,8 @@ def transform_cmd(
             '-o',
             help=(
                 'Write transform output to this file (default: stdout unless --preview). '
-                'With -t typst, a .pdf file name compiles the output with the typst command.'
+                'With -t typst or -t latex, a .pdf file name compiles the output with the typst '
+                'or lualatex command.'
             ),
         ),
     ] = None,
@@ -1125,7 +1158,8 @@ def transform_cmd(
                 'Preview output: channel web/print → browser, markdown → Rich (paged in a TTY so '
                 'bold/italic survive), docx/epub → the platform default application, typst → '
                 'the compiled PDF, opened by typst (typst compile --open) when the typst command '
-                'is installed; other channels → plain text in the terminal.'
+                'is installed; latex → the PDF compiled by lualatex, xelatex or tectonic, when installed; other '
+                'channels → plain text in the terminal.'
             ),
         ),
     ] = False,
@@ -1225,10 +1259,10 @@ def transform_cmd(
         _report_resolved_module(project.compile(effective_type, odd))
 
         mode = module_mode(project.module(effective_type, odd))
-        pdf, view = _pdf_request(mode, output, preview)
+        pdf, view = _pdf_request(mode, output, preview, project.config)
         if pdf:
             # Fail before transforming rather than after.
-            typst_executable()
+            _pdf_compiler(mode.compiler, project.config)[1]()
         with collect_xpath_errors() as xpath_log:
             out = project.transform(
                 input_xml,
@@ -1242,7 +1276,8 @@ def transform_cmd(
             )
         if pdf:
             # Image paths in the output are the XML's own, relative to its directory.
-            out = compile_pdf(str(out), root=input_xml.resolve().parent, open_viewer=view)
+            to_pdf = _pdf_compiler(mode.compiler, project.config)[2]
+            out = to_pdf(str(out), root=input_xml.resolve().parent, open_viewer=view)
 
         # The files the template links from assets/, e.g. [transform.web] assets.
         assets = template_assets(mode, project.config)
@@ -1253,7 +1288,7 @@ def transform_cmd(
                 output.write_text(out, encoding='utf-8')
                 copy_assets(project.root, assets, output.parent)
         elif view:
-            # Typst has already opened the PDF; nothing goes to stdout.
+            # The compiler has already opened the PDF; nothing goes to stdout.
             pass
         elif preview:
             _preview_output(out, mode, assets)
@@ -2407,7 +2442,7 @@ def coverage_cmd(
             metavar='CHANNEL',
             help=(
                 'ODD output channel to report on '
-                '(web, print, epub, markdown, docx, typst). Default: web.'
+                '(web, print, epub, markdown, docx, typst, latex). Default: web.'
             ),
         ),
     ] = None,

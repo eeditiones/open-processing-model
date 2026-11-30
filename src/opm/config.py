@@ -839,6 +839,13 @@ class ProjectConfig:
     """
     document_docx_template: Path | None = None
     typst_template: Path | None = None
+    latex_template: Path | None = None
+    """LaTeX document template from ``[transform.latex] template``."""
+    latex_engine: str | None = None
+    """Command that typesets LaTeX output to PDF, from ``[transform.latex] engine``:
+    ``lualatex``, ``xelatex``, ``tectonic`` or a path to one of them. ``None``
+    tries ``lualatex``, then ``tectonic``.
+    """
     print_template: Path | None = None
     """Page template for ``-t print`` from ``[transform.print] template``.
 
@@ -1058,6 +1065,7 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
     }
     docx_data = type_sections['docx']
     typst_data = type_sections['typst']
+    latex_data = type_sections['latex']
     print_data = type_sections['print']
     epub_data = type_sections['epub']
     web_data = type_sections['web']
@@ -1093,6 +1101,10 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
         raise ValueError('opm.toml: transform.css must be a path string')
     docx_template_file = docx_data.get('template')
     typst_template_file = typst_data.get('template')
+    latex_template_file = latex_data.get('template')
+    latex_engine = latex_data.get('engine')
+    if latex_engine is not None and (not isinstance(latex_engine, str) or not latex_engine):
+        raise ValueError('opm.toml: transform.latex.engine must be a command name or path')
     print_template_file = print_data.get('template')
     epub_css_file = epub_data.get('css')
     raw_xpath_extensions = transform.get('xpath_extensions')
@@ -1293,6 +1305,8 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
         document_css=config_path.parent / str(css_file) if css_file else None,
         document_docx_template=config_path.parent / docx_template_file if docx_template_file else None,
         typst_template=config_path.parent / typst_template_file if typst_template_file else None,
+        latex_template=config_path.parent / latex_template_file if latex_template_file else None,
+        latex_engine=latex_engine,
         print_template=(
             config_path.parent / str(print_template_file) if print_template_file else None
         ),

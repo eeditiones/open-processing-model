@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 e-editiones
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Helpers for wrapping transform output in page templates (HTML and Typst).
+"""Helpers for wrapping transform output in page templates (HTML, Typst and LaTeX).
 
 Page templates are jinks templates
 ([`opm.jinks_templates`][opm.jinks_templates.environment]), conventionally
@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 DEFAULT_TEMPLATE_NAME: str = RENDER_MODES['web'].default_template  # type: ignore[assignment]
 DEFAULT_PRINT_TEMPLATE_NAME: str = RENDER_MODES['print'].default_template  # type: ignore[assignment]
 DEFAULT_TYPST_TEMPLATE_NAME: str = RENDER_MODES['typst'].default_template  # type: ignore[assignment]
+DEFAULT_LATEX_TEMPLATE_NAME: str = RENDER_MODES['latex'].default_template  # type: ignore[assignment]
 DEFAULT_INDEX_TEMPLATE_NAME = 'default_index.html.tpl'
 
 
@@ -428,6 +429,32 @@ def render_typst_document_template(
     return tpl.render(
         content_typst=content_typst,
         odd_typst=odd_typst or '',
+        parameters=parameters or {},
+        metadata=metadata or {},
+        context=template_context(context),
+    )
+
+
+def render_latex_document_template(
+    *,
+    content_latex: str,
+    template_path: Path,
+    odd_latex: str | None,
+    parameters: dict[str, str],
+    metadata: dict | None = None,
+    context: dict | None = None,
+    xpath_env: XPathEnvironment | None = None,
+) -> str:
+    """Render LaTeX body content through the selected document shell.
+
+    Metadata values are LaTeX already: the ``metadata`` behaviour collects
+    rendered, escaped content.
+    """
+    env = template_environment(template_path, xpath_env)
+    tpl = load_template(env, template_path, 'LaTeX template')
+    return tpl.render(
+        content_latex=content_latex,
+        odd_latex=odd_latex or '',
         parameters=parameters or {},
         metadata=metadata or {},
         context=template_context(context),

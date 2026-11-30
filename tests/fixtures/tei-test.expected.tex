@@ -1,0 +1,176 @@
+% opm default LaTeX document, for LuaLaTeX.
+% Use your own with [transform.latex] template in opm.toml, or --template.
+\documentclass[11pt]{scrartcl}
+
+% Packages and commands the LaTeX output of opm relies on.
+% Include this file in your own template, or copy what you need.
+
+\usepackage{fontspec}            % Unicode text and system fonts
+\usepackage{graphicx}            % \includegraphics
+\usepackage[table]{xcolor}       % \textcolor, \colorbox
+\usepackage[normalem]{ulem}      % \sout (strike-through), \uline (underline)
+\usepackage{tabularx}            % tables with wrapping columns
+\usepackage{bigfoot}             % footnote series that break across pages
+\usepackage{hyperref}            % links and PDF bookmarks
+\hypersetup{hidelinks}
+
+% A note that carries its own marker in the source (TEI @n): a, b, c for
+% text-critical notes next to numbered commentary, say. It goes into a series
+% of its own, printed above the numbered footnotes.
+\DeclareNewFootnote{B}
+\newcommand{\labellednote}[2]{%
+  \begingroup
+  \renewcommand{\thefootnoteB}{#1}%
+  \footnoteB{#2}%
+  \addtocounter{footnoteB}{-1}%
+  \endgroup}
+
+% A note in the outer margin.
+\providecommand{\marginnote}[1]{\marginpar{\footnotesize\raggedright #1}}
+
+% A page break of the source edition (TEI <pb n="12"/>): its number in the
+% margin. Inside a footnote or a float there is no margin, so nothing is shown.
+\newcommand{\sourcepage}[1]{\ifinner\else\marginpar{\footnotesize [#1]}\fi}
+
+% A link to a place in the document (#id). Links to an id that has no
+% \label become plain text instead of a broken link.
+\newcommand{\xref}[2]{\ifcsname r@#1\endcsname\hyperref[#1]{#2}\else #2\fi}
+
+% An image that cannot be found shows its file name in a box, with a warning,
+% instead of stopping the build.
+\makeatletter
+\let\opm@includegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+  \IfFileExists{#2}{\opm@includegraphics[#1]{#2}}{%
+    \fbox{\ttfamily\detokenize{#2}}%
+    \PackageWarning{opm}{Image #2 not found}}}
+\makeatother
+
+
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+
+% Sections are not numbered, as in most editions.
+\setcounter{secnumdepth}{0}
+
+% Styles from the ODD: one macro per styled element.
+\newcommand{\rendBold}[1]{\textbf{#1}}                    % rendition bold
+\newcommand{\rendDoublestrikethrough}[1]{\textcolor{red}{\sout{#1}}}  % rendition doublestrikethrough
+\newcommand{\rendDoubleunderline}[1]{\textcolor{red}{\uline{#1}}}  % rendition doubleunderline
+\newcommand{\rendDropcap}[1]{{\fontsize{6em}{7.2em}\selectfont \textcolor[HTML]{CC0000}{\textbf{#1}}}}  % rendition dropcap
+\newcommand{\rendFloat}[1]{{\small #1}}                   % rendition float
+\newcommand{\rendItalic}[1]{\textit{#1}}                  % rendition italic
+\newcommand{\rendLarger}[1]{{\large #1}}                  % rendition larger
+\newcommand{\rendSmallcaps}[1]{\textsc{#1}}               % rendition smallcaps
+\newcommand{\rendSmaller}[1]{{\small #1}}                 % rendition smaller
+\newcommand{\rendStrikethrough}[1]{\sout{#1}}             % rendition strikethrough
+\newcommand{\rendSubscript}[1]{{\small #1}}               % rendition subscript
+\newcommand{\rendSuperscript}[1]{{\small \textsuperscript{#1}}}  % rendition superscript
+\newcommand{\rendUnderline}[1]{\uline{#1}}                % rendition underline
+\newcommand{\rendWavyunderline}[1]{\uline{#1}}            % rendition wavyunderline
+\newcommand{\corr}[1]{[#1]}                               % <corr>
+\newcommand{\del}[1]{\sout{#1}}                           % <del>
+\newcommand{\gap}[1]{[.. ..]#1}                           % <gap> where @extent or @quantity
+\newcommand{\gapB}[1]{[.. ..]#1}                          % <gap> where @extent or @quantity
+\newcommand{\gapC}[1]{[...]#1}                            % <gap>
+
+\title{The Greatest Markup: A Podcast Transcript}
+\author{Transcribed by Covfefe Media International}
+\date{}
+
+\begin{document}
+\maketitle
+
+\textbf{DISCLAIMER:} The following transcript has been lightly edited for clarity. Covfefe has been left as spoken throughout. Any resemblance to actual geopolitical events is purely intentional.
+
+\section{Episode 47: The TEI Processing Model — Tremendous Markup for Tremendous People}
+
+Chad Markupsen
+
+Welcome back to Very Tremendous Texts, the podcast where big men talk about big data. I'm your host Chad Markupsen, coming to you in medias res from our luxury studio in Mar-a-Lago. Today's guests need no introduction, but I'll give them one anyway because we need the runtime. Please welcome President Donald Trump and, joining us via secure — allegedly — satellite from Moscow, President Vladimir Putin!
+
+Donald Trump
+
+Thank you, Chad. Fantastic show. The best show. I watch it all the time. Many people are saying this is the most important podcast about markup languages ever produced. And I know about markup — believe me, nobody marks up better than me. I once marked up a \emph{beautiful} piece of vellum \del{in a medieval scriptorium} at Trump Tower. Tremendous.
+
+Vladimir Putin
+
+Privet, Chad. I am very happy to be here. In Russia, we have long tradition of encoding texts. Entire archives were once encoded in special way using only physical redaction — what you in West call black marker. The TEI Processing Model is, I must say, significant improvement.
+
+\subsection{Part I: What Even Is the TEI Processing Model?}
+
+Chad Markupsen
+
+So let's dive in. Mr. President — the first one, the better one — can you explain to our listeners what the TEI Processing Model actually is?
+
+Donald Trump
+
+Great question, Chad, really great. So — and I understand this better than most people, I went to Wharton\footnote{He mentions this approximately once per minute.} — the TEI Processing Model is essentially, you have your Extensible Markup Language, right, which is already very beautiful, very strong markup, and then you say: how do we render this? And the ODD — which stands for One Document Does-it-all, very smart people came up with that name — it lets you define \textbf{behaviours}. Like, you say: this persName element? Make it red. Boom. Done. Nobody does behaviours better than me, Chad. My behaviours are incredible.
+
+Vladimir Putin
+
+This is \del{mostly correct} accurate enough. In Russia, we also appreciate the concept of model in processing. When I was in KGB\footnote{He mentions this approximately never, officially.}, we had very sophisticated processing model. Input: donositel' informant. Process: \gap{}. Output: positive outcome. Very efficient pipeline. The TEI model is similar but with more Gemütlichkeit.
+
+Chad Markupsen
+
+Right. Moving on. President Putin, your team has reportedly been using TEI Publisher to encode historical documents. Can you tell us about that?
+
+Vladimir Putin
+
+Yes. We have been encoding the complete works of Leo Tolstoy — War and Peace, Anna Karenina, all of them. Very long texts. The processing model allows us to render different editions differently with same ODD file. This is very elegant. I am told even Tolstoy himself would have approved, though of course he is dead, so he has no choice. We are also encoding Joseph Stalin — the footnotes keep disappearing between editions, so we model them with subst and a hand attribute that basically means history reviewed itself — and Mao Zedong, whose Little Red Book was the original mobile-first anthology, though responsive layout was not yet an W3C priority.
+
+Donald Trump
+
+I've read War and Peace. Whole thing. Twice. \marginnote{[Editor's note: no evidence supports this claim]} Fantastic book, very long, some people say too long, I like it though. Very much like my speeches, which are also very long and also have a  dénouement. Mine's better though. My  dénouement is the best. Stalin was tough on editors — very tough — I respect that. And Mao wrote many little books; I wrote The Art of the Deal. Bigger pages. Better margins. \marginnote{[Editor's note: Stalin died in 1953; guest born 1946]}
+
+\subsection{Part II: The Technical Details (Mostly Correct)}
+
+Chad Markupsen
+
+Let's get technical. The TEI Processing Model uses behaviours defined in an ODD file to specify how elements should be rendered. For example, a note element might have a behaviour of footnote or margin. Can either of you give an example of a behaviour you'd like to see applied to political discourse?
+
+Donald Trump
+
+Great question. \textbf{Great} question. If I were designing the One Document Does-it-all for, let's say, the New York Times — which is thriving, Fake News — I would give the persName behaviour of inline for most people but for me, for Donald J. Trump, I would use a custom behaviour: renderAsGold. And it would be gold. Real gold. The best gold rendering in the history of digital humanities.
+
+Vladimir Putin
+
+This is interesting proposal. In my design, I would apply behaviour omit selectively. Certain persName elements would simply \gap{}. You understand. It is a matter of gosudarstvennaya bezopasnost' state security. The processing model is very flexible in this regard. I appreciate the predicate functionality — you can apply different behaviours depending on context. Very useful. \emph{Very} useful.
+
+Chad Markupsen
+
+That's... certainly one interpretation of conditional behaviour application. Our researchers remind listeners that Stalin and Mao are not in the TEI Guidelines as default behaviour presets — you have to bring your own ODD and, ideally, your own therapist. Mr. Trump, what about the output modes in TEI Publisher? You can render the same document as HyperText Markup Language, Portable Document Format, even Electronic Publication. Does that resonate with you?
+
+Donald Trump
+
+Absolutely, Chad, and I'll tell you why. I have many output modes myself. There's rally mode — very high energy. There's tête-à-tête mode, very intimate, very classy. And there's executive order mode — one document, does it all, everybody has to comply, very similar to the ODD concept now that I think about it. I invented that, actually. The concept. Not the ODD specifically, but the idea of one thing controlling everything. That was me. People are saying that.
+
+\subsection{Closing Remarks}
+
+Vladimir Putin
+
+I would like to conclude by saying that the TEI Processing Model represents a \textbf{triumph of structured thinking} over chaos. In a world of unvalidated documents and missing schema references, the ODD provides certainty. Order. Control. \emph{Beautiful} control. This is something I ценю value deeply.
+
+Donald Trump
+
+I agree with Vladimir, which I rarely do — he's a tough negotiator, very tough — but on TEI we are totally aligned. Totally. The processing model is, frankly, one of the great achievements of the last forty years. Maybe the greatest. Bigger than the moon landing. Many people are saying. And I want to tell everyone listening: get into TEI. Learn your behaviours. Read your ODD. It's going to be so good. So very tremendously good.
+
+Chad Markupsen
+
+Profound. Truly. Thank you both. This has been Episode 47 of Very Tremendous Texts. If you enjoyed today's episode, please subscribe, leave a five-star review, and consider donating to the Digital Humanities Emergency Fund for Endangered Angle Brackets\footnote{A real organisation. Probably. We didn't check.}. Until next time: encode responsibly, validate often, and remember — well-formed is just the beginning.
+
+\textbf{[END OF TRANSCRIPT]}
+
+Total word count: approximately 1,024. Total XML elements: very many. Accuracy of technical claims: 62\%\footnote{The 38\% inaccuracy is distributed evenly between both guests.}.
+
+\section{Glossary of Terms (For Listeners New to Both TEI and Geopolitics)}
+
+\begin{description}
+  \item[TEI Processing Model] A mechanism defined within an ODD file that specifies how Text Encoding Initiative elements should be rendered in various output formats. Not, despite what was implied above, invented by Mr. Trump.
+  \item[ODD] One Document Does-it-all. A Text Encoding Initiative customisation file combining schema and documentation. Does not grant executive powers.
+  \item[Behaviour] An instruction in the processing model specifying how an element should be transformed. Common values include inline, block, footnote, omit, and the newly proposed renderAsGold\footnote{[not yet in the TEI Guidelines]}.
+  \item[Informant] See Putin, V., remarks passim. Not a TEI term.
+  \item[Five-Year Plan] Not a TEI element. A reminder that some projects schedule multiple major releases per decade; others schedule one major release per five years and call it a personality. Compare Stalin, J., industrial output; compare Mao, Z., agricultural XPath experiments.
+\end{description}
+
+\end{document}

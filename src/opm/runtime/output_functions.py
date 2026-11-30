@@ -118,19 +118,36 @@ def note_element_id(node: etree._Element, fallback: str) -> str:
     return re.sub(r'[-.]', '_', raw)
 
 
+class InterElementSpace(str):
+    """Whitespace with a line break between two sibling elements.
+
+    It may be pretty-print padding between two blocks (``</p>⏎  <p>``) or a
+    word separator between two inline elements (``</note>⏎   <hi>Frieden``);
+    which one, only the output knows. [`child_nodes`][opm.runtime.output_functions.child_nodes]
+    marks such text with this type, so an output mode's ``normalize_text`` can
+    tell it apart: LaTeX keeps it as a space, which TeX ignores between
+    paragraphs.
+    """
+
+
 def child_nodes(node):
     """All child content as a flat list of strings and elements.
 
     Equivalent to the XPath ``node()`` axis: preserves interleaved text and
-    element children (including tail text of each child element).
+    element children (including tail text of each child element). Whitespace
+    with a line break between two elements comes as an
+    [`InterElementSpace`][opm.runtime.output_functions.InterElementSpace].
     """
     result = []
     if node.text:
         result.append(node.text)
     for child in node:
         result.append(child)
-        if child.tail:
-            result.append(child.tail)
+        tail = child.tail
+        if tail:
+            if '\n' in tail and not tail.strip() and child.getnext() is not None:
+                tail = InterElementSpace(tail)
+            result.append(tail)
     return result
 
 
@@ -280,6 +297,9 @@ def maybe_normalize_text(s: str, norm) -> str:
     """Apply *norm* unless *s* is template output that must keep ``\\n``."""
     if isinstance(s, TemplateOutput):
         return s
+    if isinstance(s, InterElementSpace):
+        # Whitespace only: no hyphen to join, and norm needs to see the type.
+        return norm(s) if norm else s
     s = join_eol_hyphen(s)
     return norm(s) if norm else s
 

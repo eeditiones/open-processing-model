@@ -46,7 +46,7 @@ class OutputMode:
     #: [`RenderContext`][opm.runtime.context.RenderContext] fields the mode sets, each
     #: naming a callable by dotted path.
     settings: tuple[tuple[str, str], ...] = ()
-    #: How the ODD's renditions are compiled: ``'css'`` or ``'typst'``.
+    #: How the ODD's renditions are compiled: ``'css'``, ``'typst'`` or ``'latex'``.
     stylesheet: str = 'css'
     #: Whether tei-publisher web components may be enabled.
     webcomponents: bool = True
@@ -54,8 +54,8 @@ class OutputMode:
     #: the module carries an ``ODD_MODELS`` table.
     records: bool = False
     #: What ``--template`` and ``[transform.<type>] template`` supply: an HTML
-    #: shell (``'html'``), a Typst shell (``'typst'``), a Word style template
-    #: (``'docx'``), or nothing.
+    #: shell (``'html'``), a Typst shell (``'typst'``), a LaTeX shell
+    #: (``'latex'``), a Word style template (``'docx'``), or nothing.
     template: str | None = None
     #: The [`ProjectConfig`][opm.config.ProjectConfig] attribute holding the project's template.
     template_setting: str | None = None
@@ -96,8 +96,9 @@ class OutputMode:
     #: For a JSON mode, the rendering channel it records.
     channel: str | None = None
     #: A program that can compile the output to PDF: ``'typst'`` runs
-    #: ``typst compile`` (see [`opm.typst_compile`][opm.typst_compile]). ``opm transform``
-    #: compiles for a ``.pdf`` output file and for ``--preview``.
+    #: ``typst compile`` (see [`opm.typst_compile`][opm.typst_compile]),
+    #: ``'latex'`` runs ``lualatex`` (see [`opm.latex_compile`][opm.latex_compile]).
+    #: ``opm transform`` compiles for a ``.pdf`` output file and for ``--preview``.
     compiler: str | None = None
 
     @property
@@ -215,6 +216,23 @@ RENDER_MODES: dict[str, OutputMode] = {
             extension='.typ',
             scaffold=True,
             compiler='typst',
+        ),
+        OutputMode(
+            name='latex',
+            accepts=('latex', 'plain'),
+            functions='opm.runtime.latex_output_functions.LatexOutputFunctions',
+            settings=(
+                ('normalize_text', 'opm.runtime.latex_output_functions.normalize_latex_xml_text'),
+                ('text_escape', 'opm.runtime.latex_output_functions.escape_latex_text'),
+            ),
+            stylesheet='latex',
+            template='latex',
+            template_setting='latex_template',
+            default_template='default_document.tex.tpl',
+            collects_metadata=True,
+            copies_foreign=False,
+            extension='.tex',
+            compiler='latex',
         ),
     )
 }

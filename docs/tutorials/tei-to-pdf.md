@@ -10,16 +10,20 @@ print an edition or an article, to share a reading copy, or to submit a text to
 a publisher. The examples use TEI; the steps are the same for DocBook, JATS or
 any other XML format.
 
-`opm` offers two ways of doing this. Both use the same rules (the ODD) as the
+`opm` offers three ways of doing this. Both use the same rules (the ODD) as the
 HTML and EPUB versions, so you do not have to maintain a separate set of
 stylesheets for print.
 
 | Way | Good for | Additional software |
 | --- | --- | --- |
 | Typst | high-quality typesetting, quick to set up | [Typst](https://typst.app/open-source/), free |
+| LaTeX | critical editions: several series of footnotes, editable source | a TeX distribution with LuaLaTeX, or Tectonic; free |
 | HTML and CSS for print | reusing your web stylesheets, complex page layouts | a CSS print processor such as [PrinceXML](https://www.princexml.com/) |
 
-If you are unsure, start with Typst.
+If you are unsure, start with Typst. If your edition separates text-critical
+notes from commentary, use
+LaTeX: see [LaTeX output](../guide/output-formats.md#latex) for installing it
+and for the commands, which work like the Typst ones below with `-t latex`.
 
 ## Before you start
 

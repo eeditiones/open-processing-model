@@ -1,7 +1,9 @@
 # Footnotes
 
-For most output formats, footnotes are handled by the target: Typst, EPUB,
-Word, and print CSS each place notes themselves. HTML (`web`) and Markdown are
+For most output formats, footnotes are handled by the target: Typst, LaTeX,
+EPUB, Word, and print CSS each place notes themselves. LaTeX also prints notes
+with their own marker (`@n`) as a series of their own; see
+[LaTeX output](output-formats.md#latex). HTML (`web`) and Markdown are
 the exception — opm collects the note bodies while rendering and places them at
 the end of the run.
 

@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- LaTeX output mode (`-t latex`, `[transform.latex]`), written to be read and edited: standard LaTeX commands, indented environments, Unicode left as it is. ODD renditions become one macro per element (`\persName`), notes with their own `@n` marker go into a second footnote series (bigfoot), and `-o out.pdf` or `--preview` typeset it with `lualatex`, or with `tectonic` or `xelatex` (`[transform.latex] engine`). Whitespace with a line break between two elements (`</note>⏎<hi>`) stays a space instead of being dropped as pretty-print padding, and a note's marker sits on the word before it
 - `opm update` brings the files `opm init` copied up to date with a newer opm: untouched files are replaced, files changed on both sides get an `.opm-new` copy beside them, and profiles whose version changed are listed. `opm init` records what it wrote in `.opm/init.json`
 - Design tokens in `opm-layout.css` (`--opm-surface`, `--opm-font-display`, `--opm-color-accent-soft`, `--opm-radius`, `--opm-shadow`, …) with a default "rubric" palette and an opt-in dark scheme (`theme.color_scheme = "auto"` or `"dark"`)
 - Collection index redesigned: masthead with `site_name`, `description` and counts, a filter box, list/grid views and a length bar per document; its words are under `theme.index`
