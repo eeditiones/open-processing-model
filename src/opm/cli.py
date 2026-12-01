@@ -1256,6 +1256,9 @@ def transform_cmd(
         if footnote_order is not None:
             project = project.with_config(footnote_order=footnote_order)
         effective_type = _apply_json_channel(transform_type, channel)
+        if odd is None:
+            # [[transform.odd_rules]] may pick an ODD for this document.
+            odd = project.odd_for_document(input_xml, effective_type)
         _report_resolved_module(project.compile(effective_type, odd))
 
         mode = module_mode(project.module(effective_type, odd))

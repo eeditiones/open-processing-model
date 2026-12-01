@@ -825,15 +825,6 @@ def index_document(
         units=cfg.index_units,
         granularity=cfg.index_granularity,
     )
-    resolved_odd = odd if odd is not None else cfg.odd_for_type('json')
-    resolved = resolve_transform_module(
-        odd=resolved_odd,
-        output_mode='json',
-        use_packaged_default=resolved_odd is None,
-        base_css=base_css,
-    )
-    module = load_transform_module(resolved.module_path)
-
     root = parse_xml(str(xml_path)).getroot()
     title = document_title(root)
     parameters = dict(cfg.parameters)
@@ -842,6 +833,20 @@ def index_document(
     # XPath runtime context as `opm transform`; without collections, ODD models
     # fall back to the TEI surface form instead of the register main name.
     xpath_env = project_xpath_env(cfg, xml_path)
+
+    # [[transform.json.odd_rules]] / [[transform.odd_rules]] may pick the ODD.
+    from opm.odd_rules import select_odd
+
+    resolved_odd = odd if odd is not None else select_odd(
+        cfg.odd_levels('json'), root, xml_path, xpath_env,
+    )
+    resolved = resolve_transform_module(
+        odd=resolved_odd,
+        output_mode='json',
+        use_packaged_default=resolved_odd is None,
+        base_css=base_css,
+    )
+    module = load_transform_module(resolved.module_path)
     transform_opts: dict[str, Any] = dict(parameters)
 
     def transform(node) -> list:

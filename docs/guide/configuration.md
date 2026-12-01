@@ -117,7 +117,7 @@ index_title = "Correspondence"
 | `[project]` | `pythonpath` additions so local extension modules import; `profiles` to switch on | [Extension modules](xpath-extensions.md), [Profiles](profiles.md) |
 | `[context.features.<name>]` | Settings of a profile | [Profiles](profiles.md) |
 | `[[transform.extensions]]` | Extension modules with their own prefix and custom behaviours (`module`, `prefix`, `namespace`, `output`) | [Extension modules](xpath-extensions.md) |
-| `[transform]` | Shared settings (`odd`, `documents`, `document_roots`, `footnote_order`, `parameters`, base `css`) | [Output formats](output-formats.md), [ODD `$parameters`](odd-files.md#parameters), [Footnotes](footnotes.md), [Templates & CSS](templates-and-css.md#adding-custom-css) |
+| `[transform]` | Shared settings (`odd`, `odd_rules`, `documents`, `document_roots`, `footnote_order`, `parameters`, base `css`) | [Output formats](output-formats.md), [ODD `$parameters`](odd-files.md#parameters), [Footnotes](footnotes.md), [Templates & CSS](templates-and-css.md#adding-custom-css) |
 | `[transform.web]` | Optional web-only `odd` override, HTML `template` and its `assets` | [Templates & CSS](templates-and-css.md), [Assets](assets.md) |
 | `[transform.print]` | Optional print `odd` and HTML `template` | [Output formats](output-formats.md#print-paged-media) |
 | `[transform.epub]` | Optional EPUB `odd`, `css` and `skip_title` | [Output formats](output-formats.md#epub) |
@@ -157,9 +157,11 @@ ODDs are compiled on demand into the user cache.
 Precedence for each mode:
 
 1. `--odd` / `-d` on the CLI
-2. `[transform.<type>].odd` for the selected `--type`
-3. `[transform].odd` (shared default)
-4. Packaged stock teipublisher ODD
+2. The first matching `[[transform.<type>.odd_rules]]` entry (see below)
+3. `[transform.<type>].odd` for the selected `--type`
+4. The first matching `[[transform.odd_rules]]` entry
+5. `[transform].odd` (shared default)
+6. Packaged stock teipublisher ODD
 
 | `--type` | Config key (override) | Falls back to |
 | --- | --- | --- |
@@ -179,3 +181,40 @@ opm transform examples/tei-test.xml -t web --preview
 opm transform examples/tei-test.xml -t typst -o out.typ
 opm transform examples/tei-test.xml -t docx -o out.docx
 ```
+
+### Selecting an ODD by document
+
+When the documents of one project need different processing models — letters,
+sermons and lectures, say — list rules under `[[transform.odd_rules]]`. Each
+names an `odd` and the documents it is for: `when`, an XPath expression
+evaluated on the document (its effective boolean value decides), `path`, a
+glob on the input file relative to `opm.toml` (`*` stays in one folder, `**`
+spans several), or both, in which case both must match. The first matching rule
+wins; a document no rule matches falls back to `[transform].odd`.
+
+```toml
+[transform]
+odd = "odd/edition.odd"
+
+[[transform.odd_rules]]
+when = "head(//body/div/@type) = 'letter'"
+odd = "odd/letters.odd"
+
+[[transform.odd_rules]]
+path = "data/lectures/*.xml"
+odd = "odd/lectures.odd"
+```
+
+`when` sees what the ODD's own expressions see: unprefixed names in the
+document's namespace, `[transform.namespaces]`, `[transform.variables]`,
+extension functions and `doc()`. A rule applies to the input file as a whole:
+in a master file that pulls its chapters in with `xi:include`, it is tested
+against the master, and all chapters share one ODD.
+
+`[[transform.<type>.odd_rules]]` does the same for one output type and is
+tried before that type's `odd`. `opm chunk` and `opm index` follow the same
+rules: a `[chunking]` run that sets neither `odd` nor `odd_rules` inherits
+`[[transform.web.odd_rules]]` and `[[transform.odd_rules]]`, as it inherits
+`[transform].odd`; a run may also list `[[chunking.odd_rules]]` of its own.
+`--odd` overrides every rule. Each ODD's stylesheet is written to `css/`
+under its own name, so pages rendered with different ODDs sit side by side.

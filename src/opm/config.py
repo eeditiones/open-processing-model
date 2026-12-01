@@ -135,6 +135,92 @@ def resolve_base_css(css_path: Path | None, project_root: Path) -> str:
     return default_base_css()
 
 
+@dataclass(frozen=True)
+class OddRule:
+    """One ``[[transform.odd_rules]]`` entry: an ODD for the documents it matches.
+
+    A rule matches a document when its ``when`` expression is true for the
+    document root and its ``path`` pattern matches the file, whichever of the
+    two are given. The first matching rule of a list wins:
+
+    ```toml
+    [[transform.odd_rules]]
+    when = "head(//body/div/@type) = 'letter'"
+    odd = "odd/letters.odd"
+
+    [[transform.odd_rules]]
+    path = "data/lectures/*.xml"
+    odd = "odd/lectures.odd"
+    ```
+    """
+
+    odd: Path
+    """ODD to render a matching document with, compiled on demand."""
+    when: str | None = None
+    """XPath evaluated with the document root as context; its effective boolean
+    value decides. It sees the project's namespaces, variables, extension
+    functions and ``doc()`` roots, like the ODD's own expressions."""
+    path: str | None = None
+    """Glob matched against the absolute path of the input file, written
+    relative to the config file's directory. ``*`` stays within one directory,
+    ``**`` spans any number of them."""
+
+
+#: The keys an odd rule may hold.
+_ODD_RULE_KEYS = {'odd', 'when', 'path'}
+
+
+def parse_odd_rules(tables: Any, base_dir: Path, where: str) -> tuple[OddRule, ...]:
+    """``[[<where>.odd_rules]]`` tables as [`OddRule`][opm.config.OddRule]s, in order.
+
+    *base_dir* resolves ``odd`` and ``path``; *where* names the table in error
+    messages (``transform``, ``transform.web``, ``chunking``).
+    """
+    if tables is None:
+        return ()
+    if isinstance(tables, dict):
+        tables = [tables]
+    if not isinstance(tables, list) or not all(isinstance(t, dict) for t in tables):
+        raise ValueError(f'opm.toml: {where}.odd_rules must be an array of tables ([[{where}.odd_rules]])')
+    rules: list[OddRule] = []
+    for position, entry in enumerate(tables, start=1):
+        label = f'{where}.odd_rules[{position}]'
+        unknown = sorted(set(entry) - _ODD_RULE_KEYS)
+        if unknown:
+            raise ValueError(f'opm.toml: {label} has unknown key(s): {", ".join(unknown)}')
+        raw_odd = entry.get('odd')
+        if not isinstance(raw_odd, str) or not raw_odd.strip():
+            raise ValueError(f'opm.toml: {label} is missing "odd"')
+        when = entry.get('when')
+        raw_path = entry.get('path')
+        for key, value in (('when', when), ('path', raw_path)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f'opm.toml: {label}.{key} must be a non-empty string')
+        if when is None and raw_path is None:
+            raise ValueError(f'opm.toml: {label} needs "when", "path" or both')
+        rules.append(OddRule(
+            odd=base_dir / raw_odd.strip(),
+            when=when.strip() if when else None,
+            path=_absolute_pattern(base_dir, raw_path.strip()) if raw_path else None,
+        ))
+    return tuple(rules)
+
+
+def _absolute_pattern(base_dir: Path, pattern: str) -> str:
+    """*pattern* made absolute against *base_dir*, with ``..`` folded away.
+
+    Only the leading part without glob characters is resolved (so symlinked
+    project folders compare equal); the rest is kept as written.
+    """
+    parts = Path(pattern).parts
+    split = next(
+        (i for i, part in enumerate(parts) if any(ch in part for ch in '*?[')),
+        len(parts),
+    )
+    head = (base_dir / Path(*parts[:split])).resolve() if split else base_dir.resolve()
+    return str(head.joinpath(*parts[split:]))
+
+
 @dataclass
 class FragmentConfig:
     name: str
@@ -289,6 +375,16 @@ class ChunkingConfig:
     """Resolved compiled transform path (set after compile-on-demand, not from TOML)."""
     odd: Path | None = None
     """ODD to compile on demand for chunking."""
+    odd_rules: tuple[OddRule, ...] = ()
+    """``[[chunking.odd_rules]]``: ODDs for the documents they match, tried
+    before ``odd``.
+
+    A run that sets neither ``odd`` nor ``odd_rules`` inherits
+    ``[[transform.web.odd_rules]]`` and ``[[transform.odd_rules]]``, as it
+    inherits ``[transform] odd``.
+    """
+    odd_modules: tuple[Path, ...] = ()
+    """Compiled modules of ``odd_rules``, one per rule (set after compile-on-demand, not from TOML)."""
     view: str = "div"
     """View mode (``div``, ``page`` or ``single``) used in pb-view lookup keys."""
     map: str | None = None
@@ -663,6 +759,7 @@ def _parse_chunking(data: dict[str, Any], config_path: Path) -> ChunkingConfig:
         document_name=data.get('document_name'),
         link_pattern=data.get('link_pattern'),
         odd=config_path.parent / str(raw_odd) if raw_odd else None,
+        odd_rules=parse_odd_rules(data.get('odd_rules'), config_path.parent, 'chunking'),
         view=data.get('view', 'div'),
         map=data.get('map'),
         parameters=data.get('parameters'),
@@ -948,6 +1045,10 @@ class ProjectConfig:
 
     Per-type ``[transform.<type>].odd`` entries override ``[transform].odd``.
     """
+    transform_odd_rules: tuple[OddRule, ...] = ()
+    """``[[transform.odd_rules]]``: ODDs for the documents they match, for every type."""
+    transform_odd_rules_by_type: dict[str, tuple[OddRule, ...]] = field(default_factory=dict)
+    """``[[transform.<type>.odd_rules]]``, by type section."""
     profiles: tuple[str, ...] = ()
     """Profile names to load, from ``[project] profiles``.
 
@@ -1018,6 +1119,20 @@ class ProjectConfig:
         The JSON channels (``json-typst``, …) read ``[transform.json]``.
         """
         return self.transform_odds.get(_section_for(transform_type)) or self.transform_odd
+
+    def odd_levels(self, transform_type: str) -> tuple[tuple[tuple[OddRule, ...], Path | None], ...]:
+        """The (rules, ODD) levels a document of *transform_type* is matched against.
+
+        First ``[[transform.<type>.odd_rules]]`` then ``[transform.<type>] odd``,
+        then ``[[transform.odd_rules]]`` then ``[transform] odd``: a type's own
+        settings beat the shared ones, and at each level a matching rule beats
+        the default.
+        """
+        section = _section_for(transform_type)
+        return (
+            (self.transform_odd_rules_by_type.get(section, ()), self.transform_odds.get(section)),
+            (self.transform_odd_rules, self.transform_odd),
+        )
 
 
 def _resolve_type_section(
@@ -1264,17 +1379,33 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
     )
 
     transform_odds: dict[str, Path] = {}
+    transform_odd_rules_by_type: dict[str, tuple[OddRule, ...]] = {}
     for type_name, section in type_sections.items():
         raw_type_odd = section.get('odd')
         if raw_type_odd:
             transform_odds[type_name] = config_path.parent / str(raw_type_odd)
+        type_rules = parse_odd_rules(
+            section.get('odd_rules'), config_path.parent, f'transform.{type_name}',
+        )
+        if type_rules:
+            transform_odd_rules_by_type[type_name] = type_rules
+    transform_odd_rules = parse_odd_rules(
+        transform.get('odd_rules'), config_path.parent, 'transform',
+    )
 
     # Legacy convenience: [transform.web].odd alone still acts as the default
     # when [transform].odd is omitted (keeps transform_odd / chunking fallbacks).
     if transform_odd is None:
         transform_odd = transform_odds.get('web')
 
-    # Chunking inherits the shared transform ODD when [chunking].odd is omitted.
+    # Chunking inherits the shared transform ODD when [chunking].odd is omitted,
+    # and the web rules when it sets neither odd nor odd_rules.
+    inherited_rules = (*transform_odd_rules_by_type.get('web', ()), *transform_odd_rules)
+    chunking_runs = [
+        replace(run, odd_rules=inherited_rules)
+        if run.odd is None and not run.odd_rules else run
+        for run in chunking_runs
+    ]
     if transform_odd is not None:
         chunking_runs = [
             replace(run, odd=transform_odd) if run.odd is None else run
@@ -1338,5 +1469,7 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
         pythonpath=pythonpath,
         transform_odd=transform_odd,
         transform_odds=transform_odds,
+        transform_odd_rules=transform_odd_rules,
+        transform_odd_rules_by_type=transform_odd_rules_by_type,
         profiles=profiles,
     )

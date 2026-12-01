@@ -53,9 +53,11 @@ from opm.jinks_templates.merge import merge_deep
 from opm.profile import load_profiles, merge_profile_configs, get_profile_paths, PROFILE_LOCATIONS
 from opm.odd_cache import ResolvedTransform, resolve_transform_module
 from opm.output_modes import output_mode
+from opm.odd_rules import match_odd, needs_document, select_odd
 from opm.transform import (
     load_project_documents,
     load_transform_module,
+    project_xpath_env,
     transform_with_config,
 )
 
@@ -704,6 +706,46 @@ class Project:
         chosen = Path(odd) if odd is not None else self.config.odd_for_type(name)
         return self._resolve(name, chosen)
 
+    def odd_for_document(self, source: Source, mode: str | None = None) -> Path | None:
+        """The ODD that renders *source* in output *mode*, before ``--odd``.
+
+        ``[[transform.<mode>.odd_rules]]``, then ``[transform.<mode>] odd``,
+        then ``[[transform.odd_rules]]``, then ``[transform] odd``: the first
+        matching rule or set ODD wins. ``None`` leaves the choice to the
+        packaged default. *source* is parsed only if a rule tests its content.
+        """
+        levels = self.config.odd_levels(output_mode(mode).name)
+        rules = [rule for level_rules, _ in levels for rule in level_rules]
+        if not rules:
+            return self.config.odd_for_type(output_mode(mode).name)
+        root = _source_root(source) if needs_document(rules) else None
+        return self._match_levels(levels, root, _source_path(source))
+
+    def _match_levels(self, levels, root: etree._Element | None, xml_path: Path | None) -> Path | None:
+        env = None
+        if root is not None:
+            env = project_xpath_env(self.config, xml_path, documents=self._documents())
+        return select_odd(levels, root, xml_path, env)
+
+    def chunk_module_for(
+        self, run: ChunkingConfig, xml_path: Path,
+    ) -> Path | None:
+        """The compiled module a compiled *run* renders *xml_path* with.
+
+        The module of the run's first matching ``odd_rules`` entry, else the
+        run's own ``module``.
+        """
+        if not run.odd_rules:
+            return run.module
+        root = parse_xml(str(xml_path)).getroot() if needs_document(run.odd_rules) else None
+        env = project_xpath_env(self.config, xml_path, documents=self._documents()) if root is not None else None
+        position = match_odd(run.odd_rules, root, xml_path, env)
+        if position is None:
+            return run.module
+        if run.odd_modules:
+            return run.odd_modules[position]
+        return self._resolve('web', run.odd_rules[position].odd, packaged_default=False).module_path
+
     def module(self, mode: str | None = None, odd: Path | str | None = None) -> ModuleType:
         """The loaded transform module for *mode*; see [`compile`][opm.project.Project.compile]."""
         return self._load(self.compile(mode, odd).module_path)
@@ -773,10 +815,17 @@ class Project:
             ``str`` for text output (HTML, Markdown, Typst, JSON) and ``bytes``
             for DOCX and EPUB.
         """
+        root = _source_root(source)
+        xml_path = _source_path(source)
+        if odd is None:
+            name = output_mode(mode).name
+            levels = self.config.odd_levels(name)
+            if any(level_rules for level_rules, _ in levels):
+                odd = self._match_levels(levels, root, xml_path)
         return transform_with_config(
             self.module(mode, odd),
-            _source_root(source),
-            _source_path(source),
+            root,
+            xml_path,
             self.config,
             xpath=xpath,
             parameters=parameters,
@@ -824,7 +873,12 @@ class Project:
             for fragment in chunking.fragments or ()
             if fragment.odd is not None
         )
-        return (main, *fragments)
+        # An explicit ODD (--odd) renders every document: the rules step aside.
+        rules = tuple(
+            self._resolve('web', rule.odd, packaged_default=False)
+            for rule in (chunking.odd_rules if odd is None else ())
+        )
+        return (main, *fragments, *rules)
 
     def chunk(
         self,
@@ -950,12 +1004,16 @@ class Project:
             modules = self._run_modules(run, odd)
             all_modules.extend(modules)
             changes: dict[str, Any] = {'module': modules[0].module_path, **overrides}
+            compiled = iter(modules[1:])
             if run.fragments:
-                compiled = iter(modules[1:])
                 changes['fragments'] = [
                     replace(fragment, module=next(compiled).module_path if fragment.odd else None)
                     for fragment in run.fragments
                 ]
+            if odd is not None:
+                changes['odd_rules'] = ()
+            else:
+                changes['odd_modules'] = tuple(resolved.module_path for resolved in compiled)
             compiled_runs.append(replace(run, **changes))
         chunking = compiled_runs[0]
 
@@ -1053,7 +1111,7 @@ class Project:
                     _merge: bool = False,
                 ) -> dict[str, str]:
                     return chunk_document(
-                        module_path=_run.module,
+                        module_path=self.chunk_module_for(_run, xml_file),
                         xml_path=xml_file,
                         config=_config,
                         project=self,

@@ -116,6 +116,21 @@
     },
     "scalar": { "type": ["string", "number", "boolean"] },
     "odd": { "description": "ODD for this output type, overriding [transform] odd.", "type": "string" },
+    "oddRules": {
+      "description": "ODDs for the documents they match, tried in order before odd: the first rule whose when and path both match wins.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["odd"],
+        "anyOf": [{ "required": ["when"] }, { "required": ["path"] }],
+        "properties": {
+          "odd": { "description": "ODD to render a matching document with.", "type": "string" },
+          "when": { "description": "XPath on the document root; the rule matches when its effective boolean value is true.", "type": "string", "examples": ["head(//body/div/@type) = 'letter'"] },
+          "path": { "description": "Glob on the input file, relative to opm.toml (* within a folder, ** across folders).", "type": "string", "examples": ["data/letters/*.xml"] }
+        }
+      }
+    },
     "typeContext": {
       "description": "Template context for this output type only, over [context].",
       "type": "object"
@@ -126,6 +141,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "description": "Default ODD for every output type, compiled on demand. Without one, the packaged teipublisher.odd is used.", "type": "string" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "css": { "description": "Base rules compiled into the ODD stylesheet for every output type, replacing the packaged defaults. Design CSS belongs in [transform.web] assets.", "type": "string" },
         "documents": {
           "description": "XML documents loaded up front for XPath doc(), such as registers that most pages look things up in.",
@@ -197,6 +213,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" }
       }
     },
@@ -206,6 +223,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" },
         "template": { "description": "Jinks page template for HTML output (.html.tpl).", "type": "string" },
         "webcomponents": { "description": "Emit TEI Publisher web components and let the template load their bundle.", "type": "boolean", "default": false },
@@ -227,6 +245,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" },
         "template": { "description": "Jinks page template for print output (.html.tpl).", "type": "string" }
       }
@@ -237,6 +256,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" },
         "css": { "description": "Stylesheet for the EPUB, replacing the packaged one.", "type": "string" },
         "skip_title": { "description": "Leave out the generated title page.", "type": "boolean", "default": false },
@@ -251,6 +271,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" },
         "template": { "description": "Word document whose styles the output uses (.docx).", "type": "string" }
       }
@@ -261,6 +282,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" },
         "template": { "description": "Typst template (.typ.tpl).", "type": "string" }
       }
@@ -271,6 +293,7 @@
       "additionalProperties": false,
       "properties": {
         "odd": { "$ref": "#/definitions/odd" },
+        "odd_rules": { "$ref": "#/definitions/oddRules" },
         "context": { "$ref": "#/definitions/typeContext" },
         "template": { "description": "LaTeX template (.tex.tpl).", "type": "string" },
         "engine": {
@@ -320,6 +343,7 @@
         "name": { "description": "Label of the run, for [[chunking]] arrays: names it in manifest.json, progress and errors, and for `opm chunk --run`.", "type": "string" },
         "input": { "description": "What the run reads: an XML file, a directory or a glob pattern (** matches any number of subdirectories).", "type": "string", "examples": ["data/**/*.xml"] },
         "odd": { "description": "ODD used for chunking; falls back to [transform] odd.", "type": "string" },
+        "odd_rules": { "description": "ODDs for the documents they match, tried before odd. A run setting neither odd nor odd_rules inherits [[transform.web.odd_rules]] and [[transform.odd_rules]].", "$ref": "#/definitions/oddRules" },
         "xpath": { "description": "XPath selecting the chunk root elements.", "type": "string", "examples": ["//text/body/div"] },
         "xpath_dynamic": { "description": "The xpath the consuming pb-view sends, when it differs from xpath (pb-view index keys only).", "type": "string" },
         "selector": { "description": "Dotted path of a Python callable that selects the chunks, instead of xpath.", "type": "string", "examples": ["opm.navigation.tei_pb_chunks"] },

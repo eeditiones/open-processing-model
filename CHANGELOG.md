@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `[[transform.odd_rules]]`: choose the ODD per document, by an XPath test on the document (`when`), a glob on its path (`path`), or both. `[[transform.<type>.odd_rules]]` does it for one output type; `opm transform`, `opm chunk` and `opm index` all follow the rules, and a `[[chunking]]` run may set `odd_rules` of its own
 - LaTeX output mode (`-t latex`, `[transform.latex]`), written to be read and edited: standard LaTeX commands, indented environments, Unicode left as it is. ODD renditions become one macro per element (`\persName`), notes with their own `@n` marker go into a second footnote series (bigfoot), and `-o out.pdf` or `--preview` typeset it with `lualatex`, or with `tectonic` or `xelatex` (`[transform.latex] engine`). Whitespace with a line break between two elements (`</note>⏎<hi>`) stays a space instead of being dropped as pretty-print padding, and a note's marker sits on the word before it
 - `opm update` brings the files `opm init` copied up to date with a newer opm: untouched files are replaced, files changed on both sides get an `.opm-new` copy beside them, and profiles whose version changed are listed. `opm init` records what it wrote in `.opm/init.json`
 - Design tokens in `opm-layout.css` (`--opm-surface`, `--opm-font-display`, `--opm-color-accent-soft`, `--opm-radius`, `--opm-shadow`, …) with a default "rubric" palette and an opt-in dark scheme (`theme.color_scheme = "auto"` or `"dark"`)
