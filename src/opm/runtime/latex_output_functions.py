@@ -224,7 +224,11 @@ def _heading_label(node) -> str:
 
 
 # Text that starts a paragraph with \newline has no line to end; LaTeX stops.
-_LEADING_NEWLINE_RE = re.compile(r'(\A|\n[ \t]*\n|\\item )[ \t]*\\newline\s*')
+# A source page marker (pb, then cb) may come first: it sets no line either.
+_LEADING_NEWLINE_RE = re.compile(
+    r'(\A|\n[ \t]*\n|\\item )((?:[ \t]*(?:\\sourcepage\{[^{}]*\}|\\newline\b)[ \t]*\n?)+)'
+)
+_NEWLINE_CMD_RE = re.compile(r'\\newline\b[ \t]*\n?')
 _TRAILING_SPACE_RE = re.compile(r'[ \t]+\n')
 _BLANK_LINES_RE = re.compile(r'\n{3,}')
 # Whitespace between two elements stays a space (normalize_latex_xml_text);
@@ -237,7 +241,9 @@ _SPACE_BEFORE_NOTE_RE = re.compile(r'[ \t]+(?=\\(?:footnote[A-Za-z]*|labellednot
 
 def tidy_latex(text: str) -> str:
     """Final whitespace tidy: no trailing spaces, at most one blank line in a row."""
-    text = _LEADING_NEWLINE_RE.sub(lambda m: m.group(1), text)
+    text = _LEADING_NEWLINE_RE.sub(
+        lambda m: m.group(1) + _NEWLINE_CMD_RE.sub('', m.group(2)), text
+    )
     text = _TRAILING_SPACE_RE.sub('\n', text)
     text = _STRAY_SPACE_RE.sub(r'\1', text)
     text = _SPACE_BEFORE_NOTE_RE.sub('', text)

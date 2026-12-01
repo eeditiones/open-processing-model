@@ -548,7 +548,11 @@
                     <model output="epub" behaviour="pass-through">
                         <param name="content" value="fileDesc/titleStmt"/>
                     </model>
-                    <model output="latex" behaviour="metadata"/>
+                    <model output="latex" behaviour="pass-through">
+                        <desc>LaTeX: the same, so the title reaches the template's metadata
+                            (the inherited title model's latex metadata behaviour)</desc>
+                        <param name="content" value="fileDesc/titleStmt/title[1]"/>
+                    </model>
                     <model output="fo" behaviour="omit"/>
                     <model output="docx" behaviour="pass-through">
                         <param name="content" value="fileDesc/titleStmt"/>
@@ -687,6 +691,9 @@
                 </elementSpec>
                 <elementSpec ident="title" mode="change">
                     <model output="typst" predicate="ancestor::teiHeader" behaviour="metadata">
+                        <param name="key" value="'title'"/>
+                    </model>
+                    <model output="latex" predicate="ancestor::teiHeader" behaviour="metadata">
                         <param name="key" value="'title'"/>
                     </model>
                     <model output="print" predicate="parent::titleStmt and not(@level)" behaviour="heading">

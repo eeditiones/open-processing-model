@@ -61,6 +61,16 @@ source_note = "Bodleian First Folio, Arch. G c.7"
 # Print a line number every nth typeset line.
 line_number_every = 5
 
+# The same reading edition in LaTeX, for LuaLaTeX: running head, act and scene
+# headings and line numbers set to match templates/book.typ.tpl.
+[transform.latex]
+template = "templates/book.tex.tpl"
+
+[transform.latex.context]
+short_title = "Much Ado About Nothing"
+source_note = "Bodleian First Folio, Arch. G c.7"
+line_number_every = 5
+
 [transform.web]
 template = "templates/chapbook.html.tpl"
 # Copied verbatim into an assets/ directory beside the output (for chunks,

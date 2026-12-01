@@ -48,12 +48,36 @@
 \setcounter{secnumdepth}{0}
 
 [[ $context?odd_latex ]]
-[% if exists($context?metadata?title?*) %]\title{[[ ($context?metadata?title?*)[1] ]]}
-\author{[[ string-join($context?metadata?authors?*, ' \and ') ]]}
-\date{}
-[% endif %]
+% As the Typst edition: the title centred above the text, and from the second
+% page on a running head with the title and the page number over a rule.
+\usepackage[headsepline=0.5pt]{scrlayer-scrpage}
+\clearpairofpagestyles
+\ihead{\footnotesize\itshape [[ ($context?metadata?title?*)[1] ]]}
+\ohead{\footnotesize\pagemark}
+\setkomafont{pageheadfoot}{\normalfont}
+\setkomafont{headsepline}{\color{gray}}
+\pagestyle{scrheadings}
+
+\hypersetup{pdftitle={[[ ($context?metadata?title?*)[1] ]]}}
+
 \begin{document}
-[% if exists($context?metadata?title?*) %]\maketitle
+\thispagestyle{empty}
+[% if exists($context?metadata?title?*) %]\begin{center}
+  {\Large [[ ($context?metadata?title?*)[1] ]]\par}
+\end{center}
+\bigskip
 [% endif %]
+% Column headings, as wide as reledpar's columns so each sits over its own.
+\noindent
+\begin{minipage}[b]{\Lcolwidth}\centering\small\itshape\color{darkgray}
+  [[ ($context?source_label[. != ''], 'Transcription')[1] ]]
+\end{minipage}\hfill
+\begin{minipage}[b]{\Rcolwidth}\centering\small\itshape\color{darkgray}
+  [[ ($context?translation_label[. != ''], 'Translation')[1] ]]
+\end{minipage}\par
+\vspace{0.3\baselineskip}
+{\color{gray}\rule{\textwidth}{0.5pt}}\par
+\medskip
+
 [[ $context?content_latex ]]
 \end{document}

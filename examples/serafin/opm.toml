@@ -157,3 +157,7 @@ fragment = "breadcrumbs"
 # so this template, not opm's default, has to be used with them.
 [transform.latex]
 template = "templates/letter.tex.tpl"
+
+[transform.latex.context]
+source_label = "Transcriptio (lat.)"
+translation_label = "Przekład (pol.)"

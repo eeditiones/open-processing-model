@@ -140,6 +140,12 @@ def test_tidy_keeps_one_blank_line_and_drops_leading_newline() -> None:
     assert tidy_latex('a  \n\n\n\nb\n\n\\newline c') == 'a\n\nb\n\nc\n'
 
 
+def test_tidy_drops_newline_after_leading_sourcepage() -> None:
+    # pb then cb between two speeches: the page marker starts the paragraph.
+    assert tidy_latex('a\n\n\\sourcepage{102}  \\newline\nb') == 'a\n\n\\sourcepage{102}  b\n'
+    assert tidy_latex('a\n\n\\sourcepage{1}\n\nb') == 'a\n\n\\sourcepage{1}\n\nb\n'
+
+
 # ── behaviours, through the packaged teipublisher.odd ────────────────────────
 
 def test_headings_paragraphs_and_labels(tmp_path: Path) -> None:

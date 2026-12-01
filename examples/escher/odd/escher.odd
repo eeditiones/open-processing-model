@@ -98,7 +98,27 @@
                         <pb:template xmlns="" xml:space="preserve"><a class="letter-list__title" href="[[uri]]">[[title]]</a>
 <p class="letter-list__id">AES [[id]]</p></pb:template>
                     </model>
-                    <model output="latex" behaviour="metadata"/>
+                    <modelSequence output="plain">
+                        <desc>The letter head of the print editions (templates/letter.typ.tpl,
+                            templates/letter.tex.tpl): title, number and shelfmark, keywords.
+                            Nothing prints here; the templates set it above the text.</desc>
+                        <model behaviour="metadata">
+                            <param name="key" value="'title'"/>
+                            <param name="content" value="string(fileDesc/titleStmt/title[1])"/>
+                        </model>
+                        <model behaviour="metadata">
+                            <param name="key" value="'letter_id'"/>
+                            <param name="content" value="'AES B' || substring-after(ancestor::TEI/@xml:id, 'K_')"/>
+                        </model>
+                        <model behaviour="metadata">
+                            <param name="key" value="'shelfmark'"/>
+                            <param name="content" value="let $ms := .//msIdentifier return string-join(($ms/institution, ($ms/idno[@type='identifier'], $ms/idno[not(@type)])[1]), ' ')"/>
+                        </model>
+                        <model behaviour="metadata">
+                            <param name="key" value="'keywords'"/>
+                            <param name="content" value="string-join(.//keywords[@scheme='http://briefedition.alfred-escher.ch/keywords']/term, ', ')"/>
+                        </model>
+                    </modelSequence>
                     <model output="fo" behaviour="omit"/>
                     <model behaviour="metadata"/>
                 </elementSpec>
@@ -163,6 +183,15 @@
                 <elementSpec ident="pb" mode="change">
                     <desc>A bar where the page turns, as in the edition. Not the class "pb", which
                         the base stylesheet floats into the margin as a page label.</desc>
+                    <model output="typst" behaviour="inline">
+                        <desc>Print: the bar in the text, the page of the letter in the margin</desc>
+                        <param name="n" value="'[' || @n || ']'"/>
+                        <pb:template xmlns="" xml:space="preserve"><![CDATA[#opm-css("page-break")[ | ]#marginnote[ [[n]] ];]]></pb:template>
+                    </model>
+                    <model output="latex" behaviour="inline">
+                        <param name="n" value="string(@n)"/>
+                        <pb:template xmlns="" xml:space="preserve"><![CDATA[\letterpage{[[n]]}]]></pb:template>
+                    </model>
                     <model behaviour="inline" cssClass="page-break">
                         <param name="content" value="' | '"/>
                     </model>
@@ -175,10 +204,39 @@
                      ============================================================== -->
                 <elementSpec ident="p" mode="change">
                     <desc>@rend (indent, left, center, right) reaches the output as a class of its own</desc>
+                    <model output="latex" behaviour="paragraph">
+                        <desc>Print: one environment per alignment, defined by templates/letter.tex.tpl</desc>
+                        <param name="align" value="(@rend[. = ('left', 'center', 'right')], 'indent')[1]"/>
+                        <pb:template xmlns="" xml:space="preserve"><![CDATA[\begin{para[[align]]}
+[[content]]
+\end{para[[align]]}
+
+]]></pb:template>
+                    </model>
                     <model behaviour="paragraph" cssClass="para"/>
                 </elementSpec>
 
+                <elementSpec ident="postscript" mode="change">
+                    <model output="latex" behaviour="block">
+                        <pb:template xmlns="" xml:space="preserve"><![CDATA[\begin{postscript}
+[[content]]
+\end{postscript}
+
+]]></pb:template>
+                    </model>
+                    <model behaviour="block" cssClass="postscript"/>
+                </elementSpec>
+
                 <elementSpec ident="div" mode="change">
+                    <model output="latex" predicate="@type = ('signature', 'closer', 'dateline', 'opener')" behaviour="block">
+                        <desc>Print: the parts of a letter as environments of templates/letter.tex.tpl</desc>
+                        <param name="type" value="string(@type)"/>
+                        <pb:template xmlns="" xml:space="preserve"><![CDATA[\begin{[[type]]}
+[[content]]
+\end{[[type]]}
+
+]]></pb:template>
+                    </model>
                     <model predicate="@type='signature'" behaviour="block" cssClass="signature"/>
                     <model predicate="@type='closer'" behaviour="block" cssClass="closer"/>
                     <model predicate="@type='dateline'" behaviour="block" cssClass="dateline"/>
@@ -186,21 +244,47 @@
                     <model behaviour="block"/>
                 </elementSpec>
 
+                <!-- The print editions (output="plain": Typst and LaTeX) set the
+                     edited reading, as the web page does by default: deletions
+                     and metamarks are left out, additions are part of the text,
+                     underlining becomes italics. -->
                 <elementSpec ident="add" mode="change">
+                    <model output="plain" predicate="@type='?'" behaviour="inline">
+                        <outputRendition scope="before">content: '[';</outputRendition>
+                        <outputRendition scope="after">content: '?]';</outputRendition>
+                    </model>
+                    <model output="plain" predicate=".//note[@type='transcript'] or preceding-sibling::*[1][self::note[@type='transcript']]" behaviour="inline">
+                        <desc>An addition whose place the transcriber notes ("am linken
+                            Seitenrand:"): marked with ⸢ ⸣, so the margin note can point to it. A
+                            note inside the addition goes before the mark.</desc>
+                        <param name="content" value="let $rest := node() except (note[@type='transcript'], metamark)
+                            return (note[@type='transcript'], '⸢',
+                                if ($rest[1] instance of text()) then (replace($rest[1], '^\s+', ''), tail($rest)) else $rest,
+                                '⸣')"/>
+                    </model>
+                    <model output="plain" behaviour="inline"/>
                     <model predicate="@type='?'" behaviour="inline" cssClass="addition unclear-addition"/>
                     <model behaviour="inline" cssClass="addition"/>
                 </elementSpec>
 
                 <elementSpec ident="del" mode="change">
+                    <model output="plain" behaviour="omit"/>
                     <model behaviour="inline" cssClass="deletion"/>
                 </elementSpec>
 
                 <elementSpec ident="metamark" mode="add">
+                    <model output="plain" behaviour="omit"/>
                     <model behaviour="inline" cssClass="metamark"/>
                 </elementSpec>
 
                 <elementSpec ident="hi" mode="change">
                     <desc>Plain inline: @rend (underline, sup) becomes the class odd/escher.css styles</desc>
+                    <model output="plain" predicate="@rend='underline'" behaviour="inline">
+                        <outputRendition>font-style: italic;</outputRendition>
+                    </model>
+                    <model output="plain" predicate="@rend='sup'" behaviour="inline">
+                        <outputRendition>vertical-align: super;</outputRendition>
+                    </model>
                     <model behaviour="inline"/>
                 </elementSpec>
 
@@ -234,6 +318,27 @@
                 </elementSpec>
 
                 <elementSpec ident="note" mode="change">
+                    <model output="typst" predicate="@type='transcript' and (parent::add or following-sibling::*[1][self::add])" behaviour="note">
+                        <desc>Print: a remark on where an addition stands, led by the
+                            addition's first and last word, as the text marks it with ⸢ ⸣</desc>
+                        <param name="place" value="'margin'"/>
+                        <param name="content" value="let $add := (parent::add, following-sibling::*[1][self::add])[1],
+                            $words := tokenize(normalize-space(string-join($add//text()[not(ancestor::note or ancestor::metamark or ancestor::del)], '')), '\s+')[matches(., '\p{L}')]
+                            return '⸢' || $words[1] || ' … ' || $words[last()] || '⸣ ' || replace(normalize-space(.), ':$', '')"/>
+                    </model>
+                    <model output="latex" predicate="@type='transcript' and (parent::add or following-sibling::*[1][self::add])" behaviour="note">
+                        <param name="place" value="'margin'"/>
+                        <param name="content" value="let $add := (parent::add, following-sibling::*[1][self::add])[1],
+                            $words := tokenize(normalize-space(string-join($add//text()[not(ancestor::note or ancestor::metamark or ancestor::del)], '')), '\s+')[matches(., '\p{L}')]
+                            return '⸢' || $words[1] || ' … ' || $words[last()] || '⸣ ' || replace(normalize-space(.), ':$', '')"/>
+                    </model>
+                    <model output="typst" predicate="@type='transcript'" behaviour="note">
+                        <desc>Print: the transcriber's remarks beside the line they concern</desc>
+                        <param name="place" value="'margin'"/>
+                    </model>
+                    <model output="latex" predicate="@type='transcript'" behaviour="note">
+                        <param name="place" value="'margin'"/>
+                    </model>
                     <model predicate="@type='transcript'" behaviour="omit">
                         <desc>Transcriber's remarks ("am linken Seitenrand:") are not part of the text</desc>
                     </model>
