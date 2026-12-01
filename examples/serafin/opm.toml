@@ -151,3 +151,13 @@ parameters = { mode = "register", category = "places" }
 [[index.fields]]
 name = "breadcrumb"
 fragment = "breadcrumbs"
+
+# LaTeX with reledmac/reledpar: the transcription and the translation side by
+# side, aligned seg by seg. The ODD's latex models write the reledpar markup,
+# so this template, not opm's default, has to be used with them.
+[transform.latex]
+template = "templates/letter.tex.tpl"
+
+[transform.latex.context]
+source_label = "Transcriptio (lat.)"
+translation_label = "Przekład (pol.)"

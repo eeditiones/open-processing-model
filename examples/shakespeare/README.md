@@ -32,6 +32,7 @@ cd examples/shakespeare
 opm transform data/F-ado.xml --preview
 opm transform data/F-ado.xml -t markdown --preview
 opm transform data/F-ado.xml -t typst -o folio.pdf
+opm transform data/F-ado.xml -t latex -o folio-latex.pdf
 opm transform data/F-ado.xml -t docx -o folio.docx
 opm transform data/F-ado.xml -t epub -o folio.epub
 ```
@@ -161,6 +162,23 @@ with `output="typst"` so the web models are untouched, or in the template:
 - **`[transform.typst.context]`.** The Folio title runs to two sentences and is
   unusable as a running head, so print gets `short_title`; the web templates go
   on using the full one. `line_number_every` sets the numbering interval.
+
+### LaTeX
+
+`opm transform -t latex` sets the same edition with LuaLaTeX, from
+`templates/book.tex.tpl`. The ODD's `output="latex"` models mirror the Typst
+ones: an act is a `\section`, a scene a `\subsection`, and the template
+redefines both. The `lineno` package numbers typeset lines, as `par.line` does;
+headings and stage directions are left out of the count. The speech prefixes,
+stage directions and the Folio's own scene heading arrive as the macros the
+ODD's renditions generate (`\speaker`, `\stage`, `\stageB`, `\stageC`, `\head`,
+`\headB`), which the template restyles after `$context?odd_latex`.
+`[transform.latex.context]` carries the same `short_title`, `source_note` and
+`line_number_every` as the Typst one.
+
+```bash
+opm transform data/F-ado.xml -t latex -o folio.tex && lualatex folio.tex
+```
 
 ## EPUB edition
 

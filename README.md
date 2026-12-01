@@ -2,16 +2,15 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/eeditiones/open-processing-model/main/docs/assets/logo-wordmark-dark.svg"><img src="https://raw.githubusercontent.com/eeditiones/open-processing-model/main/docs/assets/logo-wordmark.svg" alt="opm — Open Processing Model" width="380"></picture>
 </p>
 
-# Open Processing Model
+<h3 align="center">Publish your XML as a website, book or ebook from a single source.</h3>
 
-**Open Processing Model** (`opm`) converts TEI XML, and other XML such as DocBook or JATS, into HTML, PDF (via [Typst](https://typst.app/)), EPUB, Word, Markdown or JSON. It can also be used to transform a TEI edition into a static website, prepare the data for an external static site generator, or index documents for a search engine.
+**Open Processing Model** (`opm`) is a complete publishing toolkit for XML sources such as TEI, DocBook or JATS. One set of rules produces HTML, PDF (via [Typst](https://typst.app/) or LaTeX), EPUB, Word, Markdown or JSON. It also works as a full **static site generator**, turning an entire XML edition into a website, or it can prepare the data for an external generator or index documents for a search engine.
 
-Instead of writing XSLT or XQuery, describe how each element should be presented in a **TEI ODD** document, and `opm` compiles it into a reusable Python module.
+Instead of writing XSLT or XQuery, you describe in a **TEI ODD** document how each element should look, and `opm` compiles that into a reusable Python module.
 
-`opm` is an implementation of the [TEI Processing Model](https://tei-c.org/release/doc/tei-p5-doc/en/html/TD.html#TDPM) standard in Python. The TEI Processing Model was created to allow publishers, editors or scholars to transform documents without becoming programmers. Knowing XML, TEI and basic XPath is enough.
-Instead of writing XSLT or XQuery, you describe in TEI how each element should be presented.
+While originally conceived for documents following the TEI XML standard, the [TEI Processing Model](https://tei-c.org/release/doc/tei-p5-doc/en/html/TD.html#TDPM) is in fact not limited to TEI, but works equally well for any other kind of text-centric XML.
 
-The design of `opm` follows the [`tei-publisher-lib`](https://github.com/eeditiones/tei-publisher-lib) implementation in [TEI Publisher](https://tei-publisher.org) and aims to be as compatible as possible, so ODDs can be shared between both. While `tei-publisher-lib` compiles the processing model instructions found in an ODD into XQuery code, `opm` outputs Python instead.
+`opm` is pure Python with minimal dependencies and implements the full _TEI Processing Model_. Most ODDs will be compatible and can be exchanged between [_TEI Publisher_](https://tei-publisher.org) and `opm`, allowing users to combine the benefits of a dynamic, database-backed website with the speed of static rendering.
 
 `opm` does not require a database, runs entirely on the command line, is very fast for batch processing and has very slim dependencies.
 

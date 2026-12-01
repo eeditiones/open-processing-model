@@ -136,6 +136,36 @@ profiles = ["edition-navigation", "registers", "iiif"]
   loads single page images from the edition's IIIF server
   (`[context.features.iiif]`).
 
+## Print: Typst and LaTeX
+
+```bash
+opm transform data/letters/K_0097.xml -t typst -o letter.pdf
+opm transform data/letters/K_0097.xml -t latex -o letter.pdf
+```
+
+Both print the edited reading, as the web page shows it by default: running
+text, deletions and metamarks left out, underlining in italics. The layout of
+the manuscript stays: the dateline and signature to the right, opener and
+closer aligned as written, the postscript set apart. The transcriber's remarks
+(`note type="transcript"`: "verschnörkelt", "am linken Seitenrand:"), which the
+web page leaves out, stand in the margin beside their line, together with the
+page of the letter where it turns (`[2]`, with a bar in the text). A remark
+on where an addition was written ("am linken Seitenrand:") would be lost on
+its own once the insertion marks are gone, so the addition is set in ⸢ ⸣ and
+the remark names its first and last word: "⸢da … aufzuhalten.⸣ am linken
+Seitenrand". The
+commentary is set as footnotes. The title, letter number, shelfmark and
+keywords head the first page.
+
+What is printed is decided by the ODD: the `output="plain"` models, which
+Typst and LaTeX share, and a few `output="typst"` and `output="latex"` ones.
+How it looks is decided by the templates set in `[transform.typst]` and
+`[transform.latex]`. `templates/letter.typ.tpl` styles the classes the models
+leave (`para`, `right`, `dateline`, …) through `opm-css-fns`;
+`templates/letter.tex.tpl` defines the environments the LaTeX models write
+(`pararight`, `dateline`, `postscript`, …) and `\letterpage`. Both use EB
+Garamond when it is installed.
+
 ## Project layout
 
 - `odd/escher.odd` — processing model (plus `escher.css`)
@@ -143,6 +173,8 @@ profiles = ["edition-navigation", "registers", "iiif"]
 - `templates/letter.css` — the two readings, and the look of the navigation, register and facsimile column
 - `templates/opm-theme-paper.css` — the "paper" theme, shared with the monograph example
 - `templates/escher.js` — view switch, lines, hover snippet, register highlighting
+- `templates/letter.typ.tpl` — a letter in print, with Typst
+- `templates/letter.tex.tpl` — the same with LuaLaTeX
 - `extensions/escher_functions.py` — `tp:region_image`, `tp:region_coords`
 - `opm.toml` — extension module, IIIF base URL, letter URLs, chunk fragments
 - `data/letters/` — five letters

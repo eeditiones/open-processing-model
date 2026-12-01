@@ -82,7 +82,7 @@ class RunState:
 
     #: Footnotes collected for the end of the document (HTML, Markdown).
     footnotes: list[Footnote] = field(default_factory=list)
-    #: Header values collected by the ``metadata`` behaviour (Typst, DOCX).
+    #: Header values collected by the ``metadata`` behaviour (Typst, LaTeX, DOCX).
     metadata: dict[str, list[str]] = field(default_factory=dict)
     note_counter: int = 0
     id_counter: int = 0
@@ -151,6 +151,8 @@ class RenderContext:
     input_path: str | None = None
     docx_template: Any = None
     typst_functions: frozenset[str] = frozenset()
+    #: Dispatch class → LaTeX macro name, for the ODD's renditions (LaTeX).
+    latex_macros: dict[str, str] = field(default_factory=dict)
     #: The compiled ``ODD_MODELS`` table (JSON output).
     models: dict | None = None
     #: The element the run transforms.

@@ -104,8 +104,8 @@ def test_compile_web_mode_emits_output_mode() -> None:
 def test_compile_unknown_mode_is_an_error() -> None:
     from opm.odd_compiler import compile_odd
 
-    with pytest.raises(ValueError, match="Unknown output mode 'latex'"):
-        compile_odd(str(ODD), output_mode='latex')
+    with pytest.raises(ValueError, match="Unknown output mode 'context'"):
+        compile_odd(str(ODD), output_mode='context')
 
 
 def _write_parent_and_child(tmp_path: Path, child_spec: str) -> Path:

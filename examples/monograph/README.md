@@ -51,6 +51,28 @@ original page numbers in the right margin, footnotes at the foot of the page.
 Unlike Typst, CSS cannot move the apparatus behind the commentary, so each
 page lists its notes in the order of their callouts.
 
+## LaTeX
+
+```bash
+opm transform data/47009.xml -t latex -o book.pdf
+```
+
+`templates/book.tex.tpl` sets the volume the way the Theologischer Verlag
+Zürich prints the Gesamtausgabe, after the template of the Karl Barth project's
+own opm setup: a 150 × 225 mm book in EB Garamond with old-style figures, a
+title page and contents, the work's title on a half-title page, centred heads
+(chapter number over the chapter title in spaced capitals, section, pericope),
+and the page numbers of the Gesamtausgabe in the outer margin with a | in the
+text. The notes are two footnote series, each an apparatus of its own: the
+text-critical notes (a, b …, a note on a range of text labelled a–a) above the
+editors' commentary (1, 2 …). The `output="latex"` models in `odd/monograph.odd`
+write the commands the template defines (`\kbchapter`, `\kbnoteT`, `\kbpb` …).
+
+The template needs EB Garamond (https://github.com/octaviopardo/EBGaramond12,
+`fonts/otf`) and falls back to Latin Modern without it. The note series use
+`bigfoot`, which opm's default LaTeX template needs as well
+(`tlmgr install bigfoot ncctools` if it is missing).
+
 ## What the ODD adds
 
 - **Original pagination.** `<pb ed="pga">` marks a page of the printed
@@ -89,6 +111,7 @@ page lists its notes in the order of their callouts.
 | `templates/opm-theme-paper.css` | The "paper" theme: paper, type, layout, handed to opm's design tokens |
 | `templates/monograph.css` | TEI-specific styles: headings, notes, page breaks |
 | `templates/book.typ.tpl` | Typst/PDF output in the same design |
+| `templates/book.tex.tpl` | LaTeX/PDF output in the design of the printed Gesamtausgabe |
 | `templates/print.html.tpl`, `templates/print.css` | Print (paged media) output in the same design |
 | `templates/epub.css` | EPUB output in the same design |
 | `templates/default.docx` | DOCX output |

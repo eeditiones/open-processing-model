@@ -29,6 +29,13 @@
         <body>
             <schemaSpec ident="monograph" start="TEI teiCorpus" source="teipublisher.odd">
                 <elementSpec ident="anchor" mode="change">
+                    <model output="latex" predicate="@type = 'note' and (let $id := @xml:id return exists(root($parameters?root)//note[@target = $id or @target = '#' || $id]))" behaviour="inline">
+                        <desc>LaTeX (templates/book.tex.tpl): the letter at the start of a lemma
+                            range; the note at its end prints the same letter and goes into the
+                            apparatus as "a–a".</desc>
+                        <param name="label" value="let $id := @xml:id return (root($parameters?root)//note[@target = $id or @target = '#' || $id])[1]/@n/string()"/>
+                        <pb:template xml:space="preserve">\kbrangestart{[[label]]}</pb:template>
+                    </model>
                     <model predicate="$parameters?mode=('toc', 'title', 'breadcrumb')" behaviour="omit"/>
                     <model predicate="@type = 'note' and (let $id := @xml:id return exists(root($parameters?root)//note[@target = $id or @target = '#' || $id]))" behaviour="inline" cssClass="note-range-start">
                         <desc>Start of a lemma range: the text-critical note sits at the end of
@@ -39,6 +46,24 @@
                     </model>
                 </elementSpec>
                 <elementSpec ident="note" mode="change">
+                    <model output="latex" predicate="@n and (let $t := replace(@target, '^#', '') return $t and root($parameters?root)//anchor[@xml:id = $t])" behaviour="inline">
+                        <desc>LaTeX: the text-critical apparatus is a footnote series of its own
+                            (templates/book.tex.tpl), lettered from @n. A note on a range of
+                            text is labelled "a–a".</desc>
+                        <param name="label" value="string(@n)"/>
+                        <pb:template xml:space="preserve">\kbnoteTrange{[[label]]}{[[content]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="@n" behaviour="inline">
+                        <param name="label" value="string(@n)"/>
+                        <pb:template xml:space="preserve">\kbnoteT{[[label]]}{[[content]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="normalize-space() or *" behaviour="inline">
+                        <desc>LaTeX: the editors' commentary, numbered as on the web and in
+                            print: notes without @n in document order, empty ones left out.</desc>
+                        <param name="label" value="string(count(preceding::note[not(@n)][ancestor::text][normalize-space() or *]) + 1)"/>
+                        <pb:template xml:space="preserve">\kbnoteC{[[label]]}{[[content]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="true()" behaviour="omit"/>
                     <model predicate="$parameters?mode='register-overview' and $parameters?show-notes and text()" behaviour="block"/>
                     <model predicate="$parameters?mode='register-overview' and not($parameters?show-notes)" behaviour="omit"/>
                     <model output="epub" predicate="ancestor::person or ancestor::place or ancestor::org" behaviour="block"/>
@@ -133,6 +158,33 @@
                     <model behaviour="block"/>
                 </elementSpec>
                 <elementSpec ident="head" mode="change">
+                    <model output="latex" predicate="parent::div and @type='top'" behaviour="inline">
+                        <desc>LaTeX: the heads of templates/book.tex.tpl, as in the printed
+                            Gesamtausgabe. The work's title on a half-title page of its own.</desc>
+                        <param name="toc" value="normalize-space(string-join(.//text()[not(ancestor::note)]))"/>
+                        <pb:template xml:space="preserve">\kbhalftitle{[[toc]]}{[[content]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="parent::div and lb" behaviour="inline">
+                        <desc>A chapter: "1. Kapitel" over "EINGANG".</desc>
+                        <param name="toc" value="normalize-space(string-join(.//text()[not(ancestor::note)], ' '))"/>
+                        <param name="number" value="node()[following-sibling::lb]"/>
+                        <param name="title" value="node()[preceding-sibling::lb]"/>
+                        <pb:template xml:space="preserve">\kbchapter{[[toc]]}{[[number]]}{[[title]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="parent::div and @type='sub'" behaviour="inline">
+                        <desc>The pericope under a section: "1,1–7".</desc>
+                        <pb:template xml:space="preserve">\kbpericope{[[content]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="parent::div and not(.//hi) and normalize-space(.) = upper-case(normalize-space(.)) and following-sibling::head" behaviour="inline">
+                        <desc>A part of a chapter, in capitals: "DIE NACHT".</desc>
+                        <param name="toc" value="normalize-space(string-join(.//text()[not(ancestor::note)]))"/>
+                        <pb:template xml:space="preserve">\kbpart{[[toc]]}{[[content]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="parent::div" behaviour="inline">
+                        <desc>A section: "Der Verfasser an die Leser".</desc>
+                        <param name="toc" value="normalize-space(string-join(.//text()[not(ancestor::note)]))"/>
+                        <pb:template xml:space="preserve">\kbsection{[[toc]]}{[[content]]}</pb:template>
+                    </model>
                     <model predicate="$parameters?mode='toc' and hi/@rend = 'smallCaps'" behaviour="pass-through">
                         <desc>Contents entry of a section: its title, then the pericope from the
                             following sub head. Links to the div, which is the section's page.</desc>
@@ -201,6 +253,14 @@
                     <model behaviour="inline" useSourceRendition="true"/>
                 </elementSpec>
                 <elementSpec ident="q" mode="change">
+                    <model output="latex" predicate="@rend = 'block' or l or lg" behaviour="inline">
+                        <desc>LaTeX: a quotation set off from the text, indented.</desc>
+                        <pb:template xml:space="preserve">
+\begin{kbquote}
+[[content]]
+\end{kbquote}
+</pb:template>
+                    </model>
                     <model predicate="@rend = 'block' or l or lg" behaviour="block" cssClass="block-quote" useSourceRendition="true"/>
                     <model predicate="ancestor::p or ancestor::cell or ancestor::cit" behaviour="inline" cssClass="inline-quote" useSourceRendition="true"/>
                     <model behaviour="block" cssClass="block-quote" useSourceRendition="true"/>
@@ -255,6 +315,21 @@
                     <model predicate="$parameters?mode=('title', 'breadcrumb')" behaviour="omit"/>
                     <model predicate="@ed != 'pga'" behaviour="omit">
                         <desc>Only the page breaks of the Gesamtausgabe itself are shown.</desc>
+                    </model>
+                    <model output="latex" predicate="@rend = 'noPipe' or (parent::div and not(preceding-sibling::*))" behaviour="inline">
+                        <desc>LaTeX, as in Typst: the page number of the Gesamtausgabe in the
+                            outer margin, and a | in the text except where the source asks for
+                            none or the break opens a division.</desc>
+                        <param name="page" value="replace(@xml:id, '^p0*', '')"/>
+                        <pb:template xml:space="preserve">\kbpage{[[page]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="@break = 'no'" behaviour="inline">
+                        <param name="page" value="replace(@xml:id, '^p0*', '')"/>
+                        <pb:template xml:space="preserve">\kbpbinword{[[page]]}</pb:template>
+                    </model>
+                    <model output="latex" predicate="true()" behaviour="inline">
+                        <param name="page" value="replace(@xml:id, '^p0*', '')"/>
+                        <pb:template xml:space="preserve">\kbpb{[[page]]}</pb:template>
                     </model>
                     <model output="print" behaviour="inline" cssClass="monograph-pb">
                         <desc>Print: as in Typst, the | in the text and the page number in the

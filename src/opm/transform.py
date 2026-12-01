@@ -96,9 +96,11 @@ from opm.runtime.pm_runtime import inject_cached_footnotes, serialize as _defaul
 from opm.runtime.xpath_env import XPathEnvironment
 from opm.template_rendering import (
     DEFAULT_TEMPLATE_NAME,
+    DEFAULT_LATEX_TEMPLATE_NAME,
     DEFAULT_TYPST_TEMPLATE_NAME,
     _inner_html,
     render_document_template,
+    render_latex_document_template,
     render_typst_document_template,
     resolve_template_path,
 )
@@ -108,6 +110,7 @@ class TemplateArguments(TypedDict, total=False):
 
     template_path: Path | None
     typst_template_path: Path | None
+    latex_template_path: Path | None
     docx_template: Path | None
 
 
@@ -119,7 +122,7 @@ def template_arguments(
     """The template argument [`run_transform`][opm.transform.run_transform] takes for a run in *mode*.
 
     *override* (``--template``) wins over the project's
-    ``[transform.<type>] template``. Without either, an HTML or Typst shell
+    ``[transform.<type>] template``. Without either, an HTML, Typst or LaTeX shell
     falls back to its packaged default inside [`run_transform`][opm.transform.run_transform], and DOCX
     to the packaged Word style template. Modes that take no template get none.
     """
@@ -132,6 +135,8 @@ def template_arguments(
         chosen = packaged_default_docx()
     if mode.template == 'typst':
         return {'typst_template_path': chosen}
+    if mode.template == 'latex':
+        return {'latex_template_path': chosen}
     if mode.template == 'docx':
         return {'docx_template': chosen}
     return {'template_path': chosen}
@@ -475,6 +480,7 @@ def run_transform(
     assets: Sequence[Path] = (),
     docx_template: Path | None = None,
     typst_template_path: Path | None = None,
+    latex_template_path: Path | None = None,
     epub_chunking: ChunkingConfig | None = None,
     epub_css: Path | None = None,
     epub_skip_title: bool = False,
@@ -508,6 +514,7 @@ def run_transform(
             stylesheets among them); copying them is up to the caller.
         docx_template: Path to a ``.docx`` file used as the Word style template.
         typst_template_path: Template for the Typst document shell.
+        latex_template_path: Template for the LaTeX document shell.
         epub_chunking: Chapter selection for ``-t epub`` (defaults from TEI/DocBook).
         epub_css: Stylesheet appended last to the EPUB package.
         epub_skip_title: Omit the generated EPUB title page.
@@ -611,6 +618,20 @@ def run_transform(
             context=template_context,
             xpath_env=env,
         )
+    elif apply_template and mode.template == 'latex':
+        tpl = resolve_template_path(
+            latex_template_path,
+            default_name=mode.default_template or DEFAULT_LATEX_TEMPLATE_NAME,
+        )
+        out = render_latex_document_template(
+            content_latex=out,
+            template_path=tpl,
+            odd_latex=getattr(mod, 'ODD_GENERATED_LATEX', ''),
+            parameters=parameters or {},
+            metadata=metadata,
+            context=template_context,
+            xpath_env=env,
+        )
     elif apply_template and is_document and mode.template == 'html':
         tpl = resolve_template_path(
             template_path, default_name=mode.default_template or DEFAULT_TEMPLATE_NAME,
@@ -645,6 +666,7 @@ def transform_node(
     assets: Sequence[Path] = (),
     docx_template: Path | None = None,
     typst_template_path: Path | None = None,
+    latex_template_path: Path | None = None,
     epub_chunking: ChunkingConfig | None = None,
     epub_css: Path | None = None,
     epub_skip_title: bool = False,
@@ -714,6 +736,7 @@ def transform_node(
         assets=assets,
         docx_template=docx_template,
         typst_template_path=typst_template_path,
+        latex_template_path=latex_template_path,
         epub_chunking=epub_chunking,
         epub_css=epub_css,
         epub_skip_title=epub_skip_title,
@@ -761,7 +784,8 @@ def transform_file(
 
     Returns ``str`` for text output modes (HTML, Markdown, Typst) and ``bytes``
     for binary ones (DOCX, EPUB). To get a PDF, pass Typst output to
-    [`opm.typst_compile.compile_pdf`][opm.typst_compile.compile_pdf].
+    [`opm.typst_compile.compile_pdf`][opm.typst_compile.compile_pdf], or LaTeX
+    output to [`opm.latex_compile.compile_pdf`][opm.latex_compile.compile_pdf].
     """
     return transform_with_config(
         module if isinstance(module, ModuleType) else load_transform_module(module),

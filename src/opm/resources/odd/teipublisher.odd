@@ -139,6 +139,9 @@
                     <model output="typst" predicate="ancestor::teiHeader" behaviour="metadata">
                         <param name="key" value="'authors'"/>
                     </model>
+                    <model output="latex" predicate="ancestor::teiHeader" behaviour="metadata">
+                        <param name="key" value="'authors'"/>
+                    </model>
                     <model output="docx" predicate="ancestor::teiHeader" behaviour="metadata">
                         <param name="key" value="'authors'"/>
                     </model>
@@ -350,14 +353,15 @@
                 </elementSpec>
                 <elementSpec ident="formula" mode="change">
                     <model predicate="@rendition='simple:display'" behaviour="block"/>
-                    <model output="latex" predicate="@rend=&#34;display&#34;" behaviour="inline">
-            <param name="content" value="string()"/>
-            <pb:template xmlns="" xml:space="preserve">\begin{equation}[[content]]\end{equation}</pb:template>
-        </model>
+                    <model output="latex" predicate="@rend='display'" behaviour="block">
+                        <desc>The formula's text is TeX: written out as it is, without escaping.</desc>
+                        <param name="content" value="string()"/>
+                        <pb:template xmlns="" xml:space="preserve">\[ [[content]] \]</pb:template>
+                    </model>
                     <model output="latex" behaviour="inline">
-            <param name="content" value="string()"/>
-            <pb:template xmlns="" xml:space="preserve">\begin{math}[[content]]\end{math}</pb:template>
-        </model>
+                        <param name="content" value="string()"/>
+                        <pb:template xmlns="" xml:space="preserve">\( [[content]] \)</pb:template>
+                    </model>
                     <model predicate="@rend='display'" behaviour="webcomponent">
             <param name="name" value="'pb-formula'"/>
             <param name="display" value="true()"/>
@@ -446,6 +450,11 @@
                 </elementSpec>
                 <elementSpec ident="item" mode="change">
                     <model behaviour="listItem"/>
+                </elementSpec>
+                <elementSpec ident="label" mode="change">
+                    <model output="latex" predicate="parent::list and following-sibling::*[1][self::item]" behaviour="omit">
+                        <desc>The item that follows outputs it: \item[label] text.</desc>
+                    </model>
                 </elementSpec>
                 <elementSpec ident="l" mode="change">
                     <model behaviour="block" useSourceRendition="true"/>
@@ -567,6 +576,12 @@
                 <elementSpec ident="pb" mode="change">
                     <model predicate="$parameters?mode='toc'" behaviour="omit"/>
                     <model output="print" behaviour="omit"/>
+                    <model output="latex" predicate="@n" behaviour="break">
+                        <desc>The page number of the source in the margin (\sourcepage).</desc>
+                        <param name="type" value="'page'"/>
+                        <param name="label" value="@n"/>
+                    </model>
+                    <model output="latex" behaviour="omit"/>
                     <model output="typst" behaviour="inline">
                         <desc>Inline page-break marker: |&lt;n&gt; in a small font. A
                             margin note per page break is too loud in a running text —
@@ -821,8 +836,11 @@
                     <model predicate="$parameters?display='browse' or $parameters?mode='metadata-panel'" behaviour="omit"/>
                 </elementSpec>
                 <elementSpec ident="teiHeader" mode="change">
-                    <model output="latex" behaviour="metadata"/>
                     <model output="fo" behaviour="omit"/>
+                    <model output="latex" behaviour="pass-through">
+                        <desc>Only title and authors, which feed \title and \author.</desc>
+                        <param name="content" value="(fileDesc/titleStmt/title[1], fileDesc/titleStmt/author)"/>
+                    </model>
                     <model output="typst" behaviour="pass-through">
                         <param name="content" value="(fileDesc/titleStmt/title[1], fileDesc/titleStmt/author)"/>
                     </model>
@@ -879,6 +897,9 @@
                     <model output="typst" predicate="parent::titleStmt" behaviour="metadata">
                         <param name="key" value="'title'"/>
                     </model>
+                    <model output="latex" predicate="parent::titleStmt" behaviour="metadata">
+                        <param name="key" value="'title'"/>
+                    </model>
                     <model output="docx" predicate="parent::titleStmt" behaviour="metadata">
                         <param name="key" value="'title'"/>
                     </model>
@@ -912,7 +933,6 @@
                     <model behaviour="block" useSourceRendition="true"/>
                 </elementSpec>
                 <elementSpec ident="titleStmt" mode="add">
-                    <model output="latex" behaviour="metadata"/>
                     <model output="fo" behaviour="heading"/>
                     <model predicate="$parameters?mode='title'" behaviour="inline">
                         <desc>for breadcrumbs, pick only the first title</desc>

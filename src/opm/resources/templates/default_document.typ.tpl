@@ -26,8 +26,14 @@
 
 [[ $context?odd_typst ]]
 
+// A title from the ODD's metadata behaviour is Typst markup already, so it
+// goes into a content block; a title parameter is plain text, so a string.
+[% if exists($context?metadata?title?*) %]
+#set document(title: [[[ ($context?metadata?title?*)[1] ]]])
+[% else %]
 #set document(
-  title: "[[ ($context?metadata?title?*, $context?parameters?title, '')[1] ]]",
+  title: "[[ replace(replace(($context?parameters?title, '')[1], '\\', '\\\\', 'q'), '"', '\\"', 'q') ]]",
 )
+[% endif %]
 
 [[ $context?content_typst ]]

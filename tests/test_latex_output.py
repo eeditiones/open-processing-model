@@ -1,0 +1,234 @@
+"""LaTeX output: escaping, the rendition macros, behaviours and the document shell."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from opm import cli
+from opm.config import load_project_config
+from opm.latex_compile import compile_pdf, latex_executable
+from opm.odd_compiler.latex_generator import (
+    css_color_to_latex,
+    css_font_size_to_latex,
+    latex_macro_base,
+    renditions_to_latex,
+)
+from opm.project import Project
+from opm.runtime.context import RenderContext
+from opm.runtime.latex_output_functions import (
+    _wrap,
+    escape_latex_text,
+    escape_latex_url,
+    tidy_latex,
+)
+
+REPO = Path(__file__).resolve().parents[1]
+TEI = 'xmlns="http://www.tei-c.org/ns/1.0"'
+
+
+@pytest.fixture(autouse=True)
+def _isolated_cache(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr('opm.odd_cache.modules_cache_dir', lambda: tmp_path / 'cache' / 'modules')
+
+
+def _latex(tmp_path: Path, body: str, *, template: bool = False) -> str:
+    xml = tmp_path / 'doc.xml'
+    xml.write_text(
+        f'<TEI {TEI}><teiHeader><fileDesc><titleStmt><title>Doc</title></titleStmt>'
+        f'</fileDesc></teiHeader><text><body>{body}</body></text></TEI>',
+        encoding='utf-8',
+    )
+    project = Project.load(None, root=tmp_path)
+    out = project.transform(xml, mode='latex')
+    assert isinstance(out, str)
+    if template:
+        return out
+    return out[out.index('\\begin{document}') + len('\\begin{document}'):out.index('\\end{document}')]
+
+
+# ── escaping ─────────────────────────────────────────────────────────────────
+
+def test_special_characters_are_escaped_in_short_form() -> None:
+    assert escape_latex_text('5% of $10 & #1_x') == r'5\% of \$10 \& \#1\_x'
+    assert escape_latex_text('{a} \\ ^ ~') == (
+        r'\{a\} \textbackslash{} \textasciicircum{} \textasciitilde{}'
+    )
+
+
+def test_unicode_and_quotes_stay_as_they_are() -> None:
+    text = '„Gnade“ — Ἀρχή, ß, é'
+    assert escape_latex_text(text) == text
+
+
+def test_double_hyphen_does_not_become_a_dash() -> None:
+    assert escape_latex_text('--force') == '-{}-force'
+
+
+def test_url_escapes_only_what_href_needs() -> None:
+    assert escape_latex_url('https://x.org/a_b?c=1%20#frag') == r'https://x.org/a_b?c=1\%20\#frag'
+
+
+# ── rendition macros ─────────────────────────────────────────────────────────
+
+def test_macro_names_are_readable_and_avoid_latex_commands() -> None:
+    assert latex_macro_base('persName') == 'persName'
+    assert latex_macro_base('add-span') == 'addSpan'
+    assert latex_macro_base('tei:hi2') == 'teiHi'
+    assert latex_macro_base('title') == 'teiTitle'
+    assert latex_macro_base('l') == 'teiL'
+    assert latex_macro_base('div') == 'teiDiv'
+
+
+def test_css_maps_to_standard_commands() -> None:
+    assert renditions_to_latex([('font-weight: bold', None)]) == r'\textbf{#1}'
+    assert renditions_to_latex([('font-style: italic; font-variant: small-caps', None)]) == (
+        r'\textsc{\textit{#1}}'
+    )
+    assert renditions_to_latex([("content: '['", 'before'), ("content: ']'", 'after')]) == '[#1]'
+
+
+def test_untranslatable_css_gives_no_macro() -> None:
+    assert renditions_to_latex([('display: block; margin-left: 2em', None)]) is None
+
+
+def test_colours_and_sizes() -> None:
+    assert css_color_to_latex('grey') == '{gray}'
+    assert css_color_to_latex('#c00') == '[HTML]{CC0000}'
+    assert css_font_size_to_latex('small') == r'\small'
+    assert css_font_size_to_latex('80%') == r'\fontsize{0.8em}{0.96em}\selectfont'
+
+
+def test_wrap_uses_only_known_macros() -> None:
+    config = RenderContext(latex_macros={'tei-persName1': 'persName'})
+    assert _wrap(config, ['tei-persName', 'tei-persName1', 'r', 'custom'], 'Barth') == (
+        r'\persName{Barth}'
+    )
+    assert _wrap(RenderContext(), ['tei-persName1', 'custom'], 'Barth') == 'Barth'
+
+
+def test_wrap_goes_paragraph_by_paragraph() -> None:
+    config = RenderContext(latex_macros={'tei-q1': 'q'})
+    assert _wrap(config, ['tei-q1'], 'one\n\ntwo') == '\\q{one}\n\n\\q{two}'
+
+
+def test_wrap_keeps_paragraphs_inside_a_footnote_together() -> None:
+    config = RenderContext(latex_macros={'tei-div1': 'small'})
+    text = 'Text\\footnote{Note:\n\n\\begin{quote}\nA\n\nB\n\\end{quote}\n\n}, more.\n\nNext.'
+    assert _wrap(config, ['tei-div1'], text) == (
+        '\\small{Text\\footnote{Note:\n\n\\begin{quote}\nA\n\nB\n\\end{quote}\n\n}, more.}'
+        '\n\n\\small{Next.}'
+    )
+
+
+def test_wrap_leaves_a_whole_environment_alone() -> None:
+    config = RenderContext(latex_macros={'tei-q1': 'q'})
+    text = 'one\n\n\\begin{quote}\nA\n\nB\n\\end{quote}\n\ntwo'
+    assert _wrap(config, ['tei-q1'], text) == (
+        '\\q{one}\n\n\\begin{quote}\nA\n\nB\n\\end{quote}\n\n\\q{two}'
+    )
+
+
+def test_wrap_ignores_escaped_and_commented_braces() -> None:
+    config = RenderContext(latex_macros={'tei-q1': 'q'})
+    assert _wrap(config, ['tei-q1'], 'a \\{ b\n\nc % }\nd') == '\\q{a \\{ b}\n\n\\q{c % }\nd}'
+
+
+def test_tidy_keeps_one_blank_line_and_drops_leading_newline() -> None:
+    assert tidy_latex('a  \n\n\n\nb\n\n\\newline c') == 'a\n\nb\n\nc\n'
+
+
+def test_tidy_drops_newline_after_leading_sourcepage() -> None:
+    # pb then cb between two speeches: the page marker starts the paragraph.
+    assert tidy_latex('a\n\n\\sourcepage{102}  \\newline\nb') == 'a\n\n\\sourcepage{102}  b\n'
+    assert tidy_latex('a\n\n\\sourcepage{1}\n\nb') == 'a\n\n\\sourcepage{1}\n\nb\n'
+
+
+# ── behaviours, through the packaged teipublisher.odd ────────────────────────
+
+def test_headings_paragraphs_and_labels(tmp_path: Path) -> None:
+    out = _latex(tmp_path, '<div xml:id="intro"><head>Einleitung</head><p>Text.</p></div>')
+    assert '\\section{Einleitung}\\label{intro}\n\nText.\n' in out
+
+
+def test_footnotes_and_labelled_notes(tmp_path: Path) -> None:
+    out = _latex(
+        tmp_path,
+        '<p>Gnade<note place="foot">Kommentar.</note> und<note place="foot" n="a">Variante.</note></p>',
+    )
+    assert 'Gnade\\footnote{Kommentar.}' in out
+    assert '\\labellednote{a}{Variante.}' in out
+
+
+def test_lists_are_indented(tmp_path: Path) -> None:
+    out = _latex(tmp_path, '<list><item>eins</item><item>zwei</item></list>')
+    assert '\\begin{itemize}\n  \\item eins\n  \\item zwei\n\\end{itemize}' in out
+
+
+def test_full_document_has_preamble_and_title(tmp_path: Path) -> None:
+    out = _latex(tmp_path, '<p>x</p>', template=True)
+    assert out.startswith('% opm default LaTeX document')
+    assert '\\usepackage{bigfoot}' in out
+    assert '\\begin{document}' in out and out.rstrip().endswith('\\end{document}')
+
+
+# ── compiling ────────────────────────────────────────────────────────────────
+
+@pytest.mark.skipif(shutil.which('lualatex') is None, reason='lualatex is not installed')
+def test_tei_test_compiles_to_pdf(tmp_path: Path) -> None:
+    project = Project.load(None, root=tmp_path)
+    source = project.transform(REPO / 'examples' / 'tei-test.xml', mode='latex')
+    assert compile_pdf(str(source), root=REPO / 'examples').startswith(b'%PDF')
+
+
+@pytest.mark.skipif(shutil.which('tectonic') is None, reason='tectonic is not installed')
+def test_tei_test_compiles_with_tectonic(tmp_path: Path) -> None:
+    project = Project.load(None, root=tmp_path)
+    source = project.transform(REPO / 'examples' / 'tei-test.xml', mode='latex')
+    pdf = compile_pdf(str(source), root=REPO / 'examples', engine='tectonic')
+    assert pdf.startswith(b'%PDF')
+
+
+def test_engine_comes_from_opm_toml(tmp_path: Path) -> None:
+    toml = tmp_path / 'opm.toml'
+    toml.write_text('[transform.latex]\nengine = "tectonic"\n', encoding='utf-8')
+    assert load_project_config(toml).latex_engine == 'tectonic'
+
+
+def test_cli_passes_the_engine_on(tmp_path: Path, monkeypatch) -> None:
+    calls = []
+    monkeypatch.setattr(cli, 'latex_pdf', lambda *a, **kw: calls.append(kw) or b'%PDF')
+    toml = tmp_path / 'opm.toml'
+    toml.write_text('[transform.latex]\nengine = "xelatex"\n', encoding='utf-8')
+    *_, to_pdf, command = cli._pdf_compiler('latex', load_project_config(toml))
+    to_pdf('x', root=tmp_path)
+    assert calls == [{'root': tmp_path, 'engine': 'xelatex'}]
+    assert command == 'xelatex'
+
+
+def test_missing_engine_is_reported() -> None:
+    with pytest.raises(FileNotFoundError, match='no-such-latex'):
+        latex_executable('no-such-latex')
+
+
+# ── readability ──────────────────────────────────────────────────────────────
+
+EXPECTED = Path(__file__).parent / 'fixtures' / 'tei-test.expected.tex'
+
+
+def test_tei_test_output_reads_as_expected(tmp_path: Path) -> None:
+    """The whole LaTeX output for ``examples/tei-test.xml``, preamble included.
+
+    A change here should be a deliberate one: review the diff of the expected
+    file for readability, then regenerate it with
+    ``OPM_UPDATE_EXPECTED=1 uv run --group dev pytest tests/test_latex_output.py``.
+    """
+    import os
+
+    project = Project.load(None, root=tmp_path)
+    out = project.transform(REPO / 'examples' / 'tei-test.xml', mode='latex')
+    if os.environ.get('OPM_UPDATE_EXPECTED'):
+        EXPECTED.write_text(out, encoding='utf-8')
+    assert out == EXPECTED.read_text(encoding='utf-8')

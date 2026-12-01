@@ -112,7 +112,7 @@
     },
     "outputType": {
       "type": "string",
-      "enum": ["web", "print", "epub", "markdown", "docx", "typst", "json", "json-web", "json-print", "json-epub", "json-markdown", "json-docx", "json-typst"]
+      "enum": ["web", "print", "epub", "markdown", "docx", "typst", "latex", "json", "json-web", "json-print", "json-epub", "json-markdown", "json-docx", "json-typst", "json-latex"]
     },
     "scalar": { "type": ["string", "number", "boolean"] },
     "odd": { "description": "ODD for this output type, overriding [transform] odd.", "type": "string" },
@@ -188,6 +188,7 @@
         "markdown": { "$ref": "#/definitions/typeSection", "description": "Markdown output." },
         "docx": { "$ref": "#/definitions/docxSection" },
         "typst": { "$ref": "#/definitions/typstSection" },
+        "latex": { "$ref": "#/definitions/latexSection" },
         "json": { "$ref": "#/definitions/typeSection", "description": "JSON data output, for every json-<type> channel." }
       }
     },
@@ -262,6 +263,22 @@
         "odd": { "$ref": "#/definitions/odd" },
         "context": { "$ref": "#/definitions/typeContext" },
         "template": { "description": "Typst template (.typ.tpl).", "type": "string" }
+      }
+    },
+    "latexSection": {
+      "description": "LaTeX output.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "odd": { "$ref": "#/definitions/odd" },
+        "context": { "$ref": "#/definitions/typeContext" },
+        "template": { "description": "LaTeX template (.tex.tpl).", "type": "string" },
+        "engine": {
+          "description": "Command that typesets the LaTeX to PDF: lualatex, xelatex, tectonic or a path to one. Default: lualatex, else tectonic.",
+          "type": "string",
+          "minLength": 1,
+          "examples": ["lualatex", "xelatex", "tectonic"]
+        }
       }
     },
     "extension": {

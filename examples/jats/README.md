@@ -35,6 +35,7 @@ opm transform data/article/hertziana-digital-editions.xml --preview
 opm transform data/article/hertziana-digital-editions.xml -t print --preview
 opm transform data/article/hertziana-digital-editions.xml -t typst -o /tmp/article.typ
 opm transform data/article/hertziana-digital-editions.xml -t epub -o /tmp/article.epub
+opm transform data/article/hertziana-digital-editions.xml -t latex -o /tmp/article.pdf
 ```
 
 EPUB needs no configuration here: `jats_sec_chunks` supplies the chapters, so
@@ -45,6 +46,15 @@ arXiv-preprint layout: rules above and below the title, authors with ORCID
 badges, a centred abstract, and the body starting on page one. The book templates
 opm ships (`book.typ.tpl`, `docbook.typ.tpl`) open with a title page and a table of
 contents — right for a monograph, wrong for a fifteen-page article.
+
+LaTeX (`-t latex`) gets the same arXiv-preprint look from
+`templates/article.tex.tpl`, built on KOMA-Script with nothing beyond TeX Live
+basic: the title between two rules, each author with an ORCID badge,
+affiliation and e-mail, the citation line with the DOI, a centred abstract, a
+running head from page two and the licence in the foot of page one. The
+front matter reaches it the way it reaches Typst: `odd/jats.odd` has an
+`output="latex"` copy of every Typst metadata model, so nothing of it prints in
+the flow.
 
 ## Print
 
@@ -125,6 +135,7 @@ author dict. `authors` stays a plain name so the book templates keep working.
 - `templates/print.html.tpl` + `print.css` — paged template for `-t print`: the
   same article surface, margin notes instead of a masthead and rail
 - `templates/article.typ.tpl` — arkheion journal template for `-t typst`
+- `templates/article.tex.tpl` — the same title block in LaTeX for `-t latex`
 - `opm.toml` — `jats_sec_chunks`, title/journal/toc fragments
 - `data/article/` — the source article
 

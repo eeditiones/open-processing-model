@@ -148,6 +148,39 @@
                         </model>
                     </modelSequence>
                     <model output="epub" predicate="parent::div[@type='scene']" behaviour="omit"/>
+                    <!-- LaTeX: the same shape as the typst headings. An act is a
+                         \section, a scene a \subsection; templates/book.tex.tpl sets
+                         them centred and leaves them out of the line count. -->
+                    <model output="latex" predicate="parent::div[@type='play']" behaviour="omit"/>
+                    <modelSequence output="latex" predicate="@type='supplied' and not(parent::div/preceding-sibling::div)">
+                        <model behaviour="heading">
+                            <param name="level" value="1"/>
+                            <param name="content" value="'ACT ' || ancestor::div[@type='act']/@n"/>
+                        </model>
+                        <model behaviour="heading">
+                            <param name="level" value="2"/>
+                            <param name="content" value="'Scene ' || parent::div/@n"/>
+                        </model>
+                        <model predicate="parent::div/head[not(@type)]" behaviour="block">
+                            <param name="content" value="normalize-space(parent::div/head[not(@type)])"/>
+                            <outputRendition xml:space="preserve">
+                            font-style: italic;
+                            </outputRendition>
+                        </model>
+                    </modelSequence>
+                    <modelSequence output="latex" predicate="@type='supplied'">
+                        <model behaviour="heading">
+                            <param name="level" value="2"/>
+                            <param name="content" value="'Scene ' || parent::div/@n"/>
+                        </model>
+                        <model predicate="parent::div/head[not(@type)]" behaviour="block">
+                            <param name="content" value="normalize-space(parent::div/head[not(@type)])"/>
+                            <outputRendition xml:space="preserve">
+                            font-style: italic;
+                            </outputRendition>
+                        </model>
+                    </modelSequence>
+                    <model output="latex" predicate="parent::div[@type='scene']" behaviour="omit"/>
                     <model predicate="$parameters?mode='toc'" behaviour="inline"/>
                     <model predicate="@type='supplied'" behaviour="omit"/>
                     <model predicate="parent::figure" behaviour="block">
@@ -207,6 +240,7 @@
                     </model>
                 </elementSpec>
                 <elementSpec ident="c" mode="change">
+                    <model output="latex" behaviour="inline"/>
                     <model output="typst" behaviour="inline">
                         <desc>No 3em decorated capital in print: it would blow out the
                             leading of the line it starts, and the numbers alongside.</desc>

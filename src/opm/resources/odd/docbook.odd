@@ -35,47 +35,8 @@
         <body>
             <schemaSpec start="TEI teiCorpus" ident="docbook" ns="http://docbook.org/ns/docbook">
                 <elementSpec ident="article">
-                    <model output="latex" behaviour="block">
-                        <param name="image-dir" value="$parameters?image-dir"/>
-                        <param name="styles" value="string-join($config(&#34;latex-styles&#34;), '&amp;#10;')"/>
-                        <param name="fontSize" value="($config?font-size, &#34;11pt&#34;)[1]"/>
-                        <param name="class" value="($config?class, &#34;article&#34;)[1]"/>
-                        <pb:template xml:space="preserve" xmlns="">\documentclass[english,a4paper,[[fontSize]]]{[[class]]}
-\usepackage[english]{babel}
-\usepackage{colortbl}
-\usepackage{xcolor}
-\usepackage{fancyhdr}
-\usepackage{listings}
-\usepackage{graphicx}
-\usepackage{mdframed}
-\usepackage[export]{adjustbox}
-\usepackage{hyperref}
-\usepackage{longtable}
-\usepackage{tabu}
-
-\pagestyle{fancy}
-
-\definecolor{myblue}{rgb}{0,0.1,0.6}
-\definecolor{mygray}{rgb}{0.5,0.5,0.5}
-\definecolor{mymauve}{rgb}{0.58,0,0.82}
-
-\lstset{
-  basicstyle=\small\ttfamily,
-  columns=flexible,
-  keepspaces=true,
-  breaklines=true,
-  keywordstyle=\color{myblue}
-}
-\lstloadlanguages{xml}
-
-\def\Gin@extensions{.pdf,.png,.jpg,.mps,.tif}
-\graphicspath{{[[image-dir]]/doc/}}
-
-[[styles]]
-
-\begin{document}
-[[content]]
-\end{document}</pb:template>
+                    <model output="latex" behaviour="document">
+                        <desc>The preamble comes from the LaTeX template ([transform.latex] template).</desc>
                     </model>
                     <model predicate="$parameters?mode='summary'" behaviour="block">
                         <param name="content" value="info"/>
@@ -103,12 +64,7 @@
                     <model output="print" predicate="parent::article|parent::book" behaviour="block" cssClass="frontmatter">
                         <param name="content" value="(title, if ($parameters?skipAuthors) then () else author, pubdate, abstract)"/>
                     </model>
-                    <model output="latex" predicate="parent::article|parent::book" behaviour="inline">
-                        <param name="content" value="title"/>
-                        <param name="author" value="author"/>
-                        <pb:template xml:space="preserve" xmlns="">[[content]] \author{[[author]]}
-\maketitle</pb:template>
-                    </model>
+                    <model output="latex" predicate="parent::article|parent::book" behaviour="pass-through"/>
                     <model predicate="$parameters?mode='title'" behaviour="block">
                         <param name="content" value="title"/>
                     </model>
@@ -143,13 +99,13 @@
                         <param name="key" value="'authors'"/>
                         <param name="content" value="(personname, orgname, affiliation)"/>
                     </model>
-                    <model output="latex" predicate="preceding-sibling::author" behaviour="inline">
-                        <param name="content" value="(personname, affiliation)"/>
-                        <pb:template xml:space="preserve">\and [[content]]</pb:template>
+                    <model output="latex" predicate="preceding-sibling::author" behaviour="metadata">
+                        <param name="key" value="'authors'"/>
+                        <param name="content" value="(personname, orgname, affiliation)"/>
                     </model>
-                    <model output="latex" behaviour="inline">
-                        <param name="content" value="(personname, affiliation)"/>
-                        <pb:template xml:space="preserve">[[content]]</pb:template>
+                    <model output="latex" behaviour="metadata">
+                        <param name="key" value="'authors'"/>
+                        <param name="content" value="(personname, orgname, affiliation)"/>
                     </model>
                     <model predicate="preceding-sibling::author and not($parameters?skipAuthors)"
                         behaviour="inline">
@@ -183,8 +139,8 @@
                     <model output="typst" behaviour="heading">
                         <param name="level" value="count(ancestor::section)"/>
                     </model>
-                    <model output="latex" predicate="parent::info" behaviour="inline">
-                        <pb:template xml:space="preserve">\title{[[content]]}</pb:template>
+                    <model output="latex" predicate="parent::info" behaviour="metadata">
+                        <param name="key" value="'title'"/>
                     </model>
                     <model predicate="$parameters?mode='title'" behaviour="inline"/>
                     <model output="opm-web" predicate="$parameters?mode='breadcrumb' and ../@xml:id and parent::section/section and not($parameters?root is ..)"
@@ -597,14 +553,8 @@ white-space: pre-wrap;
 
             </outputRendition>
                     </model>
-                    <model output="latex" behaviour="block">
-                        <desc>Code listing</desc>
-                        <param name="language"
-                            value="if (@language = ('xml', 'html', 'sh', 'bash')) then '[language=' || @language || ']' else ()"/>
-                        <param name="code" value="replace($content, '^\s*(.*?)$', '$1')"/>
-                        <pb:template xml:space="preserve">\begin{lstlisting}[[language]]
-[[code]]
-\end{lstlisting} </pb:template>
+                    <model output="latex" behaviour="code">
+                        <param name="language" value="@language"/>
                     </model>
                     <model output="opm-print" behaviour="code">
                         <desc>opm: Pygments via tp:highlight as pre/code. tei-publisher-lib print
@@ -672,14 +622,8 @@ white-space: pre-wrap;
 
             </outputRendition>
                     </model>
-                    <model output="latex" behaviour="block">
-                        <desc>Code listing</desc>
-                        <param name="language"
-                            value="if (@language = ('xml', 'html', 'sh', 'bash')) then '[language=' || @language || ']' else ()"/>
-                        <param name="code" value="replace($content, '^\s*(.*?)$', '$1')"/>
-                        <pb:template xml:space="preserve">\begin{lstlisting}[[language]]
-[[code]]
-\end{lstlisting} </pb:template>
+                    <model output="latex" behaviour="code">
+                        <param name="language" value="@language"/>
                     </model>
                     <model output="opm-print" behaviour="code">
                         <desc>opm: Pygments via tp:highlight as pre/code. tei-publisher-lib print
@@ -754,12 +698,14 @@ padding: 1em 0 1em .5em;
 
             </outputRendition>
                     </model>
-                    <model output="latex" behaviour="inline">
-                        <param name="title" value="title"/>
+                    <model output="latex" behaviour="block">
+                        <param name="title" value="title/node()"/>
                         <param name="content" value="*[not(self::title)]"/>
-                        <pb:template xml:space="preserve">\begin{mdframed}[frametitle={[[title]]}]
+                        <pb:template xml:space="preserve">\begin{quote}
+\textbf{[[title]]}
+
 [[content]]
-\end{mdframed}</pb:template>
+\end{quote}</pb:template>
                     </model>
                     <model predicate="@role='todo'" behaviour="inline">
                         <outputRendition xml:space="preserve">

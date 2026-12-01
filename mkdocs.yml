@@ -122,5 +122,6 @@ nav:
       - output functions: api/output-functions.md
       - output modes: api/output-modes.md
       - typst_compile: api/typst-compile.md
+      - latex_compile: api/latex-compile.md
       - runtime: api/runtime.md
   - License: license.md

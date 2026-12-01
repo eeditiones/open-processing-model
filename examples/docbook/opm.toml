@@ -29,6 +29,12 @@ css = "templates/epub.css"
 [transform.typst]
 template = "templates/docbook.typ.tpl"
 
+# Handbook layout for -t latex: title page, contents, running heads, code
+# blocks and note callouts. The ODD's output="latex" models for note and the
+# GUI elements use commands this template defines.
+[transform.latex]
+template = "templates/docbook.tex.tpl"
+
 [context]
 site_name = "TEI Publisher Documentation"
 

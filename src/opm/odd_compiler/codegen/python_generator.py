@@ -30,6 +30,7 @@ from ...output_modes import output_mode as _mode_named
 from ..behaviour_map import BEHAVIOUR_METHOD, method_for_behaviour
 from ..css_generator import collect_odd_generated_css
 from ..expression_check import UnsupportedExpression, static_problem
+from ..latex_generator import collect_odd_generated_latex
 from ..typst_generator import collect_odd_generated_typst
 from ..parse_odd import ParsedOdd, iter_element_specs, spec_origin
 
@@ -168,6 +169,13 @@ class PythonGenerator(CodeGenerator):
                 f'\n\nTYPST_RENDITION_FUNCTIONS = {typst_fn_literal}'
             )
             module_settings.append('typst_functions=TYPST_RENDITION_FUNCTIONS')
+        elif mode.stylesheet == 'latex':
+            odd_latex, latex_macros = collect_odd_generated_latex(parsed, output_mode=output_mode)
+            odd_generated_constants = (
+                f'\n\nODD_GENERATED_LATEX = {self._python_triple_quoted(odd_latex)}'
+                f'\n\nLATEX_RENDITION_MACROS = {dict(sorted(latex_macros.items()))!r}'
+            )
+            module_settings.append('latex_macros=LATEX_RENDITION_MACROS')
         else:
             odd_css = collect_odd_generated_css(
                 parsed, output_mode=output_mode, base_css=base_css

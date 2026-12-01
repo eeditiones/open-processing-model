@@ -253,9 +253,30 @@ def test_default_typst_template_takes_the_metadata_title(tmp_path: Path) -> None
         content_typst='Body', template_path=default_template_path(DEFAULT_TYPST_TEMPLATE_NAME),
         odd_typst='#let x = 1', parameters={'title': 'Param'}, metadata={'title': ['Meta']},
     )
-    assert 'title: "Meta",' in out
+    assert '#set document(title: [Meta])' in out
     assert '#let x = 1' in out and out.rstrip().endswith('Body')
     assert '#let opm-css(name, body)' in out
+
+
+def test_default_typst_template_keeps_metadata_title_markup(tmp_path: Path) -> None:
+    """The collected title is Typst markup: ``\\[`` must reach Typst as an escape, not text."""
+    from opm.template_rendering import DEFAULT_TYPST_TEMPLATE_NAME, default_template_path
+
+    out = render_typst_document_template(
+        content_typst='Body', template_path=default_template_path(DEFAULT_TYPST_TEMPLATE_NAME),
+        odd_typst='', parameters={}, metadata={'title': [r'Letter, \[1437\]']},
+    )
+    assert r'#set document(title: [Letter, \[1437\]])' in out
+
+
+def test_default_typst_template_escapes_title_parameter(tmp_path: Path) -> None:
+    from opm.template_rendering import DEFAULT_TYPST_TEMPLATE_NAME, default_template_path
+
+    out = render_typst_document_template(
+        content_typst='Body', template_path=default_template_path(DEFAULT_TYPST_TEMPLATE_NAME),
+        odd_typst='', parameters={'title': 'A "quoted" \\ title'}, metadata={},
+    )
+    assert r'title: "A \"quoted\" \\ title",' in out
 
 
 def test_base_template_wraps_body_in_pb_page(tmp_path: Path) -> None:

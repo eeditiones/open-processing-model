@@ -14,7 +14,13 @@ from __future__ import annotations
 
 from lxml import etree
 
-from .output_functions import TemplateOutput, child_nodes, maybe_normalize_text, normalize
+from .output_functions import (
+    InterElementSpace,
+    TemplateOutput,
+    child_nodes,
+    maybe_normalize_text,
+    normalize,
+)
 
 
 # ── node helpers ─────────────────────────────────────────────────────────────
@@ -141,7 +147,8 @@ def apply(config, nodes, dispatch):
     result = []
     for node in nodes:
         if isinstance(node, (str, etree._ElementUnicodeResult)):
-            text = maybe_normalize_text(str(node), norm)
+            # A word separator between elements keeps its type; see InterElementSpace.
+            text = maybe_normalize_text(node if isinstance(node, InterElementSpace) else str(node), norm)
             if text_escape and not isinstance(node, TemplateOutput):
                 text = text_escape(text)
             result.append(text)

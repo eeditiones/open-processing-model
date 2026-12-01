@@ -26,6 +26,11 @@ template = "templates/print.html.tpl"
 [transform.typst]
 template = "templates/article.typ.tpl"
 
+# The same title block in LaTeX (arXiv preprint look), fed by the ODD's
+# output="latex" metadata models.
+[transform.latex]
+template = "templates/article.tex.tpl"
+
 [context]
 site_name = "JATS Journal"
 

@@ -119,6 +119,16 @@ open_label = "Öffnen"
 image = "https://media.sources-online.org/iiif/2/escher!K_0097_1r_crop.jpg/15,40,1168,360/full/0/default.jpg"
 position = "center 40%"
 
+# Print, in the edited reading: the alignment of the manuscript, the
+# transcriber's remarks and the pages of the letter in the margin, the
+# commentary as footnotes. The ODD's typst, latex and plain models decide what
+# is printed, these templates how it looks.
+[transform.typst]
+template = "templates/letter.typ.tpl"
+
+[transform.latex]
+template = "templates/letter.tex.tpl"
+
 # One page per letter, addressed as the edition addresses it: B0096/, not
 # by its file name. The source files and their xml:id say K_0096.
 [chunking]

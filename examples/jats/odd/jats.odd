@@ -233,6 +233,14 @@ padding: 0 4px;
                             (pub-date[@iso-8601-date], pub-date)[1], volume, elocation-id,
                             article-id[@pub-id-type='doi'], permissions/license)"/>
                     </model>
+                    <model output="latex" behaviour="pass-through">
+                        <desc>Front matter feeds the LaTeX title block; nothing is printed here.
+                            Every element listed has an output="latex" metadata model of its own,
+                            so adding one here without one there would print it into the flow.</desc>
+                        <param name="content" value="(title-group/article-title, contrib-group/contrib, abstract,
+                            (pub-date[@iso-8601-date], pub-date)[1], volume, elocation-id,
+                            article-id[@pub-id-type='doi'], permissions/license)"/>
+                    </model>
                     <model predicate="$parameters?display='browse'" behaviour="block">
                         <param name="content" value="(title-group, contrib-group)"/>
                     </model>
@@ -281,6 +289,10 @@ padding: 0 4px;
                 <elementSpec ident="article-title" mode="add">
                     <model output="typst" predicate="ancestor::article-meta" behaviour="metadata">
                         <desc>Feeds the Typst title block instead of printing in the flow.</desc>
+                        <param name="key" value="'title'"/>
+                    </model>
+                    <model output="latex" predicate="ancestor::article-meta" behaviour="metadata">
+                        <desc>Feeds the LaTeX title block (templates/article.tex.tpl).</desc>
                         <param name="key" value="'title'"/>
                     </model>
                     <model predicate="$parameters?mode=('breadcrumb', 'toc')" behaviour="inline"/>
@@ -368,6 +380,33 @@ padding: 0 4px;
                                 ), '|')"/>
                         </model>
                     </modelSequence>
+                    <modelSequence output="latex">
+                        <desc>Two metadata entries from one element: _dispatch stops at the
+                            first matching model, so an unpredicated pair would emit only
+                            the first. A modelSequence applies every child in turn.</desc>
+                        <model output="latex" behaviour="metadata">
+                            <param name="key" value="'authors'"/>
+                            <param name="content" value="name"/>
+                        </model>
+                        <model output="latex" behaviour="metadata">
+                            <desc>Everything a journal title block needs about one contributor,
+                                beyond the plain name above. A metadata key holds a flat list of
+                                strings, so the four fields travel as one pipe-joined record for the
+                                template to split apart (see examples/jats/templates/article.tex.tpl);
+                                shells that only want names read 'authors' and ignore this. The
+                                affiliation is not a child of contrib: it is reached through
+                                xref/@rid, the way JATS links the two.</desc>
+                            <param name="key" value="'author_records'"/>
+                            <param name="content" value="let $c := . return
+                                let $aff := $c/ancestor::article-meta/aff[@id = $c/xref[@ref-type='aff']/@rid] return
+                                string-join((
+                                    normalize-space(string-join(($c/name/given-names, $c/name/surname), ' ')),
+                                    normalize-space($c/email),
+                                    string-join(for $e in $aff/*[normalize-space()] return normalize-space($e), ', '),
+                                    replace(normalize-space($c/contrib-id[@contrib-id-type='orcid']), '^https?://orcid\.org/', '')
+                                ), '|')"/>
+                        </model>
+                    </modelSequence>
                     <model predicate="preceding-sibling::contrib" behaviour="inline">
             <param name="content" value="(name, contrib-id, email)"/>
             <outputRendition xml:space="preserve" scope="after">
@@ -424,6 +463,9 @@ padding: 0 4px;
                     <model output="typst" behaviour="metadata">
                         <param name="key" value="'volume'"/>
                     </model>
+                    <model output="latex" behaviour="metadata">
+                        <param name="key" value="'volume'"/>
+                    </model>
                     <model behaviour="inline">
                         <outputRendition xml:space="preserve" scope="before">
                         content: 'Vol. ';
@@ -432,6 +474,9 @@ padding: 0 4px;
                 </elementSpec>
                 <elementSpec ident="elocation-id" mode="add">
                     <model output="typst" behaviour="metadata">
+                        <param name="key" value="'elocation'"/>
+                    </model>
+                    <model output="latex" behaviour="metadata">
                         <param name="key" value="'elocation'"/>
                     </model>
                     <model behaviour="inline">
@@ -446,6 +491,10 @@ padding: 0 4px;
                 <elementSpec ident="article-id" mode="add">
                     <desc>Only the DOI is shown; publisher ids stay out of the reading view.</desc>
                     <model output="typst" predicate="@pub-id-type='doi'" behaviour="metadata">
+                        <param name="key" value="'doi'"/>
+                        <param name="content" value="replace(normalize-space(.), '^https?://(dx\.)?doi\.org/', '')"/>
+                    </model>
+                    <model output="latex" predicate="@pub-id-type='doi'" behaviour="metadata">
                         <param name="key" value="'doi'"/>
                         <param name="content" value="replace(normalize-space(.), '^https?://(dx\.)?doi\.org/', '')"/>
                     </model>
@@ -464,6 +513,10 @@ padding: 0 4px;
                     <desc>The licence URI lives on @xlink:href; license-p repeats it as text,
                         so print the href as a link and drop the duplicate paragraph.</desc>
                     <model output="typst" behaviour="metadata">
+                        <param name="key" value="'license'"/>
+                        <param name="content" value="string(@xlink:href)"/>
+                    </model>
+                    <model output="latex" behaviour="metadata">
                         <param name="key" value="'license'"/>
                         <param name="content" value="string(@xlink:href)"/>
                     </model>
@@ -535,6 +588,10 @@ padding: 0 4px;
                         <param name="key" value="'abstract'"/>
                         <param name="content" value="node() except title"/>
                     </model>
+                    <model output="latex" behaviour="metadata">
+                        <param name="key" value="'abstract'"/>
+                        <param name="content" value="node() except title"/>
+                    </model>
                     <modelSequence output="docx">
                         <model behaviour="metadata">
                             <param name="key" value="'abstract'"/>
@@ -560,6 +617,10 @@ padding: 0 4px;
                         or December 2022 for a year and month. Anything else (a bare year, an invalid
                         date) is shown as written. Month names are English.</desc>
                     <model output="typst" behaviour="metadata">
+                        <param name="key" value="'date'"/>
+                        <param name="content" value="let $d := string(@iso-8601-date) return if ($d castable as xs:date) then format-date(xs:date($d), '[D] [MNn] [Y]', 'en', (), ()) else if (($d || '-01') castable as xs:date) then format-date(xs:date($d || '-01'), '[MNn] [Y]', 'en', (), ()) else $d"/>
+                    </model>
+                    <model output="latex" behaviour="metadata">
                         <param name="key" value="'date'"/>
                         <param name="content" value="let $d := string(@iso-8601-date) return if ($d castable as xs:date) then format-date(xs:date($d), '[D] [MNn] [Y]', 'en', (), ()) else if (($d || '-01') castable as xs:date) then format-date(xs:date($d || '-01'), '[MNn] [Y]', 'en', (), ()) else $d"/>
                     </model>
@@ -644,6 +705,11 @@ padding: 0 4px;
             <elementSpec ident="journal-meta" mode="add">
                     <model output="typst" behaviour="metadata">
                         <desc>Feeds the citation line under the Typst title; nothing prints here.</desc>
+                        <param name="key" value="'journal'"/>
+                        <param name="content" value="normalize-space(.//journal-title)"/>
+                    </model>
+                    <model output="latex" behaviour="metadata">
+                        <desc>Feeds the citation line under the LaTeX title; nothing prints here.</desc>
                         <param name="key" value="'journal'"/>
                         <param name="content" value="normalize-space(.//journal-title)"/>
                     </model>
