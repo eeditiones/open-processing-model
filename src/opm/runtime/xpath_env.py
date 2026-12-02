@@ -21,11 +21,18 @@ caches, which is how a chunked document binds each chunk's source node without
 rebuilding anything.
 
 Parsed expressions stay in a bounded module-level cache ([`compiled_xpath`][opm.runtime.xpath_env.compiled_xpath]):
-they depend on strings only, never on a document.
+they depend on strings only, never on a document. All expressions with the same
+namespaces and extension modules are parsed by one shared parser, built once.
+Each expression is parsed once per run, not once per document: the document's
+URI is only part of the cache key for expressions that call a function
+depending on it, such as ``doc()`` or ``resolve-uri()``
+(see [`uses_base_uri`][opm.runtime.xpath_env.uses_base_uri]).
 """
 
 from __future__ import annotations
 
+import re
+import threading
 from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
@@ -198,15 +205,42 @@ def _extensions_from_fingerprint(ext_fp: str) -> tuple[ExtensionModule, ...]:
     return tuple(out)
 
 
-@lru_cache(maxsize=8192)
-def compiled_xpath(
-    expr: str,
-    default_element_ns: str = '',
-    ext_fp: str = '',
-    namespaces: frozenset[tuple[str, str]] | None = None,
-    base_uri: str | None = None,
-):
-    """Parse each distinct expression and static context once."""
+#: Functions whose result depends on the static base URI (the document being
+#: transformed). Only expressions mentioning one of them are parsed per
+#: document; every other expression is parsed once for the whole run. The
+#: pattern scans the whole expression text, so nesting in ``for``/``let``,
+#: the ``=>`` arrow and ``fn:`` prefixes are all covered, as are named function
+#: references (``doc#1``) and ``function-lookup()``, which could reach any of
+#: them by name. A false positive (``tp:doc(``, a match inside a string) only
+#: costs a per-document parse.
+_BASE_URI_FUNCTIONS = re.compile(
+    r'\b(?:(?:doc|doc-available|collection|uri-collection|resolve-uri|static-base-uri'
+    r'|base-uri|document-uri|unparsed-text|unparsed-text-lines|unparsed-text-available'
+    r'|json-doc|parse-json|json-to-xml|parse-xml|parse-xml-fragment)\s*[(#]'
+    r'|function-lookup\s*\()'
+)
+
+
+def uses_base_uri(expr: str) -> bool:
+    """Whether *expr* may read the static base URI, so must be parsed per document."""
+    return _BASE_URI_FUNCTIONS.search(expr) is not None
+
+
+@lru_cache(maxsize=64)
+def _static_parser(
+    default_element_ns: str,
+    ext_fp: str,
+    namespaces: frozenset[tuple[str, str]] | None,
+    base_uri: str | None,
+) -> tuple[Any, threading.Lock]:
+    """One parser per static context, shared by every expression parsed in it.
+
+    Building a parser registers each extension function as a new token class
+    and copies the symbol table, which with a few extension modules costs
+    megabytes. Doing that per expression (and, because the base URI was part of
+    the key, per expression *and* document) made corpus-wide runs grow without
+    bound. ``parse`` keeps tokenizer state on the parser, hence the lock.
+    """
     callables = dict(_BUILTIN_XPATH_CALLABLES)
     prefixed = dict(_loaded_extension_callables(ext_fp)) if ext_fp else {}
     # A project extension of the same name wins over the built-in.
@@ -218,7 +252,32 @@ def compiled_xpath(
         base_uri=base_uri,
         prefixed=prefixed,
     )
-    return parser.parse(expr)
+    return parser, threading.Lock()
+
+
+def compiled_xpath(
+    expr: str,
+    default_element_ns: str = '',
+    ext_fp: str = '',
+    namespaces: frozenset[tuple[str, str]] | None = None,
+    base_uri: str | None = None,
+):
+    """Parse each distinct expression and static context once.
+
+    *base_uri* only takes part when the expression can observe it
+    ([`uses_base_uri`][opm.runtime.xpath_env.uses_base_uri]), so a corpus run
+    parses most expressions once rather than once per document.
+    """
+    if base_uri is not None and not uses_base_uri(expr):
+        base_uri = None
+    return _compiled_xpath(expr, default_element_ns, ext_fp, namespaces, base_uri)
+
+
+@lru_cache(maxsize=8192)
+def _compiled_xpath(expr, default_element_ns, ext_fp, namespaces, base_uri):
+    parser, lock = _static_parser(default_element_ns, ext_fp, namespaces, base_uri)
+    with lock:
+        return parser.parse(expr)
 
 
 def normalize_extensions(extensions) -> tuple[ExtensionModule, ...]:
@@ -714,6 +773,7 @@ class XPathEnvironment:
 
 def clear_compiled_xpath_cache() -> None:
     """Drop parsed expressions and loaded extension modules (e.g. between tests)."""
-    compiled_xpath.cache_clear()
+    _compiled_xpath.cache_clear()
+    _static_parser.cache_clear()
     _loaded_extension_callables.cache_clear()
     _parameters_map.cache_clear()
