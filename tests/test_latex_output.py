@@ -232,3 +232,31 @@ def test_tei_test_output_reads_as_expected(tmp_path: Path) -> None:
     if os.environ.get('OPM_UPDATE_EXPECTED'):
         EXPECTED.write_text(out, encoding='utf-8')
     assert out == EXPECTED.read_text(encoding='utf-8')
+
+
+@pytest.mark.parametrize('changes, expected_runs', [
+    (1, 2),   # the aux file settles after the first run: the usual two runs
+    (3, 4),   # a long table of contents moves the pages twice more
+    (9, 4),   # never settles: stop after four
+])
+def test_tex_engine_reruns_until_aux_files_settle(
+    tmp_path: Path, monkeypatch, changes: int, expected_runs: int,
+) -> None:
+    import subprocess
+
+    from opm import latex_compile
+
+    calls: list[int] = []
+
+    def fake_run(command, cwd, **kwargs):
+        calls.append(1)
+        work = Path(cwd)
+        # The aux file differs on each of the first *changes* runs, then stays.
+        (work / 'document.aux').write_text(str(min(len(calls), changes)))
+        (work / 'document.pdf').write_bytes(b'%PDF')
+        return subprocess.CompletedProcess(command, 0, '', '')
+
+    monkeypatch.setattr(latex_compile, 'latex_executable', lambda engine=None: '/usr/bin/lualatex')
+    monkeypatch.setattr(latex_compile.subprocess, 'run', fake_run)
+    assert compile_pdf('x', root=tmp_path) == b'%PDF'
+    assert len(calls) == expected_runs

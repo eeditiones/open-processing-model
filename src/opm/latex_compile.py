@@ -8,8 +8,10 @@ with the engine from ``[transform.latex] engine``. From Python, pass the LaTeX
 output of ``transform_file()`` to [`compile_pdf`][opm.latex_compile.compile_pdf].
 
 The source is written to a temporary directory and compiled there. A TeX
-engine such as ``lualatex`` runs twice, so cross-references and footnote series
-settle; ``tectonic`` reruns by itself as often as needed. Files the source
+engine such as ``lualatex`` runs until the auxiliary files stop changing (at
+least twice, at most four times), so cross-references, footnote series and the
+page numbers in a table of contents that is itself several pages long settle;
+``tectonic`` reruns by itself as often as needed. Files the source
 names by a relative path, images in particular, are looked up in *root*, the
 source document's directory: through ``TEXINPUTS`` for a TeX engine, through
 ``-Z search-path`` for ``tectonic``. When the build fails, the error from the
@@ -31,6 +33,10 @@ _LOG_TAIL = 15
 
 #: Runs per build with a TeX engine: the second resolves references and labelled notes.
 _RUNS = 2
+#: Runs at most, when the auxiliary files keep changing.
+_MAX_RUNS = 4
+#: The files whose change calls for another run.
+_AUX_SUFFIXES = ('.aux', '.toc')
 
 #: Tried in this order when no engine is configured.
 DEFAULT_ENGINES = ('lualatex', 'tectonic')
@@ -110,7 +116,8 @@ def compile_pdf(
                 '-file-line-error', 'document.tex',
             ]
             runs = _RUNS
-        for _ in range(runs):
+        previous = None
+        for run in range(1, _MAX_RUNS + 1 if runs > 1 else 2):
             result = subprocess.run(
                 command, cwd=work, env=env, stdin=subprocess.DEVNULL,
                 capture_output=True, text=True, errors='replace', check=False,
@@ -125,10 +132,24 @@ def compile_pdf(
                     f'{Path(executable).name} failed with exit status {result.returncode}; '
                     'see its error above.',
                 )
+            if runs == 1:
+                break
+            current = _aux_state(work)
+            if run >= runs and current == previous:
+                break
+            previous = current
         pdf = (work / 'document.pdf').read_bytes()
     if open_viewer:
         _open(pdf)
     return pdf
+
+
+def _aux_state(work: Path) -> tuple[bytes, ...]:
+    """The auxiliary files of the build, to tell whether another run would change the PDF."""
+    return tuple(
+        (work / f'document{suffix}').read_bytes() if (work / f'document{suffix}').is_file() else b''
+        for suffix in _AUX_SUFFIXES
+    )
 
 
 #: The first line of a LaTeX error: ``! …`` or, with ``-file-line-error``, ``file:12: …``.

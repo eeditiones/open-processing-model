@@ -48,6 +48,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- LaTeX to PDF with `lualatex` or `xelatex` reruns until the `.aux` and `.toc` files settle (at most four runs), so a table of contents several pages long no longer gives page numbers that are a page or two short
+- A path returning mixed content (`dateline/node()`) keeps its text nodes in document order; they used to sort after every element, so a `pb:template` parameter like `[[dateline]]` came out scrambled
 - `opm chunk` parses the `[transform] documents` and `[[transform.collections]]` once per build instead of once per document chunked, and XPath evaluation no longer re-checks every one of them for each expression. A project with a few hundred collection documents built in 11 minutes before and in under a minute now, with the same output
 - Menubar: the title beside a `context.logo` image is centred on it, no longer lifted to the top of the row (the logo link aligned its contents by baseline)
 - `opm chunk --run` keeps the project's own landing page (a `[[pages]]` entry at `index.html`) instead of overwriting it with the generated collection index
