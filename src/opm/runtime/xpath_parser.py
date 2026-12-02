@@ -134,12 +134,30 @@ class _IndexedIdFunction(XPath31Parser.symbol_table['id']):  # type: ignore[misc
 OpmXPathParser.symbol_table['id'] = _IndexedIdFunction
 
 
+def _tree_of(node: Any) -> Any:
+    """The node tree *node* belongs to.
+
+    Element and document nodes carry it; text, comment, attribute and
+    namespace nodes do not, so they take their parent's. Without this, the
+    text of mixed content sorted as a tree of its own, after every element.
+    """
+    while node is not None:
+        tree = getattr(node, 'tree', None)
+        if tree is not None:
+            return tree
+        node = getattr(node, 'parent', None)
+    return None
+
+
 def _document_order(nodes: list) -> list:
     """*nodes* sorted in document order; trees in the order they first appear."""
     trees: dict[int, int] = {}
+    keys = []
     for node in nodes:
-        trees.setdefault(id(getattr(node, 'tree', None)), len(trees))
-    return sorted(nodes, key=lambda n: (trees[id(getattr(n, 'tree', None))], n.position))
+        rank = trees.setdefault(id(_tree_of(node)), len(trees))
+        keys.append((rank, node.position))
+    order = sorted(range(len(nodes)), key=keys.__getitem__)
+    return [nodes[i] for i in order]
 
 
 class _PathOperatorMixin:

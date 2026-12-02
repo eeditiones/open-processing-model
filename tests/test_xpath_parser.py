@@ -171,3 +171,13 @@ def test_paths_return_nodes_in_document_order(expr: str, expected) -> None:
     # The first p sits deeper than the second: elementpath yields the second first.
     doc = etree.fromstring('<r><d n="a"><d n="b"><p n="1"/></d><p n="2"/></d></r>')
     assert XPathEnvironment().select(doc, expr) == expected
+
+
+@pytest.mark.parametrize('expr', ['d/node()', 'd/(text() | *)', '//d/node()'])
+def test_mixed_content_keeps_document_order(expr: str) -> None:
+    # Text nodes have no tree of their own in elementpath; they must not sort
+    # after the elements around them.
+    doc = etree.fromstring('<r><d><a>A</a> und <a>B</a>, den <b>11.</b></d></r>')
+    result = XPathEnvironment().evaluate(doc, expr)
+    texts = [getattr(getattr(n, 'elem', None), 'tag', None) or str(n.value) for n in result]
+    assert texts == ['a', ' und ', 'a', ', den ', 'b']
