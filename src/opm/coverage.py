@@ -31,6 +31,7 @@ import json
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 from lxml import etree
 
@@ -440,6 +441,7 @@ def analyze(
     output_mode: str = 'json',
     parameters: dict | None = None,
     base_css: str | None = None,
+    on_payload: Callable[[dict, Path], None] | None = None,
 ) -> CoverageReport:
     """Run *paths* through the ODD in JSON mode and report on the outcome.
 
@@ -447,6 +449,9 @@ def analyze(
     inspects decides which ``@output``-tagged models participate, so a coverage
     run is always about one channel. *base_css* is passed on to the compiler
     (see [`resolve_transform_module`][opm.odd_cache.resolve_transform_module]).
+    *on_payload*, when given, also receives each document's parsed JSON output
+    and its path, for callers that want more than the roll-up (see
+    [`opm.odd_graph`][opm.odd_graph]).
     """
     from opm.config import ProjectConfig
     from opm.odd_cache import resolve_transform_module
@@ -509,6 +514,8 @@ def analyze(
         root = parse_xml(str(document)).getroot()
         env = project_xpath_env(project, document, documents=registers)
         payload = json.loads(module.transform(root, dict(merged) or None, xpath_env=env)[0])
+        if on_payload is not None:
+            on_payload(payload, document)
         seen = _Seen()
         _scan_records(payload.get('document', []), report, seen)
         _scan_source(root, document, seen, report)

@@ -2513,6 +2513,120 @@ def coverage_cmd(
         _die(str(e), cause=e)
 
 
+@odd_app.command('graph')
+def graph_cmd(
+    input_xml: Annotated[
+        Optional[Path],
+        typer.Argument(
+            help=(
+                'XML file or directory of XML files to run through the ODD. '
+                'Defaults to ./data when it exists; without documents only the ODD is drawn.'
+            ),
+        ),
+    ] = None,
+    odd: Annotated[
+        Optional[Path],
+        typer.Option(
+            '--odd',
+            '-d',
+            help='ODD file to compile on demand (overrides transform.json.odd in config).',
+        ),
+    ] = None,
+    output: Annotated[
+        Optional[Path],
+        typer.Option(
+            '--output',
+            '-o',
+            help=(
+                'HTML file to write. Default: odd-graph.html, or a temporary file '
+                'with --preview.'
+            ),
+        ),
+    ] = None,
+    channel: Annotated[
+        Optional[str],
+        typer.Option(
+            '--channel',
+            metavar='CHANNEL',
+            help=(
+                'ODD output channel to draw '
+                '(web, print, epub, markdown, docx, typst, latex). Default: web.'
+            ),
+        ),
+    ] = None,
+    no_corpus: Annotated[
+        bool,
+        typer.Option(
+            '--no-corpus',
+            help='Draw the ODD alone, even when ./data exists.',
+        ),
+    ] = False,
+    param: Annotated[
+        Optional[list[str]],
+        typer.Option(
+            '--param',
+            '-p',
+            help='Transform parameter KEY=VALUE (repeatable), as for opm transform.',
+        ),
+    ] = None,
+    as_json: Annotated[
+        bool,
+        typer.Option('--json', help='Print the graph data as JSON instead of writing HTML.'),
+    ] = False,
+    preview: Annotated[
+        bool,
+        typer.Option('--preview', help='Open the page in the browser.'),
+    ] = False,
+    config: Annotated[
+        Optional[Path],
+        typer.Option('--config', '-c', help='Path to opm.toml.'),
+    ] = None,
+) -> None:
+    """Draw an ODD's processing model as an interactive page.
+
+    Shows every elementSpec with its models, how they are grouped, which are
+    inherited and which can never fire. Arrows lead from a model to the elements
+    its parameters select. Given documents, opm also runs them through the ODD
+    (as for opm odd coverage) and adds how often each model fired and which
+    models' output ended up inside which.
+    """
+    import json
+
+    from opm.odd_graph import render_html
+
+    try:
+        project = _load_project(config)
+        mode = _apply_json_channel('json', channel) or 'json'
+        sources = None
+        if not no_corpus and (input_xml is not None or Path('data').is_dir()):
+            sources = _corpus_files(input_xml)
+
+        _report_resolved_module(project.compile(mode, odd))
+
+        with collect_xpath_errors() as xpath_log:
+            graph = project.graph(
+                sources, mode=mode, odd=odd, parameters=_parameters_from_cli(param),
+            )
+
+        if as_json:
+            print(json.dumps(graph.to_dict(), ensure_ascii=False, indent=2))
+        else:
+            html = render_html(graph)
+            if output is None and preview:
+                # Only looked at, not kept: like transform --preview, use a temp file.
+                _preview_html_in_browser(html)
+            else:
+                target = output or Path('odd-graph.html')
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(html, encoding='utf-8')
+                typer.echo(f'Graph written to {target}')
+                if preview:
+                    webbrowser.open(target.resolve().as_uri())
+        _report_xpath_errors(xpath_log)
+    except (FileNotFoundError, ImportError, AttributeError, OSError, ValueError) as e:
+        _die(str(e), cause=e)
+
+
 # ``opm coverage`` shipped in 0.9.0; keep it as a hidden alias of ``odd coverage``.
 app.command('coverage', hidden=True, deprecated=True)(coverage_cmd)
 app.add_typer(odd_app, name='odd')

@@ -63,6 +63,7 @@ from opm.transform import (
 
 if TYPE_CHECKING:
     from opm.coverage import CoverageReport
+    from opm.odd_graph import OddGraph
     from opm.indexing import IndexOptions
 
 #: An XML input: a file, or a tree or element parsed with lxml.
@@ -1304,6 +1305,40 @@ class Project:
         chosen = Path(odd) if odd is not None else self.config.odd_for_type(name)
         return analyze(
             _corpus_files(sources),
+            cfg=self.config,
+            odd=chosen,
+            output_mode=name,
+            parameters=parameters,
+            base_css=resolve_base_css(self.config.document_css, self.root),
+        )
+
+    def graph(
+        self,
+        sources: Path | str | Iterable[Path | str] | None = None,
+        *,
+        mode: str = 'json',
+        odd: Path | str | None = None,
+        parameters: dict[str, str] | None = None,
+    ) -> OddGraph:
+        """Map the ODD's processing model, as ``opm odd graph`` does.
+
+        Without *sources* only the ODD is read. With them, the documents are
+        run through the ODD in JSON mode as for [`coverage`][opm.Project.coverage],
+        adding hit counts and the models observed inside each other.
+
+        Args:
+            sources: An XML file, a directory (searched recursively), a list of
+                either, or ``None`` for the ODD alone.
+            mode: ``json`` for the web channel, or ``json-<channel>``.
+            odd: The ODD to use instead of ``[transform.json] odd``.
+            parameters: XPath ``$parameters``, over ``[transform.parameters]``.
+        """
+        from opm.odd_graph import analyze
+
+        name = output_mode(mode).name
+        chosen = Path(odd) if odd is not None else self.config.odd_for_type(name)
+        return analyze(
+            _corpus_files(sources) if sources is not None else None,
             cfg=self.config,
             odd=chosen,
             output_mode=name,

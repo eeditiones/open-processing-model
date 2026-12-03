@@ -101,6 +101,7 @@ nav:
       - Profiles: guide/profiles.md
       - Keeping a project up to date: guide/updating.md
       - ODD coverage: guide/coverage.md
+      - ODD graph: guide/odd-graph.md
       - ODD documentation: guide/odd-documentation.md
       - Extension modules: guide/xpath-extensions.md
       - Footnotes: guide/footnotes.md
@@ -113,6 +114,7 @@ nav:
       - chunking: api/chunking.md
       - indexing: api/indexing.md
       - coverage: api/coverage.md
+      - odd_graph: api/odd-graph.md
       - spec_index: api/spec-index.md
       - odd_schema: api/odd-schema.md
       - odd_relax: api/odd-relax.md

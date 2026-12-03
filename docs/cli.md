@@ -118,7 +118,7 @@ opm transform [OPTIONS] [INPUT_XML]
 | `--type, -t TYPE` | Transform type / ODD output channel (web, print, epub, markdown, docx, typst, latex, json). Selects transform.<type>.odd from config when --odd is omitted; also sets the compile mode for --odd. |
 | `--channel CHANNEL` | With -t json only: which ODD output channel to record decisions for (web, print, epub, markdown, docx, typst, latex). Default: web. |
 | `--output, -o PATH` | Write transform output to this file (default: stdout unless --preview). With -t typst or -t latex, a .pdf file name compiles the output with the typst or lualatex command. |
-| `--preview, -v` | Preview output: channel web/print → browser, markdown → Rich (paged in a TTY so bold/italic survive), docx/epub → the platform default application, typst → the compiled PDF, opened by typst (typst compile --open) when the typst command is installed; latex → the PDF compiled by lualatex, when installed; other channels → plain text in the terminal. |
+| `--preview, -v` | Preview output: channel web/print → browser, markdown → Rich (paged in a TTY so bold/italic survive), docx/epub → the platform default application, typst → the compiled PDF, opened by typst (typst compile --open) when the typst command is installed; latex → the PDF compiled by lualatex, xelatex or tectonic, when installed; other channels → plain text in the terminal. |
 | `--param, -p KEY=VALUE` | Runtime parameter for XPath $parameters (repeatable), e.g. -p mode=toc -p display=browse |
 | `--css PATH` | CSS file replacing the packaged base rules compiled into the ODD stylesheet. Falls back to transform.css in the project config. |
 | `--template PATH` | Template path: a jinks page template (.tpl) for HTML/print/Typst output, or .docx for DOCX output. |
@@ -244,6 +244,7 @@ opm odd [OPTIONS] COMMAND [ARGS]...
 - [`compile`](#opm-odd-compile): Follow the ODD inheritance chain and write...
 - [`document`](#opm-odd-document): Generate a static HTML documentation site...
 - [`coverage`](#opm-odd-coverage): Diagnose an ODD against a corpus: what...
+- [`graph`](#opm-odd-graph): Draw an ODD's processing model as an...
 
 #### `opm odd compile`
 
@@ -376,6 +377,43 @@ opm odd coverage [OPTIONS] [INPUT_XML]
 | `--param, -p TEXT` | Transform parameter KEY=VALUE (repeatable), as for opm transform. |
 | `--all, -a` | List every finding instead of the first 20 per section. |
 | `--json` | Print the whole report as JSON instead of tables. |
+| `--config, -c PATH` | Path to opm.toml. |
+| `--help` | Show this message and exit. |
+
+#### `opm odd graph`
+
+Draw an ODD's processing model as an interactive page.
+
+Shows every elementSpec with its models, how they are grouped, which are
+inherited and which can never fire. Arrows lead from a model to the elements
+its parameters select. Given documents, opm also runs them through the ODD
+(as for opm odd coverage) and adds how often each model fired and which
+models' output ended up inside which.
+
+**Usage:**
+
+```text
+opm odd graph [OPTIONS] [INPUT_XML]
+```
+
+**Arguments:**
+
+| Argument | Description |
+| --- | --- |
+| `INPUT_XML` | XML file or directory of XML files to run through the ODD. Defaults to ./data when it exists; without documents only the ODD is drawn. |
+
+
+**Options:**
+
+| Option | Description |
+| --- | --- |
+| `--odd, -d PATH` | ODD file to compile on demand (overrides transform.json.odd in config). |
+| `--output, -o PATH` | HTML file to write. Default: odd-graph.html, or a temporary file with --preview. |
+| `--channel CHANNEL` | ODD output channel to draw (web, print, epub, markdown, docx, typst, latex). Default: web. |
+| `--no-corpus` | Draw the ODD alone, even when ./data exists. |
+| `--param, -p TEXT` | Transform parameter KEY=VALUE (repeatable), as for opm transform. |
+| `--json` | Print the graph data as JSON instead of writing HTML. |
+| `--preview` | Open the page in the browser. |
 | `--config, -c PATH` | Path to opm.toml. |
 | `--help` | Show this message and exit. |
 

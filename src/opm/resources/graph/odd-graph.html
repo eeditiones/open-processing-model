@@ -1,0 +1,567 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 e-editiones -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODD graph — {{title}}</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #f2f0ea; --line: #d9d5cb; --ink: #23211c; --muted: #6f6a5e;
+    --local: #2f6f73; --local-bg: #e3efef; --inherited: #8a8475; --inherited-bg: #ecebe6;
+    --dead: #b0412e; --unfired: #b8862b; --selects: #6b5ca5; --calls: #2f6f73; --accent: #2f6f73;
+    --unmatched: #b0412e;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1c1e; --panel: #232427; --line: #3a3b3f; --ink: #e8e6e1; --muted: #a09c92;
+      --local: #6fb7bb; --local-bg: #24393a; --inherited: #9a958a; --inherited-bg: #2c2d30;
+      --dead: #e07a66; --unfired: #d9a957; --selects: #a597e0; --calls: #6fb7bb; --accent: #6fb7bb;
+      --unmatched: #e07a66;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+  body { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 260px 1fr 340px; height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; padding: 10px 16px;
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .meta { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  header label { font-size: 13px; color: var(--muted); display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  button { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+           border-radius: 5px; padding: 3px 10px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  aside { overflow: auto; background: var(--panel); }
+  #side { border-right: 1px solid var(--line); padding: 10px 0; }
+  #details { border-left: 1px solid var(--line); padding: 14px 16px; }
+  #search { width: calc(100% - 20px); margin: 0 10px 8px; padding: 5px 8px; font: inherit; color: var(--ink);
+            background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
+  #side h2, #details h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+                          margin: 12px 12px 4px; font-weight: 600; }
+  #details h2 { margin: 16px 0 4px; }
+  #specs, #unmatched { list-style: none; margin: 0; padding: 0; }
+  #specs li, #unmatched li { padding: 2px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+  #unmatched li { cursor: default; }
+  #specs li:hover { background: var(--bg); }
+  #specs li.current { background: var(--local-bg); font-weight: 600; }
+  #specs li.inherited { color: var(--muted); }
+  .badges { display: flex; gap: 4px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.dead { background: var(--dead); } .dot.unfired { background: var(--unfired); }
+  .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #cy { position: relative; min-width: 0; }
+  #empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  #details .title { font-size: 16px; font-weight: 600; margin: 0 0 2px; word-break: break-all; }
+  #details .sub { color: var(--muted); font-size: 13px; }
+  #details code, #details pre { font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #details pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line);
+                 border-radius: 5px; padding: 6px 8px; margin: 2px 0; }
+  #details dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+  #details dt { color: var(--muted); } #details dd { margin: 0; }
+  #details .warn { color: var(--dead); }
+  #details .note { color: var(--unfired); }
+  #details ul { margin: 2px 0; padding-left: 18px; }
+  #details a { color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .legend { position: absolute; left: 12px; bottom: 12px; z-index: 5; max-width: 290px; font-size: 12px;
+            color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+            padding: 6px 10px 8px; box-shadow: 0 1px 4px rgb(0 0 0 / 8%); }
+  .legend summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+  .legend:not([open]) { padding-bottom: 6px; }
+  .legend h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 3px; font-weight: 600; }
+  .legend div { display: flex; align-items: center; gap: 7px; margin: 2px 0; line-height: 1.3; }
+  .legend .note { display: block; margin-top: 4px; }
+  .legend span.swatch { flex: none; width: 24px; height: 0; border-top: 2px solid; }
+  .legend .box { flex: none; width: 24px; height: 14px; border-radius: 4px; border: 1.5px solid var(--local);
+                 background: var(--local-bg); }
+  .legend .box.inherited { border-color: var(--inherited); background: var(--inherited-bg); }
+  .legend .box.unseen { border-style: dashed; }
+  .legend .box.model { background: var(--bg); }
+  .legend .box.model.unfired { border-color: var(--unfired); border-width: 2.5px; }
+  .legend .box.model.dead { border-color: var(--dead); border-style: dashed; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="h-title"></h1>
+  <span class="meta" id="h-meta"></span>
+  <span class="spacer"></span>
+  <button id="back" disabled title="Back to the previous view">← Back</button>
+  <button id="overview" title="Show all element specs">Overview</button>
+  <label title="Show element specs inherited from ancestor ODDs (shown in grey). Off by default, so only the specs declared in your own ODD are shown."><input type="checkbox" id="t-inherited"> inherited specs</label>
+</header>
+<aside id="side">
+  <input id="search" type="search" placeholder="Find element spec…" autocomplete="off">
+  <h2>Element specs</h2>
+  <ul id="specs"></ul>
+  <div id="unmatched-box" hidden>
+    <h2 title="Elements in the documents for which the ODD has no elementSpec with a model for this output. opm just processes their content.">Elements without a rule</h2>
+    <ul id="unmatched"></ul>
+  </div>
+</aside>
+<main id="cy"><div id="empty"></div>
+  <details class="legend" open>
+    <summary>Legend</summary>
+    <h3>Elements</h3>
+    <div><span class="box local"></span>declared in your ODD</div>
+    <div><span class="box inherited"></span>inherited from ancestor ODDs</div>
+    <div id="lg-unseen"><span class="box local unseen"></span>does not occur in the documents</div>
+    <h3>Models</h3>
+    <div><span class="box model"></span>a model of the element</div>
+    <div id="lg-unfired"><span class="box model unfired"></span>never fired on the documents, although the element occurs</div>
+    <div><span class="box model dead"></span>can never fire: an earlier model without a predicate always wins</div>
+    <div class="note">A <span class="dot unfired"></span> or <span class="dot dead"></span> in the list marks specs with such models.</div>
+    <h3>Arrows</h3>
+    <div id="lg-selects"><span class="swatch" style="border-color: var(--selects); border-top-style: dashed"></span>a parameter of the model selects that element</div>
+    <div id="lg-calls"><span class="swatch" style="border-color: var(--calls)"></span>how often does a model's output contain another element</div>
+  </details>
+</main>
+<aside id="details"></aside>
+<!--SCRIPTS-->
+<script>
+'use strict';
+const DATA = /*DATA*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const trunc = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '');
+
+// ── index the data ──────────────────────────────────────────────────────────
+const specs = new Map(DATA.specs.map(s => [s.ident, s]));
+const modelSpec = new Map();          // model key → spec ident
+const models = new Map();             // model key → model entry
+function walk(items, ident, fn) {
+  for (const it of items) {
+    if (it.kind === 'model') fn(it, ident);
+    else walk(it.items, ident, fn);
+  }
+}
+for (const s of DATA.specs) {
+  walk(s.items, s.ident, (m, ident) => { modelSpec.set(m.key, ident); models.set(m.key, m); });
+  const ms = [];
+  walk(s.items, s.ident, m => ms.push(m));
+  s.models = ms;
+  s.dead = ms.some(m => m.unreachable);
+  s.unfired = DATA.corpus && s.seen > 0 && ms.some(m => m.hits === 0 && !m.unreachable && (m.behaviour || m.template));
+  s.hits = ms.reduce((n, m) => n + (m.hits || 0), 0);
+}
+// Edge endpoints, resolved to specs. ``to`` of a selects edge is a spec ident;
+// of a calls edge a model key or "unmatched:<element>".
+const edges = DATA.edges.map(e => {
+  const fromSpec = modelSpec.get(e.from);
+  let toSpec = null, toModel = null, unmatched = null;
+  if (e.kind === 'selects') toSpec = e.to;
+  else if (e.to.startsWith('unmatched:')) unmatched = e.to.slice(10);
+  else { toModel = e.to; toSpec = modelSpec.get(e.to); }
+  return {...e, fromSpec, toSpec, toModel, unmatched};
+}).filter(e => e.fromSpec);
+
+// ── header and lists ────────────────────────────────────────────────────────
+document.getElementById('h-title').textContent = DATA.odd.split('/').pop();
+document.getElementById('h-meta').textContent =
+  `channel ${DATA.channel} · ${DATA.specs.length} specs · ` +
+  (DATA.corpus ? `${DATA.documents.length} document${DATA.documents.length === 1 ? '' : 's'}` : 'ODD only, no documents');
+if (!DATA.corpus) {
+  for (const id of ['lg-calls', 'lg-unfired', 'lg-unseen']) document.getElementById(id).hidden = true;
+} else {
+  document.getElementById('lg-selects').hidden = true;
+}
+const specList = document.getElementById('specs');
+function renderList() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const showInherited = document.getElementById('t-inherited').checked;
+  specList.innerHTML = '';
+  for (const s of [...DATA.specs].sort((a, b) => a.ident.localeCompare(b.ident))) {
+    if (q && !s.ident.toLowerCase().includes(q)) continue;
+    if (!showInherited && !s.local) continue;
+    const li = document.createElement('li');
+    li.className = (s.local ? '' : 'inherited') + (state.focus === s.ident ? ' current' : '');
+    li.innerHTML = `<span>${esc(s.ident)}</span><span class="badges">` +
+      (s.dead ? '<span class="dot dead" title="Has a model that can never fire: an earlier model without a predicate always wins"></span>' : '') +
+      (s.unfired ? '<span class="dot unfired" title="Has a model that never fired on these documents, although the element occurs"></span>' : '') +
+      (DATA.corpus ? `<span class="count" title="${s.seen || 0} occurrence${s.seen === 1 ? '' : 's'} of <${esc(s.ident)}> in the documents">${s.seen || 0}</span>` : '') + '</span>';
+    li.onclick = () => go({focus: s.ident});
+    specList.appendChild(li);
+  }
+}
+const unmatchedEntries = Object.entries(DATA.unmatched || {});
+if (unmatchedEntries.length) {
+  document.getElementById('unmatched-box').hidden = false;
+  document.getElementById('unmatched').innerHTML = unmatchedEntries
+    .map(([el, n]) => `<li><span>${esc(el)}</span><span class="count">${n}</span></li>`).join('');
+}
+
+// ── cytoscape ───────────────────────────────────────────────────────────────
+const C = {};
+for (const n of ['bg', 'panel', 'line', 'ink', 'muted', 'local', 'local-bg', 'inherited', 'inherited-bg',
+                 'dead', 'unfired', 'selects', 'calls', 'unmatched']) C[n] = css('--' + n);
+const style = [
+  {selector: 'node', style: {
+    'label': 'data(label)', 'font-size': 11, 'color': C.ink, 'text-wrap': 'wrap', 'text-max-width': 180,
+    'text-valign': 'center', 'text-halign': 'center', 'shape': 'round-rectangle',
+    'width': 'label', 'height': 'label', 'padding': 8,
+    'background-color': C['local-bg'], 'border-width': 1.5, 'border-color': C.local}},
+  {selector: 'node.inherited', style: {'background-color': C['inherited-bg'], 'border-color': C.inherited}},
+  {selector: 'node.unseen', style: {'border-style': 'dashed', 'color': C.muted}},
+  {selector: 'node.dead-spec', style: {'border-color': C.dead}},
+  {selector: 'node.focus', style: {
+    'label': 'data(label)', 'text-valign': 'top', 'text-halign': 'center', 'font-size': 13, 'font-weight': 600,
+    'background-color': C.panel, 'background-opacity': 0.6, 'padding': 14, 'border-width': 2}},
+  {selector: 'node.group', style: {
+    'text-valign': 'top', 'font-size': 10, 'color': C.muted, 'background-color': C.bg, 'background-opacity': 0.7,
+    'border-style': 'dotted', 'border-color': C.muted, 'padding': 10}},
+  {selector: 'node.spec', style: {'label': '', 'width': 'data(w)', 'height': 'data(h)', 'padding': 0,
+    'background-image': 'data(img)', 'background-fit': 'none', 'background-clip': 'none'}},
+  {selector: 'node.model', style: {'background-color': C.bg, 'label': '', 'width': 'data(w)', 'height': 'data(h)',
+    'padding': 0, 'background-image': 'data(img)', 'background-fit': 'none', 'background-clip': 'none'}},
+  {selector: 'node.model.dead', style: {'border-color': C.dead, 'border-style': 'dashed', 'color': C.dead}},
+  {selector: 'node.model.unfired', style: {'border-color': C.unfired, 'border-width': 2.5}},
+  {selector: 'node.unmatched', style: {'background-color': C.bg, 'border-color': C.unmatched, 'border-style': 'dashed',
+    'color': C.unmatched, 'shape': 'tag'}},
+  {selector: 'node:selected', style: {'border-width': 3, 'overlay-opacity': 0}},
+  {selector: 'edge', style: {
+    'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'width': 'data(w)',
+    'line-color': C.calls, 'target-arrow-color': C.calls, 'opacity': 0.75,
+    'label': 'data(label)', 'font-size': 9, 'color': C.muted, 'text-background-color': C.bg,
+    'text-background-opacity': 0.9, 'text-background-padding': 2}},
+  {selector: 'edge.selects', style: {'line-style': 'dashed', 'line-color': C.selects, 'target-arrow-color': C.selects}},
+  {selector: 'edge.faded, node.faded', style: {'opacity': 0.15}},
+];
+const cy = cytoscape({container: document.getElementById('cy'), style, wheelSensitivity: 0.3,
+                      minZoom: 0.05, maxZoom: 3});
+
+const state = {focus: null};
+const trail = [];
+
+function visible(ident) {
+  const s = specs.get(ident);
+  return s && (s.local || document.getElementById('t-inherited').checked);
+}
+// With documents, arrows show what actually ran; the param paths read from the
+// ODD are only a guess at that, so they are drawn only when there are none.
+const showSelects = () => !DATA.corpus;
+const showCalls = () => DATA.corpus;
+const width = n => 1 + Math.min(5, Math.log10(1 + (n || 1)) * 1.6);
+function specClasses(s) {
+  return [s.local ? '' : 'inherited', DATA.corpus && !s.seen ? 'unseen' : '', s.dead ? 'dead-spec' : '']
+    .filter(Boolean).join(' ');
+}
+
+function overviewElements() {
+  const els = [];
+  const used = new Set();
+  const agg = new Map();
+  for (const e of edges) {
+    if (e.unmatched || !e.toSpec || e.fromSpec === e.toSpec) continue;
+    if (e.kind === 'selects' ? !showSelects() : !showCalls()) continue;
+    if (!visible(e.fromSpec) || !visible(e.toSpec)) continue;
+    const id = `${e.kind}|${e.fromSpec}|${e.toSpec}`;
+    const cur = agg.get(id) || {kind: e.kind, from: e.fromSpec, to: e.toSpec, count: 0};
+    cur.count += e.count || 1;
+    agg.set(id, cur);
+  }
+  for (const [id, e] of agg) {
+    used.add(e.from); used.add(e.to);
+    els.push({group: 'edges', classes: e.kind, data: {id, source: 's:' + e.from, target: 's:' + e.to,
+      w: e.kind === 'calls' ? width(e.count) : 1.2, label: ''}});
+  }
+  // Specs without any edge would scatter the layout; show them only when few.
+  const lonely = DATA.specs.filter(s => visible(s.ident) && !used.has(s.ident));
+  const keep = new Set([...used, ...(lonely.length <= 40 ? lonely.map(s => s.ident) : [])]);
+  for (const ident of keep) {
+    const s = specs.get(ident);
+    els.push({group: 'nodes', classes: 'spec ' + specClasses(s), data: {id: 's:' + ident, spec: ident, label: '', ...specCard(s)}});
+  }
+  return {els, hidden: lonely.length > 40 ? lonely.length : 0};
+}
+
+// Cytoscape labels have a single font, so a model's box is drawn as an SVG
+// image: number and behaviour large, predicate smaller in monospace.
+const SANS = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const measure = document.createElement('canvas').getContext('2d');
+function textWidth(text, font) { measure.font = font; return measure.measureText(text).width; }
+function wrap(text, max, lines) {
+  const out = [];
+  let rest = text.replace(/\s+/g, ' ').trim();
+  while (rest && out.length < lines) {
+    if (rest.length <= max) { out.push(rest); rest = ''; break; }
+    // Break after a space, comma, opening bracket or slash; split a word
+    // only when there is no such place in the line.
+    let cut = -1;
+    for (let i = Math.min(max, rest.length - 1); i > max / 3; i--) {
+      if (' ,([/'.includes(rest[i - 1])) { cut = i; break; }
+    }
+    if (cut < 0) cut = max;
+    out.push(rest.slice(0, cut).trimEnd());
+    rest = rest.slice(cut).trimStart();
+  }
+  if (rest) out[out.length - 1] = trunc(out[out.length - 1], max - 1) + '…';
+  return out;
+}
+function modelCard(m, dead) {
+  const ord = m.key.replace(/^tei-.*?(\d+)$/, '$1');
+  const rows = [{text: `${ord} · ${m.behaviour || (m.template ? 'template' : '(no behaviour)')}`,
+                 font: `12px ${SANS}`, size: 12, color: dead ? C.dead : C.ink}];
+  if (m.predicate) {
+    for (const line of wrap(m.predicate, 42, 3)) {
+      rows.push({text: line, font: `9.5px ${MONO}`, size: 9.5, color: dead ? C.dead : C.muted});
+    }
+  }
+  const notes = [m.children ? '↳ content' : '', DATA.corpus && m.hits ? `${m.hits}×` : ''].filter(Boolean);
+  if (notes.length) rows.push({text: notes.join('   '), font: `9.5px ${SANS}`, size: 9.5, color: C.muted});
+  return drawCard(rows, false);
+}
+// A spec box: element name large, its number of occurrences small below.
+function specCard(s) {
+  const color = DATA.corpus && !s.seen ? C.muted : C.ink;
+  const rows = [{text: s.ident, font: `13px ${SANS}`, size: 13, color}];
+  if (DATA.corpus) rows.push({text: `${s.seen || 0}×`, font: `9.5px ${SANS}`, size: 9.5, color: C.muted});
+  return drawCard(rows, true);
+}
+function drawCard(rows, centered) {
+  const padX = 9, padY = 7, gap = 3;
+  const w = Math.ceil(Math.max(...rows.map(r => textWidth(r.text, r.font))) + 2 * padX);
+  let y = padY, body = '';
+  const x = centered ? w / 2 : padX;
+  const anchor = centered ? ' text-anchor="middle"' : '';
+  for (const r of rows) {
+    y += r.size;
+    body += `<text x="${x}" y="${y}"${anchor} font-family="${esc(r.font.replace(/^[\d.]+px /, ''))}" ` +
+            `font-size="${r.size}" fill="${r.color}">${esc(r.text)}</text>`;
+    y += gap;
+  }
+  const h = Math.ceil(y - gap + padY + 2);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`;
+  return {img: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), w, h};
+}
+
+function focusElements(ident) {
+  const s = specs.get(ident);
+  const els = [];
+  const ids = new Set();
+  const add = el => { if (!ids.has(el.data.id)) { ids.add(el.data.id); els.push(el); } };
+  add({group: 'nodes', classes: 'focus ' + specClasses(s),
+       data: {id: 'f:' + ident, spec: ident, label: ident + (s.local ? '' : `  (from ${s.source || 'parent ODD'})`)}});
+  let gid = 0;
+  const place = (items, parent) => {
+    for (const it of items) {
+      if (it.kind === 'model') {
+        const cls = ['model', s.local ? '' : 'inherited', it.unreachable ? 'dead' : '',
+          DATA.corpus && s.seen && it.hits === 0 && !it.unreachable && (it.behaviour || it.template) ? 'unfired' : '']
+          .filter(Boolean).join(' ');
+        const card = modelCard(it, !!it.unreachable);
+        add({group: 'nodes', classes: cls, data: {id: 'm:' + it.key, parent, model: it.key, label: '', ...card}});
+      } else {
+        const id = `g:${ident}:${gid++}`;
+        add({group: 'nodes', classes: 'group',
+             data: {id, parent, label: it.kind + (it.predicate ? `\n${trunc(it.predicate, 60)}` : '')}});
+        place(it.items, id);
+      }
+    }
+  };
+  place(s.items, 'f:' + ident);
+  const neighbour = other => {
+    const o = specs.get(other);
+    add({group: 'nodes', classes: 'spec ' + specClasses(o), data: {id: 's:' + other, spec: other, label: '', ...specCard(o)}});
+    return 's:' + other;
+  };
+  const inbound = new Map();
+  for (const e of edges) {
+    if (e.kind === 'selects' ? !showSelects() : !showCalls()) continue;
+    const label = e.kind === 'selects' ? e.param : String(e.count);
+    const w = e.kind === 'calls' ? width(e.count) : 1.2;
+    if (e.fromSpec === ident) {
+      let target;
+      if (e.unmatched) {
+        target = 'u:' + e.unmatched;
+        add({group: 'nodes', classes: 'unmatched', data: {id: target, label: `${e.unmatched}\n(no rule)`}});
+      } else if (e.toSpec === ident) {
+        target = e.toModel ? 'm:' + e.toModel : 'f:' + ident;
+      } else if (e.toSpec && visible(e.toSpec)) {
+        target = neighbour(e.toSpec);
+      } else continue;
+      add({group: 'edges', classes: e.kind,
+           data: {id: `${e.kind}|${e.from}|${e.to}|${e.param || ''}`, source: 'm:' + e.from, target, w, label}});
+    } else if (e.toSpec === ident && visible(e.fromSpec)) {
+      // Aggregate per caller spec, so a busy parent draws one edge per target.
+      const target = e.toModel ? 'm:' + e.toModel : 'f:' + ident;
+      const id = `${e.kind}|${e.fromSpec}|${target}`;
+      const cur = inbound.get(id) || {kind: e.kind, source: e.fromSpec, target, count: 0, params: new Set()};
+      cur.count += e.count || 1;
+      if (e.param) cur.params.add(e.param);
+      inbound.set(id, cur);
+    }
+  }
+  for (const [id, e] of inbound) {
+    const source = neighbour(e.source);
+    add({group: 'edges', classes: e.kind, data: {id, source, target: e.target,
+      w: e.kind === 'calls' ? width(e.count) : 1.2,
+      label: e.kind === 'selects' ? [...e.params].join(', ') : String(e.count)}});
+  }
+  return els;
+}
+
+function render() {
+  cy.elements().remove();
+  const empty = document.getElementById('empty');
+  empty.textContent = '';
+  let els;
+  if (state.focus) {
+    els = focusElements(state.focus);
+  } else {
+    const o = overviewElements();
+    els = o.els;
+    if (!els.length) empty.textContent = 'Nothing to draw. Pick an element spec on the left.';
+    else if (o.hidden) empty.textContent = '';
+    state.hiddenLonely = o.hidden;
+  }
+  cy.add(els);
+  cy.layout({name: 'dagre', rankDir: 'LR', nodeSep: 14, rankSep: state.focus ? 90 : 60, edgeSep: 6,
+             animate: false, fit: true, padding: 24}).run();
+  document.getElementById('back').disabled = !trail.length;
+  renderList();
+  if (state.focus) showSpec(state.focus); else showOverview();
+}
+
+function go(next) {
+  trail.push({...state});
+  Object.assign(state, next);
+  render();
+}
+document.getElementById('back').onclick = () => { if (trail.length) { Object.assign(state, trail.pop()); render(); } };
+document.getElementById('overview').onclick = () => { if (state.focus) go({focus: null}); };
+document.getElementById('t-inherited').onchange = render;
+document.getElementById('search').oninput = renderList;
+document.getElementById('search').onkeydown = ev => {
+  if (ev.key !== 'Enter') return;
+  const first = specList.querySelector('li');
+  if (first) first.click();
+};
+
+cy.on('tap', 'node', ev => {
+  const d = ev.target.data();
+  if (d.model) showModel(d.model);
+  else if (d.spec && ev.target.id().startsWith('s:')) go({focus: d.spec});
+  else if (d.spec) showSpec(d.spec);
+});
+cy.on('mouseover', 'node', ev => {
+  // Keep only the arrows touching the hovered box (or, for a spec opened
+  // up, its models), the boxes at their other ends, and the boxes around
+  // those; fade everything else.
+  const self = ev.target.union(ev.target.descendants());
+  const edges = self.connectedEdges();
+  const keep = self.union(edges).union(edges.connectedNodes());
+  cy.elements().not(keep.union(keep.ancestors())).addClass('faded');
+});
+cy.on('mouseout', 'node', () => cy.elements().removeClass('faded'));
+
+// ── details panel ───────────────────────────────────────────────────────────
+const details = document.getElementById('details');
+const link = ident => `<a data-spec="${esc(ident)}">${esc(ident)}</a>`;
+details.onclick = ev => {
+  const a = ev.target.closest('a[data-spec]');
+  if (a) go({focus: a.dataset.spec});
+  const m = ev.target.closest('a[data-model]');
+  if (m) showModel(m.dataset.model);
+};
+
+function showOverview() {
+  const local = DATA.specs.filter(s => s.local).length;
+  const dead = [...models.values()].filter(m => m.unreachable).length;
+  let html = `<p class="title">Overview</p><p class="sub">Each box is an element spec. ` +
+    `Arrows lead from a spec to the specs its models hand content to. Click a box to see its models.</p>`;
+  html += `<dl><dt>local specs</dt><dd>${local}</dd><dt>inherited</dt><dd>${DATA.specs.length - local}</dd>` +
+          `<dt>models</dt><dd>${models.size}</dd>` +
+          `<dt>never fire</dt><dd>${dead ? `<span class="warn">${dead}</span>` : 0}</dd>`;
+  if (DATA.corpus) {
+    const unfired = DATA.specs.filter(s => s.unfired).length;
+    html += `<dt>documents</dt><dd>${DATA.documents.length}</dd>` +
+            `<dt>specs with unfired models</dt><dd>${unfired}</dd>` +
+            `<dt>elements without a rule</dt><dd>${unmatchedEntries.length}</dd>`;
+  }
+  html += '</dl>';
+  if (state.hiddenLonely) {
+    html += `<p class="sub">${state.hiddenLonely} specs with no arrows are left out of the drawing; ` +
+            'find them in the list on the left.</p>';
+  }
+  if (!DATA.corpus) {
+    html += '<p class="sub">Without documents, arrows only come from param paths in the ODD. ' +
+            'Run the command on your documents to see which models actually call which.</p>';
+  }
+  details.innerHTML = html;
+}
+
+function relations(ident) {
+  const out = new Map(), inn = new Map();
+  for (const e of edges) {
+    if (e.unmatched) continue;
+    if (e.fromSpec === ident && e.toSpec && e.toSpec !== ident) out.set(e.toSpec, (out.get(e.toSpec) || 0) + (e.count || 0));
+    if (e.toSpec === ident && e.fromSpec !== ident) inn.set(e.fromSpec, (inn.get(e.fromSpec) || 0) + (e.count || 0));
+  }
+  const list = m => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([k, n]) => `${link(k)}${n ? ` <span class="count">${n}</span>` : ''}`).join(', ') || '—';
+  return {out: list(out), inn: list(inn)};
+}
+
+function showSpec(ident) {
+  const s = specs.get(ident);
+  const r = relations(ident);
+  let html = `<p class="title">${esc(ident)}</p><p class="sub">${s.local ? 'declared in this ODD' :
+    `inherited from ${esc(s.source || 'a parent ODD')}`}</p><dl>` +
+    `<dt>models</dt><dd>${s.models.length}</dd>`;
+  if (DATA.corpus) html += `<dt>in corpus</dt><dd>${s.seen || 0}×</dd>`;
+  html += `</dl><h2>Models</h2><ul>` + s.models.map(m =>
+    `<li><a data-model="${esc(m.key)}">${esc(m.key)}</a> ${esc(m.behaviour || (m.template ? 'template' : '—'))}` +
+    (m.unreachable ? ' <span class="warn">never fires</span>' : '') +
+    (DATA.corpus && m.hits != null ? ` <span class="count">${m.hits}×</span>` : '') + '</li>').join('') + '</ul>' +
+    `<h2>Hands content to</h2><p>${r.out}</p><h2>Receives content from</h2><p>${r.inn}</p>`;
+  details.innerHTML = html;
+}
+
+function showModel(key) {
+  const m = models.get(key);
+  const ident = modelSpec.get(key);
+  let html = `<p class="title">${esc(key)}</p><p class="sub">model of ${link(ident)}</p><dl>` +
+    `<dt>behaviour</dt><dd>${esc(m.behaviour || (m.template ? 'template' : '—'))}</dd>` +
+    (m.output ? `<dt>output</dt><dd>${esc(m.output)}</dd>` : '') +
+    (DATA.corpus && m.hits != null ? `<dt>fired</dt><dd>${m.hits}×</dd>` : '') + '</dl>';
+  if (m.desc) html += `<p>${esc(m.desc)}</p>`;
+  if (m.unreachable) html += `<p class="warn">Never fires: ${esc(m.unreachable)}.</p>`;
+  else if (DATA.corpus && m.hits === 0 && (m.behaviour || m.template) && specs.get(ident).seen) {
+    html += '<p class="note">Never fired on these documents, although the element occurs.</p>';
+  }
+  if (m.predicate) html += `<h2>Predicate</h2><pre>${esc(m.predicate)}</pre>`;
+  if (m.params.length) {
+    html += '<h2>Parameters</h2>' + m.params.map(p =>
+      `<div><code>${esc(p.name)}</code><pre>${esc(p.value)}</pre>` +
+      (p.targets.length ? `<div class="sub">selects ${p.targets.map(t => specs.has(t) ? link(t) : esc(t)).join(', ')}</div>` : '') +
+      '</div>').join('');
+  }
+  if (m.children) html += '<p class="sub">Processes the element’s own content.</p>';
+  for (const u of m.unsupported || []) {
+    html += `<p class="warn">Skipped ${esc(u.where)}: ${esc(u.reason)}</p>`;
+  }
+  const calls = edges.filter(e => e.kind === 'calls' && e.from === key)
+    .sort((a, b) => b.count - a.count);
+  if (calls.length) {
+    html += '<h2>Output contains</h2><ul>' + calls.map(e => e.unmatched
+      ? `<li>${esc(e.unmatched)} <span class="warn">no rule</span> <span class="count">${e.count}</span></li>`
+      : `<li><a data-model="${esc(e.to)}">${esc(e.to)}</a> <span class="count">${e.count}</span></li>`).join('') + '</ul>';
+  }
+  const callers = edges.filter(e => e.kind === 'calls' && e.to === key).sort((a, b) => b.count - a.count);
+  if (callers.length) {
+    html += '<h2>Called inside</h2><ul>' + callers.map(e =>
+      `<li><a data-model="${esc(e.from)}">${esc(e.from)}</a> <span class="count">${e.count}</span></li>`).join('') + '</ul>';
+  }
+  details.innerHTML = html;
+  cy.$(':selected').unselect();
+  cy.$id('m:' + key).select();
+}
+
+render();
+</script>
+</body>
+</html>
