@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -125,6 +127,25 @@ def cache_key(odd_path: Path, output_mode: str, base_css: str | None = None) -> 
     return h.hexdigest()
 
 
+def _write_atomically(dest: Path, text: str) -> None:
+    """Write *text* to *dest* so that no reader ever sees a partial file.
+
+    Several opm processes may compile the same ODD at once (a build running
+    volumes in parallel right after an ODD edit). Each writes its own temporary
+    file beside *dest* and renames it into place; the rename is atomic, so a
+    concurrent reader finds either no module or a complete one, and the last of
+    several identical compiles simply wins.
+    """
+    fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=f'.{dest.stem}-', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(text)
+        os.replace(tmp, dest)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
 def cached_module_path(
     odd_path: Path,
     output_mode: str,
@@ -169,7 +190,7 @@ def ensure_compiled_module(
         str(odd_path), module_name=name, output_mode=mode, base_css=base_css,
         diagnostics=diagnostics,
     )
-    dest.write_text(src, encoding='utf-8')
+    _write_atomically(dest, src)
     return dest, True
 
 

@@ -84,3 +84,31 @@ def test_changing_odd_content_invalidates_cache(tmp_path: Path, monkeypatch) -> 
     assert path1 != path2
     assert path2.is_file()
     assert path1.is_file()  # old entry remains until pruned
+
+
+def test_compiled_module_appears_complete_or_not_at_all(tmp_path: Path, monkeypatch) -> None:
+    """A concurrent reader must never find a half-written module (parallel builds)."""
+    import os
+
+    from opm.odd_cache import ensure_compiled_module
+
+    cache = tmp_path / 'cache'
+    monkeypatch.setattr('opm.odd_cache.modules_cache_dir', lambda: cache / 'modules')
+    odd = _write_odd(tmp_path / 'tiny.odd')
+
+    seen = []
+    real_replace = os.replace
+
+    def checking_replace(src, dst):
+        # Until the rename, the final path does not exist; the temporary file
+        # already holds the whole module.
+        assert not Path(dst).exists()
+        assert 'def transform' in Path(src).read_text(encoding='utf-8')
+        seen.append(Path(dst))
+        real_replace(src, dst)
+
+    monkeypatch.setattr('opm.odd_cache.os.replace', checking_replace)
+    path, fresh = ensure_compiled_module(odd, output_mode='web')
+
+    assert fresh and seen == [path]
+    assert [p.name for p in path.parent.iterdir()] == [path.name]  # no temporary file left
