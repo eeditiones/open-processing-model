@@ -19,7 +19,7 @@ SCAFFOLD = ROOT / 'src' / 'opm' / 'resources' / 'scaffold' / 'templates'
 # Example copies that differ from the scaffold on purpose, with the reason.
 CUSTOMISED = {
     'docbook/templates/docbook.typ.tpl': 'narrower margin-note column',
-    'docbook/templates/handbook.html.tpl': 'notes the pagefind profile',
+    'docbook/templates/handbook.html.tpl': 'notes the flexsearch profile',
     'monograph/templates/book.typ.tpl': 'printed monograph design',
     'shakespeare/templates/book.typ.tpl': 'Folio reading edition layout',
     'shakespeare/templates/chapbook.html.tpl': 'IIIF facsimile column',

@@ -1,0 +1,98 @@
+/* SPDX-FileCopyrightText: 2026 e-editiones
+   SPDX-License-Identifier: CC0-1.0 */
+
+/* The flexsearch profile's search field and hit list in the menubar. Uses
+   opm's design tokens only; a project restyles it in its own stylesheet,
+   which comes after. */
+
+.opm-search > [role="search"] {
+  position: relative;
+}
+
+.opm-search input {
+  width: 14rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--opm-color);
+  background: var(--opm-surface);
+  border: 1px solid var(--opm-color-rule);
+  border-radius: var(--opm-radius-sm);
+}
+
+.opm-search input:focus {
+  border-color: var(--opm-color-accent);
+  outline: none;
+}
+
+/* .menubar ul makes every list a row and would show a hidden one. */
+.menubar .opm-search__hits {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: min(70vh, 36rem);
+  overflow-y: auto;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0;
+  background: var(--opm-background-color);
+  border: 1px solid var(--opm-color-rule);
+  border-radius: var(--opm-radius-sm);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+.menubar .opm-search__hits[hidden] {
+  display: none;
+}
+
+.opm-search__hits a {
+  display: block;
+  padding: 0.5rem 0.9rem;
+  color: var(--opm-color);
+}
+
+.opm-search__hits a:hover,
+.opm-search__hits [aria-selected="true"] a {
+  color: var(--opm-color);
+  background: var(--opm-color-accent-soft, var(--opm-surface));
+}
+
+.opm-search__title {
+  display: block;
+  font-weight: 600;
+}
+
+.opm-search__breadcrumb,
+.opm-search__excerpt,
+.opm-search__empty {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--opm-color-muted);
+}
+
+.opm-search__excerpt {
+  margin-top: 0.15rem;
+  font-family: var(--opm-font-body);
+}
+
+.opm-search__excerpt mark {
+  color: inherit;
+  background: var(--opm-color-accent-soft, transparent);
+  font-weight: 600;
+}
+
+.opm-search__empty {
+  padding: 0.5rem 0.9rem;
+}
+
+/* Narrow screens: a smaller field; the list stays as wide as the screen allows. */
+@media (max-width: 40em) {
+  .opm-search input {
+    width: 8rem;
+  }
+}

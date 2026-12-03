@@ -3,10 +3,14 @@
   the menubar and the search window. search.py writes the index and the
   Pagefind UI to assets/<base> once all pages are written. A project switches
   them off with [context.features.pagefind] enabled = false.
+
+  Only pages of a chunked site (chunk pages and the collection index, which
+  carry site_root) get them: a single `opm transform` builds no index, and
+  the button would stay empty.
 #]
 <template>
     [% template scripts %]
-    [% if $context?features?pagefind?enabled %]
+    [% if $context?features?pagefind?enabled and exists($context?site_root) %]
     <!-- Pagefind UI: script and stylesheet for the search modal -->
     [% let $search = $context?site_root || 'assets/' || $context?features?pagefind?base %]
     <script defer src="[[ $search ]]/pagefind-component-ui.js"></script>
@@ -31,13 +35,13 @@
     [% endtemplate %]
 
     [% template menu.toggles %]
-    [% if $context?features?pagefind?enabled %]
+    [% if $context?features?pagefind?enabled and exists($context?site_root) %]
     <li><pagefind-modal-trigger></pagefind-modal-trigger></li>
     [% endif %]
     [% endtemplate %]
 
     [% template body_end %]
-    [% if $context?features?pagefind?enabled %]
+    [% if $context?features?pagefind?enabled and exists($context?site_root) %]
     <!-- Pagefind search modal -->
     <pagefind-modal></pagefind-modal>
     [% endif %]

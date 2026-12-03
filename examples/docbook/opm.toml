@@ -4,7 +4,7 @@
 [project]
 pythonpath = ["."]
 # Use profiles for additional functionality
-profiles = ["pagefind"]
+profiles = ["flexsearch"]
 
 [transform]
 odd = "odd/docbook.odd"

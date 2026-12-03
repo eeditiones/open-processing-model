@@ -1,0 +1,27 @@
+name = "flexsearch"
+version = "1.0.0"
+description = "Adds a search field to the menu bar, searching all pages in the browser with FlexSearch"
+
+# Copied to the output's assets/; flexsearch.html.tpl links the script.
+assets = ["assets/flexsearch.css", "assets/flexsearch.js"]
+
+# The search field in the menubar of every page.
+[templating]
+use = ["flexsearch.html.tpl"]
+
+# Write the text of every page as JSON once all pages are written (see
+# search.py). The browser builds the search index from it.
+[hooks]
+after_chunking = ["search.py:write_documents"]
+
+# Settings; a project overrides them in [context.features.flexsearch].
+[context.features.flexsearch]
+enabled = true
+# Folder below assets/ the page texts (documents.json) are written to
+base = "search"
+# Placeholder text of the search field
+placeholder = "Search"
+# Most hits shown at a time
+limit = 20
+# The FlexSearch library; point it elsewhere to host it yourself
+url = "https://cdn.jsdelivr.net/npm/flexsearch@0.8.212/dist/flexsearch.bundle.min.js"

@@ -44,6 +44,7 @@ from opm.scaffold import (
     InitOptions,
     ScaffoldError,
     VOCABULARIES,
+    find_example,
     scaffold,
 )
 from opm.project import (
@@ -288,6 +289,10 @@ def init_cmd(
         typer.echo(f'  cd {result.directory}')
         typer.echo('  opm odd document --force --preview')
         return
+    chunk = find_example(result.example).chunk if result.example else ''
+    if chunk:
+        # Search and other site features only exist on a chunked site.
+        typer.echo(f'  opm chunk {chunk} --force --preview')
     typer.echo(f'  opm transform {sample} --preview')
     if result.example is None:
         typer.echo(f'  opm chunk {sample} --force --preview')

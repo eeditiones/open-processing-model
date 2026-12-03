@@ -108,7 +108,7 @@
     },
     "profileName": {
       "type": "string",
-      "examples": ["edition-navigation", "iiif", "pagefind", "registers"]
+      "examples": ["edition-navigation", "flexsearch", "iiif", "pagefind", "registers"]
     },
     "outputType": {
       "type": "string",

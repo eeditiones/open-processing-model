@@ -8,7 +8,7 @@
   breadcrumb toolbar; the site navigation is its `before` column, and the
   "On this page" outline sits beside the text inside the content block.
   opm-theme-handbook.css sets opm's design tokens and styles what is handbook's own.
-  Search comes from the pagefind profile ([project] profiles in opm.toml).
+  Search comes from the flexsearch profile ([project] profiles in opm.toml).
 
   Its stylesheet, opm-theme-handbook.css, is listed under [transform.web] assets in
   opm.toml: copied next to the output and linked by the base template.

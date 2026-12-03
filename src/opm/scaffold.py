@@ -82,6 +82,10 @@ class ExampleProject:
     vocabulary: str
     #: Transform target shown in the "Next:" hint, relative to the project root.
     sample: str
+    #: Chunk target shown first in the "Next:" hint, relative to the project
+    #: root, for examples whose features (such as search) only work on a
+    #: chunked site. Empty: the hint starts with a transform of `sample`.
+    chunk: str = ''
     #: Write AGENTS.md / CLAUDE.md, whose guidance is about editions.
     agent_guidance: bool = True
 
@@ -102,6 +106,7 @@ EXAMPLES: tuple[ExampleProject, ...] = (
         summary='Section chunking, global TOC, breadcrumbs, print and EPUB',
         vocabulary='docbook',
         sample='data/doc/quickstart.xml',
+        chunk='data/doc',
     ),
     ExampleProject(
         name='serafin',
@@ -116,6 +121,7 @@ EXAMPLES: tuple[ExampleProject, ...] = (
         summary='Switch between diplomatic transcription and edited text',
         vocabulary='tei',
         sample='data/letters/K_0096.xml',
+        chunk='data/letters',
     ),
     ExampleProject(
         name='monograph',

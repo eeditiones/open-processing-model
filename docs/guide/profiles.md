@@ -78,6 +78,8 @@ prints in the terminal.
 
 --8<-- "src/opm/resources/profiles/pagefind/README.md"
 
+--8<-- "src/opm/resources/profiles/flexsearch/README.md"
+
 --8<-- "src/opm/resources/profiles/edition-navigation/README.md"
 
 --8<-- "src/opm/resources/profiles/registers/README.md"

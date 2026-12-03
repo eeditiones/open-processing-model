@@ -228,6 +228,44 @@ def test_pagefind_profile_adds_search_to_the_site(tmp_path: Path) -> None:
     assert sum(lang['page_count'] for lang in entry['languages'].values()) > 0
 
 
+def test_flexsearch_profile_adds_search_to_the_site(tmp_path: Path) -> None:
+    project = _chunking_project(tmp_path, '[project]\nprofiles = ["flexsearch"]\n')
+    run = project.chunk(tmp_path / 'doc.xml', template=_layout_page(tmp_path))
+
+    index = run.index_file.read_text(encoding='utf-8')
+    assert 'data-index="assets/search/documents.json"' in index and 'data-root=""' in index
+    assert 'src="https://cdn.jsdelivr.net/npm/flexsearch@' in index
+    assert 'src="assets/flexsearch.js"' in index
+    # Every page gets the field, one level down with the paths adjusted.
+    page = (run.output_dir / 'doc.xml' / '001.html').read_text(encoding='utf-8')
+    assert 'data-index="../assets/search/documents.json"' in page and 'data-root="../"' in page
+    assert 'src="../assets/flexsearch.js"' in page
+    assert (run.output_dir / 'assets' / 'flexsearch.js').is_file()
+
+    documents = json.loads(
+        (run.output_dir / 'assets' / 'search' / 'documents.json').read_text(encoding='utf-8'))
+    assert documents and all(doc['content'] for doc in documents)
+    for doc in documents:
+        assert (run.output_dir / doc['url'].split('#')[0]).is_file()
+
+    # A single transform writes no page texts, so it gets no search field.
+    assert 'opm-search' not in project.transform(tmp_path / 'doc.xml', template=_layout_page(tmp_path))
+
+
+def test_flexsearch_settings_come_from_the_context(tmp_path: Path) -> None:
+    run = _chunking_project(
+        tmp_path, '[project]\nprofiles = ["flexsearch"]\n\n[context.features.flexsearch]\nbase = "find"\n',
+    ).chunk(tmp_path / 'doc.xml', template=_layout_page(tmp_path))
+    assert (run.output_dir / 'assets' / 'find' / 'documents.json').is_file()
+    assert 'data-index="assets/find/documents.json"' in run.index_file.read_text(encoding='utf-8')
+
+    run = _chunking_project(
+        tmp_path, '[project]\nprofiles = ["flexsearch"]\n\n[context.features.flexsearch]\nenabled = false\n',
+    ).chunk(tmp_path / 'doc.xml', overwrite=True, template=_layout_page(tmp_path))
+    assert 'opm-search' not in (run.output_dir / 'doc.xml' / '001.html').read_text(encoding='utf-8')
+    assert not (run.output_dir / 'assets' / 'search' / 'documents.json').exists()
+
+
 def test_profile_blocks_can_be_switched_off(tmp_path: Path) -> None:
     run = _chunking_project(
         tmp_path, '[project]\nprofiles = ["pagefind"]\n\n[context.features.pagefind]\nenabled = false\n',

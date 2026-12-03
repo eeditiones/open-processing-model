@@ -70,9 +70,12 @@ opm chunk data/doc --force --preview
 
 ## Search
 
-`opm.toml` switches on the `pagefind` profile (`[project] profiles`). It adds a
-search button to every page, and after chunking it builds a search index of all
-documents into `chunks/assets/search/`.
+`opm.toml` switches on the `flexsearch` profile (`[project] profiles`). It adds a
+search field to the menu bar of every page, and after chunking it writes the
+text of all pages to `chunks/assets/search/documents.json`, from which the
+browser builds its search index. Search needs that file, so only `opm chunk`
+pages have it; a page from `opm transform` has no search field. For a large
+corpus, the `pagefind` profile is the better choice.
 
 ## Layout
 

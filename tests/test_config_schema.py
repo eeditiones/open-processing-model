@@ -79,7 +79,7 @@ def _scaffolds():
         yield f'init-{vocab}', lambda d, v=vocab: InitOptions(directory=d, vocabulary=v, bare=True)
     yield 'init-profiles', lambda d: InitOptions(
         directory=d, vocabulary='tei', bare=True,
-        profiles=('edition-navigation', 'iiif', 'pagefind', 'registers'),
+        profiles=('edition-navigation', 'flexsearch', 'iiif', 'pagefind', 'registers'),
     )
     for example in EXAMPLES:
         yield f'example-{example.name}', lambda d, e=example.name: InitOptions(directory=d, example=e, bare=True)
