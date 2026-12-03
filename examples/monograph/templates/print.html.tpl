@@ -16,6 +16,9 @@ styles = [
   "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap",
 ]
 
+[theme.body]
+classes = ["print"]
+
 [templating]
 extends = "opm/base.html.tpl"
 ---
@@ -44,8 +47,6 @@ extends = "opm/base.html.tpl"
 [% include "print.css" %]
   </style>
 [% endtemplate %]
-
-[% template body_class %]print[% endtemplate %]
 
 [% template body %]
   [# Running head: taken out of the flow into @top-center (print.css). #]

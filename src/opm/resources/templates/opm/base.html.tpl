@@ -4,7 +4,7 @@
   sidebars and footer, extend opm/layout.html.tpl instead.
 
   Blocks: html_attributes (more attributes for <html>), meta, title, styles,
-  layout_styles, odd_overrides, scripts, body_class, body, body_end (for
+  layout_styles, odd_overrides, scripts, body, body_end (for
   scripts that need the page content in place).
 
   A template adds to a block rather than replacing it, so the description
@@ -59,7 +59,7 @@
   [% endfor %]
   [% block scripts %][% endblock %]
 </head>
-<body class="[[ string-join($context?theme?body?classes?*, ' ') ]] [% block body_class %][% endblock %]">
+<body class="[[ string-join($context?theme?body?classes?*, ' ') ]]">
 [% if exists($context?pb_page) and $context?webcomponents_url %]
 <pb-page endpoint="![[ $context?pb_page?endpoint ]]" api-version="![[ $context?pb_page?api-version ]]" theme="![[ $context?pb_page?theme ]]">
 [% endif %]

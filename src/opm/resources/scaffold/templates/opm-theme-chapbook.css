@@ -86,7 +86,7 @@ body.opm-reader {
   --opm-layout-content-max: calc(var(--chapbook-shell) - var(--chapbook-sidebar-offset));
 }
 
-body.opm-reader--with-toc {
+body.opm-reader:has(.opm-reader-toc) {
   --chapbook-sidebar-offset: var(--chapbook-sidebar-w);
 }
 
@@ -605,8 +605,8 @@ body.opm-reader--with-toc {
     border-right: 1px solid var(--opm-color-rule);
   }
 
-  .opm-reader--with-toc .opm-layout > .before,
-  .opm-reader:not(.opm-reader--with-toc) :is(.opm-main, .content-top) {
+  .opm-reader:has(.opm-reader-toc) .opm-layout > .before,
+  .opm-reader:not(:has(.opm-reader-toc)) :is(.opm-main, .content-top) {
     border-left: 1px solid var(--opm-color-rule);
   }
 

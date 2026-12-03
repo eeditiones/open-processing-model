@@ -36,8 +36,6 @@ extends = "opm/layout.html.tpl"
   <script src="[[ $context?assets ]]/search.js" defer></script>
 [% endtemplate %]
 
-[% template body_class %][% if $context?fragments?nav %]doc--with-nav[% endif %][% endtemplate %]
-
 [% template menu.left %]
   [% if $context?edition %]<li class="doc-edition">[[ $context?edition ]]</li>[% endif %]
 [% endtemplate %]

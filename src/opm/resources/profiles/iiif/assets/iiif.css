@@ -5,7 +5,7 @@
    sets another width with --iiif-width, or restyles it in its own
    stylesheet, which comes after. */
 
-body.iiif--with-facs {
+body:has(.iiif-facs) {
   --opm-layout-after-width: var(--iiif-width, 26rem);
 }
 

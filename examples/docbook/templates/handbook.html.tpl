@@ -24,8 +24,6 @@ span_top = true
 extends = "opm/layout.html.tpl"
 ---
 
-[% template body_class %][% if $context?fragments?toc %]handbook--with-toc[% endif %][% endtemplate %]
-
 [% template before %]
   [% if $context?fragments?toc %]
   <nav class="hb-sidebar" aria-label="Site navigation">

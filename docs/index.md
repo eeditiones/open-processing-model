@@ -14,7 +14,7 @@ description: opm converts TEI, JATS, Docbook or other XML languages to HTML, PDF
 
 **Open Processing Model** (`opm`) is a complete publishing toolkit for XML sources such as TEI, DocBook or JATS. One set of rules produces HTML, PDF (via [Typst](https://typst.app/) or LaTeX), EPUB, Word, Markdown or JSON. It also works as a full __static site generator__, turning an entire XML edition into a website, or it can prepare the data for an external generator. Instead of writing XSLT or XQuery, you describe in XML how each element should look, and `opm` compiles that into a reusable Python module.
 
-While originally conceived for documents following the TEI XML standard, the [TEI Processing Model](https://tei-c.org/release/doc/tei-p5-doc/en/html/TD.html#TDPM) is in fact not limited to TEI, but works equally well for any other kind of text-centric XML.
+The underlying standard is called [TEI Processing Model](https://tei-c.org/release/doc/tei-p5-doc/en/html/TD.html#TDPM) and forms the core of `opm`. While originally conceived for TEI/XML, the _Processing Model_ works equally well for any other kind of text-centric XML.
 
 `opm` is pure Python with minimal dependencies and implements the full _TEI Processing Model_. Most ODDs will be compatible and can be exchanged between [_TEI Publisher_](https://tei-publisher.org) and `opm`, allowing users to combine the benefits of a dynamic, database-backed website with the speed of static rendering.
 

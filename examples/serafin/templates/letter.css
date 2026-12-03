@@ -177,7 +177,7 @@ body.letter {
 /* ── Page shell ───────────────────────────────────────────── */
 
 /* A letter shown with its translation needs room for both columns. */
-body.letter--parallel {
+body.letter:has(.letter-pane--translation) {
   --opm-layout-content-max: var(--letter-measure-parallel);
 }
 
@@ -309,9 +309,9 @@ body.letter--parallel {
 
 /* Opening heading of a chunk: no extra space above (it may sit inside
    section / pb-observable wrappers). */
-.letter--chunk .content > :is(h1, h2, h3, h4, h5, h6):first-child,
-.letter--chunk .content > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child,
-.letter--chunk .content > :first-child > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
+.letter-body--chunk .content > :is(h1, h2, h3, h4, h5, h6):first-child,
+.letter-body--chunk .content > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child,
+.letter-body--chunk .content > :first-child > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
   margin-top: 0;
 }
 

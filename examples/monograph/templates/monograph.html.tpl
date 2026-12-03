@@ -31,8 +31,6 @@ extends = "opm/layout.html.tpl"
 </a>
 [% endtemplate %]
 
-[% template body_class %][% if $context?fragments?toc %]opm-reader--with-toc[% endif %][% endtemplate %]
-
 [# Reader-set text size, remembered per browser. #]
 [% template menu.toggles %]
   <li class="opm-reader-zoom">

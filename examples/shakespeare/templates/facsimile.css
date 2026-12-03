@@ -11,13 +11,13 @@
   --chapbook-facs-gap: 2rem;
 }
 
-.iiif--with-facs .opm-layout > .after {
+.opm-layout:has(.iiif-facs) > .after {
   background: var(--opm-surface);
 }
 
 @media (max-width: 64em) {
   /* Below the text, inside the page's own padding. */
-  .iiif--with-facs .opm-layout > .after {
+  .opm-layout:has(.iiif-facs) > .after {
     padding: 0 var(--chapbook-pad) 2rem;
   }
 }
@@ -28,7 +28,7 @@
      and --chapbook-shell wide, and the page-turn rails at its edges stay put. The
      column keeps a rail's breadth free on its outer side, as the text column
      does on the other. */
-  body.iiif--with-facs {
+  body:has(.iiif-facs) {
     --opm-layout-after-width: calc(var(--chapbook-facs-gap) + var(--chapbook-facs-width) + var(--chapbook-rail-gap));
     --opm-layout-content-max: calc(
       var(--chapbook-shell) - var(--chapbook-sidebar-offset) - var(--opm-layout-after-width)
@@ -37,7 +37,7 @@
 
   /* The column runs the full height of the page, like the page itself; the
      viewer sticks below the bar inside it. */
-  .iiif--with-facs .opm-layout > .after {
+  .opm-layout:has(.iiif-facs) > .after {
     align-self: stretch;
     position: static;
     max-height: none;
@@ -48,15 +48,15 @@
 
 @media (min-width: 64em) {
   /* The facsimile now closes the shell on the right. */
-  .iiif--with-facs :is(.opm-reader-page, .toolbar) {
+  .opm-layout:has(.iiif-facs) :is(.opm-reader-page, .toolbar) {
     padding-right: 0;
   }
 
-  .iiif--with-facs :is(.opm-main, .content-top) {
+  .opm-layout:has(.iiif-facs) :is(.opm-main, .content-top) {
     border-right: 0;
   }
 
-  .iiif--with-facs .opm-layout > .after {
+  .opm-layout:has(.iiif-facs) > .after {
     border-right: 1px solid var(--opm-color-rule);
   }
 }

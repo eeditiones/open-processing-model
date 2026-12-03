@@ -1704,7 +1704,7 @@ def test_init_jats_transform_and_chunk(tmp_path: Path, monkeypatch) -> None:
     # masthead stays out and journal-meta keeps its place in the flow.
     body_tag = re.search(r'<body[^>]*>', text).group(0)
     assert 'jr' in body_tag
-    assert 'jr--journal-meta' not in body_tag
+    assert 'class="jr-journal"' not in text
     assert '<header class="jr-masthead">' not in text
     # A pb:template inside a no-namespace ODD must keep the markup it builds.
     assert '<li id="ref1">' in text

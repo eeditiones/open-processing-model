@@ -109,7 +109,7 @@ a.jr-journal:hover {
 
 /* --- page ----------------------------------------------------------- */
 
-body.jr--with-toc {
+body.jr:has(.jr-rail__nav) {
   --opm-layout-content-max: calc(var(--jr-measure) + 5.5rem - 2 * var(--jr-pad));
 }
 
@@ -266,7 +266,7 @@ body.jr--with-toc {
 /* On chunked pages the masthead already carries journal title, publisher and
    ISSN — but only when a `journal` fragment supplies them. Without that
    fragment, and in a standalone transform, they stay in the flow. */
-.jr--chunk.jr--journal-meta .content .journal-meta {
+.jr:has(.menubar .jr-journal) .content .journal-meta {
   display: none;
 }
 

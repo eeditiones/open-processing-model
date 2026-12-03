@@ -19,14 +19,6 @@ classes = ["jr"]
 [templating]
 extends = "opm/layout.html.tpl"
 ---
-[% template body_class %][[
-  string-join((
-    if ($context?fragments?toc) then 'jr--with-toc' else (),
-    if (exists($context?chunk)) then 'jr--chunk' else (),
-    if ($context?fragments?journal) then 'jr--journal-meta' else ()
-  ), ' ')
-]][% endtemplate %]
-
 [% template logo %]
   [% if $context?fragments?journal %]
   [% if $context?index_url %]<a class="jr-journal" href="[[ $context?index_url ]]">[[ $context?fragments?journal ]]</a>

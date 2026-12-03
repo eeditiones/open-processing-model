@@ -22,8 +22,6 @@
     [% endlet %]
     [% endtemplate %]
 
-    [% template body_class %][% if $context?features?iiif?enabled and $context?webcomponents_url and exists($context?content_html) %] iiif--with-facs[% endif %][% endtemplate %]
-
     [% template after %]
     [% let $settings = $context?features?iiif %]
     [% if $settings?enabled and $context?webcomponents_url and exists($context?content_html) %]

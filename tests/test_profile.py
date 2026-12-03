@@ -479,7 +479,7 @@ def test_iiif_profile_adds_pb_tify_beside_the_text(tmp_path: Path) -> None:
     # pb-tify.js comes from the same place as the pb-components bundle.
     assert '@teipublisher/pb-components@3.6.8/dist/pb-tify.js' in page
     assert '<pb-page endpoint="." api-version="1.0.0"' in page
-    assert 'iiif--with-facs' in page and '../assets/iiif.css' in page
+    assert 'class="iiif-facs"' in page and '../assets/iiif.css' in page
     # The collection index has no text, so no viewer.
     assert 'iiif-facs' not in run.index_file.read_text(encoding='utf-8')
 

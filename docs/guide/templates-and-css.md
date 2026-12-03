@@ -386,7 +386,8 @@ book, even though `site_name` names the whole edition:
 ### Blocks for the head of the page
 
 Besides the layout areas, a few blocks control the `<head>` of the HTML page
-and the `<body>` element. They come from `opm/base.html.tpl`:
+and the end of the `<body>` element. Classes for `<body>` come from
+`theme.body.classes` (see below). They come from `opm/base.html.tpl`:
 
 | Block | What it holds |
 | --- | --- |
@@ -395,7 +396,6 @@ and the `<body>` element. They come from `opm/base.html.tpl`:
 | `styles` | Additional stylesheets |
 | `scripts` | Additional scripts |
 | `odd_overrides` | Styles which must take precedence over those of the ODD. They are placed after the ODD stylesheet |
-| `body_class` | Classes for the `<body>` element |
 | `body_end` | Scripts at the end of the page, for scripts which need the content of the page to be in place |
 
 ### Adding to a block

@@ -3,10 +3,9 @@
   the page layout.
 #]
 ---json
-{ "templating": { "extends": "opm/base.html.tpl" } }
+{ "templating": { "extends": "opm/base.html.tpl" }, "theme": { "body": { "classes": ["content", "print"] } } }
 ---
 [% template meta %]<!-- opm-default-print-template: minimal shell for paged-media CSS -->[% endtemplate %]
-[% template body_class %]content print[% endtemplate %]
 [% template body %]
   [[ $context?content_html ]]
 [% endtemplate %]

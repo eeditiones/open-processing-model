@@ -22,14 +22,6 @@ extends = "opm/layout.html.tpl"
 <title>[[ (normalize-space($context?fragments?breadcrumbs), 'Serafin')[. != ''][1] ]]</title>
 [% endtemplate %]
 
-[% template body_class %][[
-  string-join((
-    if (exists($context?chunk)) then 'letter--chunk' else (),
-    if ($context?fragments?translation) then 'letter--parallel' else (),
-    if ($context?fragments?register_people or $context?fragments?register_places) then 'letter--with-register' else ()
-  ), ' ')
-]][% endtemplate %]
-
 [% template breadcrumb %]
   [% if $context?fragments?breadcrumbs %]
   [[ $context?fragments?breadcrumbs ]]
@@ -38,7 +30,7 @@ extends = "opm/layout.html.tpl"
   [% endif %]
 [% endtemplate %]
 
-<div class="letter-body">
+<div class="letter-body[[ if (exists($context?chunk)) then " letter-body--chunk" else "" ]]">
   [% if exists($context?chunk) or $context?fragments?letter_head %]
   <div class="letter-intro">
     [% if $context?fragments?letter_head %]

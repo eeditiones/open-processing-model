@@ -175,10 +175,9 @@ def test_layout_template_fills_regions(tmp_path: Path) -> None:
     page = tmp_path / 'page.html.tpl'
     page.write_text(
         '---json\n{"templating": {"extends": "opm/layout.html.tpl"}, '
-        '"features": {"menubar": false}, "theme": {"layout": {"before": {"mobile": "stack"}}}}\n---\n'
+        '"features": {"menubar": false}, "theme": {"body": {"classes": ["mine"]}, "layout": {"before": {"mobile": "stack"}}}}\n---\n'
         '[% template before %]<nav class="toc"/>[% endtemplate %]'
         '[% template footer %]<p>foot</p>[% endtemplate %]'
-        '[% template body_class %]mine[% endtemplate %]'
         '<section>[[ $content_html ]]</section>',
         encoding='utf-8')
     out = render_document_template(serialized_html=_DOC, template_path=page, odd_css='',
@@ -189,7 +188,7 @@ def test_layout_template_fills_regions(tmp_path: Path) -> None:
     assert '<mainclass="opm-main"id="opm-content"><section><p>a&amp;b</p></section></main>' in squashed
     assert 'class="menubar"' not in out
     assert 'id="opm-before-toggle"' not in out
-    assert 'mine">' in out
+    assert '<body class="mine">' in out
 
 
 def test_monograph_example_uses_jinks_templates(tmp_path: Path) -> None:
@@ -205,7 +204,8 @@ def test_monograph_example_uses_jinks_templates(tmp_path: Path) -> None:
     assert '<span class="logo__title">Der Römerbrief 1922</span>' in page
     assert page.count('aria-current="page"') == 1
     assert 'class="opm-reader-folio-nav__rail opm-reader-folio-nav__rail--prev"' in page
-    assert '<body class="opm-reader opm-reader--with-toc">' in page
+    assert '<body class="opm-reader">' in page
+    assert '<nav class="opm-reader-toc ' in page
 
 
 def test_packaged_defaults_are_jinks_templates() -> None:
