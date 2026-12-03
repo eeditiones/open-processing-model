@@ -61,6 +61,14 @@ def test_init_writes_manifest(tmp_path: Path) -> None:
     assert 'registers' in manifest.profiles
 
 
+def test_init_example_records_its_vocabulary(tmp_path: Path) -> None:
+    dest = tmp_path / 'project'
+    assert main(['init', str(dest), '--example', 'docbook']) == 0
+    manifest = read_manifest(dest)
+    assert manifest is not None
+    assert manifest.options['vocabulary'] == 'docbook'
+
+
 def test_fresh_project_is_up_to_date(tmp_path: Path) -> None:
     dest = _init(tmp_path)
     report = update_project(dest)

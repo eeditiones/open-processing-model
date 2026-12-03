@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -177,9 +177,11 @@ def write_init_manifest(project_root: Path, options: InitOptions, plan: Scaffold
     that was skipped because the project already had it: the project's copy
     then counts as changed, so an update never replaces it unasked.
     """
+    # An example fixes its own vocabulary, whatever options.vocabulary
+    # defaulted to; record the one the project actually uses.
     manifest = InitManifest(
         opm=opm_version(),
-        options=options_to_json(options),
+        options=options_to_json(replace(options, vocabulary=plan.vocabulary)),
         files={f.path: file_hash(f.data) for f in plan.files},
         profiles=profile_versions(project_root, _planned_profiles(plan)),
     )
