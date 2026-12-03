@@ -51,6 +51,10 @@ class ProfileConfig:
     version: str = "1.0.0"
     description: str = ""
     author: str = ""
+
+    # The document vocabularies (tei, docbook, jats) the profile works with,
+    # from ``vocabularies``; empty means any.
+    vocabularies: tuple[str, ...] = ()
     
     # Templates every HTML page uses, from [templating] use: their blocks
     # fill the page's blocks unless the page template sets them itself.
@@ -129,6 +133,9 @@ class ProfileConfig:
 
         if 'hooks' in data:
             config_data['hooks'] = _parse_hooks(data['hooks'], profile_path)
+
+        if 'vocabularies' in data:
+            config_data['vocabularies'] = _parse_vocabularies(data['vocabularies'], profile_path)
         
         # Ensure name is set
         if 'name' not in config_data:
@@ -140,10 +147,18 @@ class ProfileConfig:
 #: The keys an ``opm-profile.toml`` may hold, and those of its tables.
 _PROFILE_KEYS = {
     '': {'name', 'version', 'description', 'author', 'assets', 'pages',
-         'templating', 'chunking', 'hooks', 'context', 'config'},
+         'templating', 'chunking', 'hooks', 'context', 'config', 'vocabularies'},
     'templating': {'use'},
     'chunking': {'fragments'},
 }
+
+
+def _parse_vocabularies(value: Any, profile_path: Path) -> tuple[str, ...]:
+    """The ``vocabularies`` of a profile: one name or a list of names, lower-cased."""
+    names = [value] if isinstance(value, str) else value
+    if not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names):
+        raise ValueError(f'Profile {profile_path}: vocabularies must be a list of names, e.g. ["tei"]')
+    return tuple(dict.fromkeys(n.strip().lower() for n in names))
 
 
 def _check_keys(data: dict[str, Any], profile_file: Path) -> None:
@@ -349,6 +364,12 @@ class AvailableProfile:
     path: Path
     #: ``project``, ``user`` or ``packaged``: which search path it came from.
     origin: str
+    #: The vocabularies it works with; empty means any.
+    vocabularies: tuple[str, ...] = ()
+
+    def supports(self, vocabulary: str) -> bool:
+        """Whether the profile works with documents in *vocabulary* (tei, docbook, jats)."""
+        return not self.vocabularies or vocabulary.lower() in self.vocabularies
 
 
 def available_profiles(project_root: Path | None = None) -> list[AvailableProfile]:
@@ -367,10 +388,11 @@ def available_profiles(project_root: Path | None = None) -> list[AvailableProfil
             if path.name in found or not (path / 'opm-profile.toml').is_file():
                 continue
             try:
-                description = ProfileConfig.from_path(path).description
+                cfg = ProfileConfig.from_path(path)
+                description, vocabularies = cfg.description, cfg.vocabularies
             except (OSError, ValueError, tomllib.TOMLDecodeError):
-                description = ''
-            found[path.name] = AvailableProfile(path.name, description, path, origin)
+                description, vocabularies = '', ()
+            found[path.name] = AvailableProfile(path.name, description, path, origin, vocabularies)
     return [found[name] for name in sorted(found)]
 
 

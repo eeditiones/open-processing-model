@@ -1,6 +1,8 @@
 name = "edition-navigation"
 version = "1.0.0"
 description = "Links to the previous and next document of the edition, and of the same correspondence, from correspContext"
+# Relies on modes and elements only teipublisher.odd provides.
+vocabularies = ["tei"]
 
 # Copied to the output's assets/ and linked from every page.
 assets = ["assets/edition-navigation.css"]

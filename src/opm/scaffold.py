@@ -584,12 +584,22 @@ def scaffold(options: InitOptions) -> ScaffoldResult:
     from opm.update import write_init_manifest
 
     dest_dir = options.directory.expanduser().resolve()
-    known = {profile.name for profile in available_profiles(dest_dir)}
+    profiles = {profile.name: profile for profile in available_profiles(dest_dir)}
+    known = set(profiles)
     unknown = [name for name in options.profiles if name not in known]
     if unknown:
         raise ScaffoldError(
             f'Unknown profile {", ".join(map(repr, unknown))}. '
             f'Available: {", ".join(sorted(known)) or "none"}.'
+        )
+    vocabulary = (
+        find_example(options.example.strip().lower()).vocabulary if options.example else options.vocabulary.strip().lower()
+    )
+    unsuited = [name for name in options.profiles if not profiles[name].supports(vocabulary)]
+    if unsuited:
+        raise ScaffoldError(
+            f'Profile {", ".join(map(repr, unsuited))} does not work with {vocabulary} documents '
+            f'(only {"; ".join(", ".join(profiles[n].vocabularies) for n in unsuited)}).'
         )
 
     plan = plan_project(options)

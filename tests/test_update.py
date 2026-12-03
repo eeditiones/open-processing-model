@@ -51,14 +51,14 @@ def _actions(report) -> dict[str, str]:
 
 
 def test_init_writes_manifest(tmp_path: Path) -> None:
-    dest = _init(tmp_path, '--profile', 'registers')
+    dest = _init(tmp_path, '--profile', 'pagefind')
     manifest = read_manifest(dest)
     assert manifest is not None
     assert manifest.options['vocabulary'] == 'docbook'
-    assert manifest.options['profiles'] == ['registers']
+    assert manifest.options['profiles'] == ['pagefind']
     assert manifest.files[SHELL] == file_hash((dest / SHELL).read_bytes())
     assert manifest.files['opm.toml'] == file_hash((dest / 'opm.toml').read_bytes())
-    assert 'registers' in manifest.profiles
+    assert 'pagefind' in manifest.profiles
 
 
 def test_init_example_records_its_vocabulary(tmp_path: Path) -> None:
@@ -173,18 +173,18 @@ def test_new_and_dropped_files(tmp_path: Path) -> None:
 
 
 def test_profile_major_bump_is_flagged(tmp_path: Path) -> None:
-    dest = _init(tmp_path, '--profile', 'registers')
+    dest = _init(tmp_path, '--profile', 'pagefind')
     path = dest / MANIFEST_PATH
     data = json.loads(path.read_text(encoding='utf-8'))
-    current = data['profiles']['registers']
-    data['profiles']['registers'] = '0.1.0'
+    current = data['profiles']['pagefind']
+    data['profiles']['pagefind'] = '0.1.0'
     path.write_text(json.dumps(data), encoding='utf-8')
 
     report = update_project(dest, apply=True)
     [change] = report.profiles
-    assert (change.name, change.recorded, change.available) == ('registers', '0.1.0', current)
+    assert (change.name, change.recorded, change.available) == ('pagefind', '0.1.0', current)
     assert change.breaking == (int(current.split('.')[0]) > 0)
-    assert read_manifest(dest).profiles['registers'] == current
+    assert read_manifest(dest).profiles['pagefind'] == current
     assert update_project(dest).profiles == []
 
 

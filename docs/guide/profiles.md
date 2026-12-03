@@ -118,6 +118,10 @@ whoever switches the profile on sees what is left to do.
 name = "my-feature"
 description = "What the profile adds"
 
+# The kinds of documents the profile works with: tei, docbook or jats.
+# Leave it out if the profile works with any.
+vocabularies = ["tei"]
+
 # Copied to the output's assets/ folder; stylesheets are linked from every page.
 assets = ["assets/my-feature.css"]
 

@@ -1,6 +1,8 @@
 name = "iiif"
 version = "1.0.0"
 description = "Shows the facsimile beside the text in a IIIF viewer, turned by the page breaks of the transcription"
+# Relies on modes and elements only teipublisher.odd provides.
+vocabularies = ["tei"]
 
 # Copied to the output's assets/ and linked from every page.
 assets = ["assets/iiif.css"]

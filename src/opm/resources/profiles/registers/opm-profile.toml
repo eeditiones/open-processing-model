@@ -1,6 +1,8 @@
 name = "registers"
 version = "1.2.0"
 description = "Shows the people, places and other entities a document mentions in a sidebar column, and adds browse pages for the people and places registers"
+# Relies on modes and elements only teipublisher.odd provides.
+vocabularies = ["tei"]
 
 # Copied to the output's assets/ and linked from every page.
 assets = ["assets/registers.css"]

@@ -579,3 +579,36 @@ def test_every_packaged_profile_has_a_readme_with_setup() -> None:
             readme = profile_readme(path)
             assert readme is not None, path.name
             assert readme_section(readme), path.name
+
+
+def test_profile_vocabularies(tmp_path: Path, monkeypatch) -> None:
+    from opm.profile import ProfileConfig, available_profiles
+
+    monkeypatch.setenv('HOME', str(tmp_path / 'home'))
+    own = tmp_path / 'profiles' / 'mine'
+    own.mkdir(parents=True)
+    (own / 'opm-profile.toml').write_text('name = "mine"\nvocabularies = ["TEI", "jats"]\n', encoding='utf-8')
+    assert ProfileConfig.from_path(own).vocabularies == ('tei', 'jats')
+    found = {p.name: p for p in available_profiles(tmp_path)}
+    assert found['mine'].supports('jats') and not found['mine'].supports('docbook')
+    # the packaged ones: pagefind works on any site, the others need teipublisher.odd
+    assert found['pagefind'].vocabularies == ()
+    assert found['pagefind'].supports('docbook')
+    for name in ('registers', 'iiif', 'edition-navigation'):
+        assert found[name].vocabularies == ('tei',)
+
+    (own / 'opm-profile.toml').write_text('name = "mine"\nvocabularies = [1]\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='vocabularies'):
+        ProfileConfig.from_path(own)
+
+
+def test_init_refuses_a_profile_for_another_vocabulary(tmp_path: Path, monkeypatch) -> None:
+    from opm.scaffold import InitOptions, ScaffoldError, scaffold
+
+    monkeypatch.setenv('HOME', str(tmp_path / 'home'))
+    with pytest.raises(ScaffoldError, match='registers.*docbook'):
+        scaffold(InitOptions(directory=tmp_path / 'db', vocabulary='docbook', profiles=('registers',)))
+    assert not (tmp_path / 'db' / 'opm.toml').exists()
+    scaffold(InitOptions(directory=tmp_path / 'db', vocabulary='docbook', profiles=('pagefind',)))
+    with pytest.raises(ScaffoldError, match='iiif.*jats'):
+        scaffold(InitOptions(directory=tmp_path / 'ex', example='jats', profiles=('iiif',)))

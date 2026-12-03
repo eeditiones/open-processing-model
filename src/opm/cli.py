@@ -2659,9 +2659,10 @@ def profile_list_cmd(
     table.add_column('', width=1)
     table.add_column('profile', style='bold')
     table.add_column('from', style='dim')
+    table.add_column('for', style='dim')
     table.add_column('what it adds')
     for p in profiles:
-        table.add_row('✓' if p.name in used else '', p.name, p.origin, p.description)
+        table.add_row('✓' if p.name in used else '', p.name, p.origin, ', '.join(p.vocabularies) or 'any', p.description)
     console = Console()
     console.print(table)
     missing = [name for name in used if name not in {p.name for p in profiles}]
@@ -2691,6 +2692,17 @@ def profile_add_cmd(
     if not added:
         typer.echo(f'Already in {path}: {", ".join(names)}')
         return
+    from opm.update import read_manifest
+
+    # Only a warning: the project's own ODD may do what the profile needs.
+    manifest = read_manifest(path.resolve().parent)
+    vocabulary = str((manifest.options.get('vocabulary') if manifest else '') or '')
+    for name in added:
+        if vocabulary and not known[name].supports(vocabulary):
+            _note(
+                f'{name} is made for {", ".join(known[name].vocabularies)} documents, '
+                f'but this project is {vocabulary}: its ODD must provide what the profile expects.'
+            )
     try:
         write_project_profiles(path, current + added)
     except ValueError as e:
