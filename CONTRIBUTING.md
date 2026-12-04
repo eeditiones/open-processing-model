@@ -70,11 +70,29 @@ The project uses [`uv`](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 
-uv run opm transform demo/tei-test.xml --preview
-uv run opm transform demo/tei-test.xml -c teipublisher.toml -t web --preview
-uv run opm chunk demo/tei-test.xml -c teipublisher.toml -o chunks/ --force
+uv run opm transform examples/tei-test.xml --preview
+uv run opm transform examples/tei-test.xml -t web --preview
+uv run opm chunk examples/tei-test.xml -o chunks/ --force
 uv run opm serve -d chunks/
+
+# Example projects (run from the example directory):
+cd examples/serafin && uv run opm chunk data/letters/serafin01.xml --force --preview
+cd examples/docbook && uv run opm chunk data/doc/quickstart.xml --force --preview
+cd examples/jats && uv run opm chunk data/article/hertziana-digital-editions.xml --force --preview
+cd examples/odd && uv run opm odd document --force --preview   # the TEI Guidelines
 ```
+
+To get `opm` on your `PATH` while still running the working tree, install the
+clone as an editable tool:
+
+```bash
+uv tool install --editable . --force
+```
+
+Code changes are picked up straight away, but dependency changes are not: when
+`[project] dependencies` in `pyproject.toml` gains an entry, run the same
+command again. Note that `.venv/bin/opm` shadows the tool whenever the project
+venv is on `PATH`; `which -a opm` shows which one you are about to run.
 
 Tests:
 
