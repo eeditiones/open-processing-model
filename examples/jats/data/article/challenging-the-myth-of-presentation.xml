@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.2 20190208//EN" "http://jats.nlm.nih.gov/publishing/1.2/JATS-journalpublishing1.dtd">
+<!-- Converted from the TEI source of: Magdalena Turska, James Cummings and Sebastian Rahtz,
+     "Challenging the Myth of Presentation in Digital Editions", Journal of the Text Encoding
+     Initiative 9 (2016), https://doi.org/10.4000/jtei.1453. CC BY 4.0. -->
+<article xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article" xml:lang="en">
+    <front>
+        <journal-meta>
+            <journal-id journal-id-type="publisher">jTEI</journal-id>
+            <journal-title-group>
+                <journal-title>Journal of the Text Encoding Initiative</journal-title>
+            </journal-title-group>
+            <issn pub-type="epub">2162-5603</issn>
+            <publisher>
+                <publisher-name>TEI Consortium</publisher-name>
+            </publisher>
+        </journal-meta>
+        <article-meta>
+            <article-id pub-id-type="doi">https://doi.org/10.4000/jtei.1453</article-id>
+            <title-group>
+                <article-title>Challenging the Myth of Presentation in Digital Editions</article-title>
+            </title-group>
+            <contrib-group>
+                <contrib contrib-type="author" id="turska">
+                    <name>
+                        <surname>Turska</surname>
+                        <given-names>Magdalena</given-names>
+                    </name>
+                    <xref ref-type="aff" rid="aff-exist"/>
+                    <bio>
+                        <p>Magdalena Turska is a software developer at eXist Solutions and an elected member of the TEI Consortium’s Technical Council. She has recently completed her DiXiT Marie Curie experienced researcher fellowship at IT Services, University of Oxford where she was a member of the TEI Simple project and one of the authors of TEI Processing Model.</p>
+                    </bio>
+                </contrib>
+                <contrib contrib-type="author" id="cummings">
+                    <name>
+                        <surname>Cummings</surname>
+                        <given-names>James</given-names>
+                    </name>
+                    <xref ref-type="aff" rid="aff-oxford"/>
+                    <bio>
+                        <p>James Cummings is the Senior Academic Research Technology Specialist for the Academic IT Research Support Team at IT Services, University of Oxford, and the founding director of the annual Digital Humanities at Oxford Summer School.</p>
+                    </bio>
+                </contrib>
+                <contrib contrib-type="author" id="rahtz">
+                    <name>
+                        <surname>Rahtz</surname>
+                        <given-names>Sebastian</given-names>
+                    </name>
+                    <xref ref-type="aff" rid="aff-oxford"/>
+                    <bio>
+                        <p>Sebastian Rahtz had been both the Director of Academic IT (Research) and Chief Data Architect for IT Services at the University of Oxford. He was lead architect for the TEI ODD customization system in TEI P5.</p>
+                    </bio>
+                </contrib>
+            </contrib-group>
+            <aff id="aff-exist">
+                <institution content-type="orgname">eXist Solutions</institution>
+            </aff>
+            <aff id="aff-oxford">
+                <institution content-type="orgdiv1">IT Services</institution>
+                <institution content-type="orgname">University of Oxford</institution>
+                <city>Oxford</city>
+                <country>GB</country>
+            </aff>
+            <pub-date publication-format="electronic" date-type="pub" iso-8601-date="2016-09-24">
+                <day>24</day>
+                <month>09</month>
+                <year>2016</year>
+            </pub-date>
+            <issue>9</issue>
+            <issue-title>Selected Papers from the 2014 TEI Conference; TEI and Materiality</issue-title>
+            <permissions>
+                <copyright-statement>© 2016 the authors</copyright-statement>
+                <copyright-year>2016</copyright-year>
+                <license xlink:href="https://creativecommons.org/licenses/by/4.0/">
+                    <license-p>For this publication a Creative Commons Attribution 4.0 International license has been granted by the author(s) who retain full copyright.</license-p>
+                </license>
+            </permissions>
+            <abstract>
+        <title>Abstract</title>
+        <p>Are the data of an edition means to a particular and privileged presentation, or is the presentation a side effect? Because of the changing nature of computer systems, with constant progression in hardware and software, the encoded texts are the most important long-term outcome of the project—the representation of the knowledge— and presentation within a particular application is destined to become obsolete relatively quickly.</p>
+        <p>However, it is most often the presentation output, rather than the source data, which is published and shared. We believe this is largely because there is currently no way of expressing, in the source encoding, aspects of presentation which are seen by editors as a crucial part of their work. Given a framework for encoding processing expectations for a variety of output formats, editors would be much more inclined to share the encoded files as their prime output, and intentions for presentation would be much more likely to survive repeated technology transitions as processing tools develop and change.</p>
+        <p>We believe the collision between the individuality of research and the quest for common tools that aid in the creation of digital editions will be solved not by creating another piece of specialized publishing software but rather by creating a general framework for processing TEI documents and similar, modular solutions for other tasks in the publishing workflow. Such an abstraction layer admittedly still requires some fluency in computer technologies, but far less than for setting up a publication system from scratch in a general-purpose programming language.</p>
+    </abstract>
+            <kwd-group kwd-group-type="author" xml:lang="en">
+                <kwd>TEI</kwd>
+                <kwd>digital edition</kwd>
+                <kwd>publication framework</kwd>
+                <kwd>processing</kwd>
+                <kwd>TEI Simple</kwd>
+            </kwd-group>
+        </article-meta>
+    </front>
+    <body>
+        <p>The number of publicly accessible digital editions is constantly growing, but only a relatively small percentage of them make their encoded source files openly available (<xref ref-type="bibr" rid="franzini16">Franzini 2016</xref>). Without the sources we cannot hope for the much-anticipated and commonly advertised re-use of all this painstakingly collected and prepared content in innovative research, visualization, and popularization.</p>
+        <sec id="look">
+            <title>“What is it Going to Look Like?”</title>
+            <p>Many (or indeed most) digital editions are created by people whose scholarly background is in textual editing. Therefore, the encoding phase is perceived only as an unavoidable step towards the real goal: the published edition, be it printed or presented otherwise.</p>
+            <p>For large digital scholarly editions, the bulk of the work is in researching and creating the underlying data, so editors sometimes think that after the encoding is complete, the rest should be trivial. At the same time, they brace themselves for the long struggle to get minute details of presentation just right. The question one hears most often during the encoding stage is: “What is it going to look like?” And somehow the answer “Any way you like” just doesn’t seem to be understood or satisfy people. Another typical question is “How do I encode this to make it look like <italic>this or that</italic>?”. The latter should always ring the alarm and lead to serious discussion of editorial and encoding principles bearing in mind that honesty is one of the most important qualities of an editor.</p>
+        </sec>
+        <sec id="outcome">
+            <title>Data is the Important Long-term Outcome</title>
+            <p>We would like to suggest that the encoding policy design (consisting of a schema and a set of local guidelines) and the later application of said policy to annotate a text are the most important acts that make all further research and long-term preservation of editors’ wealth of knowledge (not to mention publication) possible. Therefore in digital editions the encoded texts themselves are the most important long-term outcome of the project, while their initial presentation within a particular application should be considered only a single perspective on the data. Any given view will be far from unique or canonical, as different usage scenarios call for different presentations—ranging from “reading text” to “interactive version” with popup content, to chart, graph, or map representations and beyond. Furthermore, all initial presentations are also ephemeral, bound to be either modified over time as technologies and forms of digital publishing change, or languish in obsolescence on a forgotten server.</p>
+        </sec>
+        <sec id="publication">
+            <title>Editors will only Switch Focus to Quality of Encoding if Publication Becomes as Straightforward as Using a Text Processor</title>
+            <p>In practice the perception of value is very different. For the majority of cases custom processing of encoded documents is outside the reach of a typical editor and inevitably involves asking for technical help—which requires money and other resources, and comes with inevitable delays and communication problems. And presentation is important as that is what other scholars, funding bodies, students, and the general public will see and respond to. If editors were able to change the presentation of deeply encoded materials with a degree of self-assurance resembling their skills with text processors, they could accept the point of view that good encoding is what ultimately counts the most. Then they might be more eager to share the encoded files, rather than just the output presentation, as the goal of their work.</p>
+            <p>Does it mean we just need better tools? A legion of editors dream about “one tool that does it all”, preferably with a nice graphic interface that hides the ugliness of raw XML and makes the frustration of dealing with formal programming languages go away.</p>
+            <p>The present situation is that there is some progress, and numerous digital humanities centers build custom workflows and in-house publishing systems, but often the use of these is limited to the host institution. Even making the infrastructure publicly available does not result in greater popularity and wider adaptation of the tools, as the case of the Kiln (formerly known as xMod) package developed at King’s College London and used practically exclusively there illustrates.<xref ref-type="fn" rid="fn1">1</xref></p>
+            <p>Meanwhile, as Tara Andrews points out: <disp-quote>
+                    <p>Consensus is indeed lacking on what exactly a digital critical edition should be. As long as there is no agreement on the end result of digital philology, there can be none on its methods; as long as there is no consensus on method, there will not be widely applicable computational tools available to help produce digital critical texts.</p>
+                    <attrib><xref ref-type="bibr" rid="andrews13">2013, 62</xref></attrib>
+                </disp-quote></p>
+            <p>It is highly probable that such a consensus is, for various reasons, not achievable and that therefore no simple and universal editorial environment will materialize any time soon. This is an inherent consequence of the individuality of research and the diversity of the source material that is chosen as subject matter for digital editions and virtual archives. Thus, no matter how good the infrastructure and adoption of standard vocabularies may be, it will never become the ultimate solution, as no tool can cater for all the unknown features of innovative research projects.</p>
+            <p>It seems quite telling that software development that has the biggest influence on digital humanities often takes place elsewhere and evolves with more general applications in mind: XML databases, search and indexing engines, XSLT processors, and visualization libraries; even the XML editors we use are never specifically designed to serve only the purposes of digital editions. This is not a bad thing in itself, but the natural consequence is that we need a customization layer on top of such technologies, as TEI framework does for oXygen editor, for example, to aid our particular goals.</p>
+            <p>But before we start creating such a customization, perhaps we should take another look at the general software development scene and draw lessons from there. As our lives become more and more tied to electronic devices and we grow fond of and dependent on dozens of applications we use every day, we often forget that they were most probably built within some application framework. The framework-based approach to development helps programmers to devote their time to the specifics of their project rather than dealing with the typical low-level tasks necessary for building a working application, thereby reducing overall development time. Two popular definitions illustrate important aspects of what a framework is:</p>
+            <disp-quote>
+                <p>A <italic>software framework</italic> is a concrete or conceptual platform where common code with generic functionality can be selectively specialized or overridden by developers or users.</p>
+                <attrib><xref ref-type="bibr" rid="sftechopedia">Techopedia: Software Framework</xref></attrib>
+            </disp-quote>
+            <disp-quote>
+                <p>In computer programming, a <italic>software framework</italic> is an abstraction in which software providing generic functionality can be selectively changed by additional user-written code, thus providing application-specific software. A software framework is a universal, reusable software environment that provides particular functionality as part of a larger software platform to facilitate development of software applications, products and solutions.</p>
+                <attrib><xref ref-type="bibr" rid="sfwikipedia">Wikipedia: Software Framework</xref></attrib>
+            </disp-quote>
+            <p>The key concepts here are <italic>abstraction</italic> and the notion of <italic>platform offering generic functionality with room for customization</italic>. Such an abstraction layer still requires from the editor some programming and design skills, as well as good understanding of the input data. Nevertheless, the advantages include common conventions and default behaviour that does not need to be explicitly stated and requires extending only when particular projects have different needs. This significantly reduces development time and effort, while efficient encapsulation of underlying libraries and technologies reduces the developer’s learning curve and as a result leaves a much leaner and more standardized codebase to maintain.</p>
+            <p>Is there a place for a similar approach in digital editions? There seems to be no reason why there should not be.</p>
+            <disp-quote>
+                <p>Of course, documents worth encoding in TEI are very different from customer letters. But not that different, and eight out of ten probably will benefit from staying within the confines of a well thought-out standard schema and its surrounding processing rules. And even the two that don’t may benefit from staying within that standard schema as far as possible.</p>
+                <attrib><xref ref-type="bibr" rid="mueller13">Mueller 2013</xref></attrib>
+            </disp-quote>
+            <p>Here Mueller hints at the idea of having a standard, re-usable processing system. TEI seems to be particularly successful as a common vocabulary, perhaps because it does not assume any ideological position about methodologies but proposes a default schema and guidelines, while always allowing customization and extension whenever projects need something that TEI does not deliver. Yet precisely because of that, the processing and publishing of TEI-encoded files is mostly left to the editor, who is typically unprepared to handle the technical aspects involved. It is usually a tough compromise between the individuality of research and the reality of the world in which computer programs do not write themselves. Could this problem be solved, perhaps, not by creating a particular piece of specialized publishing software, but rather by creating a general framework for processing TEI documents?</p>
+            <p>The most recent attempt at turning the TEI <italic>vocabulary</italic> into a TEI <italic>framework</italic> with a defined processing model has been undertaken by the TEI Simple<xref ref-type="fn" rid="fn2">2</xref> project. This is not the place to describe the rationale for the development of the TEI Processing Model in detail here, as the project participants are working on another article devoted solely to that subject based on the paper presented at the TEI Conference 2015 in Lyon. Suffice it to say that it creates an abstract layer for processing TEI documents which can be defined with the TEI vocabulary itself, and comes with built-in processing defaults for all TEI Simple elements. Even though the scope of TEI Simple is only a subset of the TEI vocabulary suitable for representing early-modern and modern printed material, the ideas behind the TEI Processing Model documentation lend themselves very well to the purposes of processing any TEI or even any XML document, thus making TEI Simple something very different from the earlier TEI Lite project. The Processing Model framework developed as part of the TEI Simple project hides the complexity of transforming XML documents into other formats behind higher-level interfaces through which editors can express their decisions about processing in the familiar language of TEI XML without having any knowledge of the specific target media or processing implementation. It admittedly still requires very basic understanding of technologies like XPath and CSS, but the bar is set much lower when it comes to tweaking default processing rules, as compared with setting up a transformation system from scratch in XSLT or XQuery.</p>
+            <p>The TEI Processing Model of course is not the complete solution, for at least two reasons. First, at the current stage it is still a proposal, without the user base that can ultimately confirm its viability, even though results from early adopters like <italic>SARIT</italic> or <italic>Buddhist Stonesutras</italic> or experiments with <italic>EEBO-TCP</italic><xref ref-type="fn" rid="fn3">3</xref> are more than promising (see, for example, <xref ref-type="bibr" rid="wicentowski15">Wicentowski and Meier 2015</xref>). Second, and more important, the Processing Model covers only the document transformation aspects of an edition; building a working application on top of it still remains a significant challenge for the editorial teams, though general-purpose application frameworks, like html templating for XQuery applications on top of eXistdb, are already there to help with that process. Nevertheless, we believe that the Processing Model is a crucial step in the right direction, addressing the greatest challenge in the publication process, and that it stands a good chance of gaining more traction and becoming part of the infrastructure and recommendations maintained by the TEI Consortium. It will be practical to incorporate the Processing Model into widely used application frameworks, resulting in a promising technology stack that truly empowers editors, as the U.S. Department of State’s Office of the Historian’s recent adoption<xref ref-type="fn" rid="fn4">4</xref> of a Processing Model library for eXistdb has demonstrated very clearly (<xref ref-type="bibr" rid="wicentowski15">Wicentowski and Meier 2015</xref>). There is no reason why this exercise could not be successfully repeated for other XML database systems such as BaseX. Thriving infrastructure projects like TAPAS<xref ref-type="fn" rid="fn5">5</xref> and broad research networks like DiXiT<xref ref-type="fn" rid="fn6">6</xref> would be natural targets for early adoption not only of TEI Simple, but also of the architecture and design principles it builds upon. As a result we could arrive at a flexible layered model of interlinked software packages to create a robust workflow for the creation, publication, and reuse of scholarly resources.</p>
+        </sec>
+    </body>
+    <back>
+        <ref-list>
+            <title>Bibliography</title>
+            <ref id="andrews13">
+                <element-citation publication-type="journal">
+                    <person-group person-group-type="author">
+                        <name>
+                            <surname>Andrews</surname>
+                            <given-names>Tara L.</given-names>
+                        </name>
+                    </person-group>
+                    <year>2013</year>
+                    <article-title>The Third Way: Philology and Critical Edition in the Digital Age</article-title>
+                    <source>Variants</source>
+                    <issue>10</issue>
+                    <fpage>61</fpage>
+                    <lpage>76</lpage>
+                    <ext-link ext-link-type="uri" xlink:href="https://lirias.kuleuven.be/bitstream/123456789/352304/2/variants_postprint.pdf">https://lirias.kuleuven.be/bitstream/123456789/352304/2/variants_postprint.pdf</ext-link>
+                </element-citation>
+            </ref>
+            <ref id="franzini16">
+                <element-citation publication-type="webpage">
+                    <person-group person-group-type="author">
+                        <name>
+                            <surname>Franzini</surname>
+                            <given-names>Greta</given-names>
+                        </name>
+                    </person-group>
+                    <year>2016</year>
+                    <article-title>A Catalogue of Digital Editions</article-title>
+                    <ext-link ext-link-type="uri" xlink:href="https://github.com/gfranzini/digEds_cat">https://github.com/gfranzini/digEds_cat</ext-link>
+                </element-citation>
+            </ref>
+            <ref id="mueller13">
+                <element-citation publication-type="blog">
+                    <person-group person-group-type="author">
+                        <name>
+                            <surname>Mueller</surname>
+                            <given-names>Martin</given-names>
+                        </name>
+                    </person-group>
+                    <year>2013</year>
+                    <article-title>TEI-Nudge or Libraries and the TEI</article-title>
+                    <source>Blog of the Center for Scholarly Communication &amp; Digital Curation</source>
+                    <ext-link ext-link-type="uri" xlink:href="http://sites.northwestern.edu/cscdc/?p=872">http://sites.northwestern.edu/cscdc/?p=872</ext-link>
+                </element-citation>
+            </ref>
+            <ref id="sftechopedia">
+                <element-citation publication-type="webpage">
+                    <article-title>Software Framework</article-title>
+                    <source>Techopedia</source>
+                    <date-in-citation content-type="access-date">January 16, 2016</date-in-citation>
+                    <ext-link ext-link-type="uri" xlink:href="http://www.techopedia.com/definition/14384/software-framework">http://www.techopedia.com/definition/14384/software-framework</ext-link>
+                </element-citation>
+            </ref>
+            <ref id="sfwikipedia">
+                <element-citation publication-type="webpage">
+                    <article-title>Software Framework</article-title>
+                    <source>Wikipedia</source>
+                    <date-in-citation content-type="access-date">January 16, 2016</date-in-citation>
+                    <ext-link ext-link-type="uri" xlink:href="https://en.wikipedia.org/wiki/Software_framework">https://en.wikipedia.org/wiki/Software_framework</ext-link>
+                </element-citation>
+            </ref>
+            <ref id="wicentowski15">
+                <element-citation publication-type="confproc">
+                    <person-group person-group-type="author">
+                        <name>
+                            <surname>Wicentowski</surname>
+                            <given-names>Joseph C.</given-names>
+                        </name>
+                        <name>
+                            <surname>Meier</surname>
+                            <given-names>Wolfgang</given-names>
+                        </name>
+                    </person-group>
+                    <year>2015</year>
+                    <article-title>Publishing TEI Documents with TEI Simple: A Case Study at the U.S. Department of State’s Office of the Historian</article-title>
+                    <source>Proceedings of Balisage: The Markup Conference 2015</source>
+                    <series>Balisage Series on Markup Technologies 15</series>
+                    <comment>Abstract only.</comment>
+                    <pub-id pub-id-type="doi">10.4242/BalisageVol15.Wicentowski01</pub-id>
+                </element-citation>
+            </ref>
+        </ref-list>
+        <fn-group content-type="footnotes">
+        <title>Notes</title>
+        <fn id="fn1">
+            <p>Jose Miguel Vieira, and Jamie Norrish, “Kiln”, accessed February 11, 2016, <ext-link ext-link-type="uri" xlink:href="https://github.com/kcl-ddh/kiln">https://github.com/kcl-ddh/kiln</ext-link>.</p>
+        </fn>
+        <fn id="fn2">
+            <p>TEI Simple, GitHub, <ext-link ext-link-type="uri" xlink:href="http://teic.github.io/TEI-Simple/">http://teic.github.io/TEI-Simple/</ext-link>.</p>
+        </fn>
+        <fn id="fn3">
+            <p>Early English Books Online eXist-db app, accessed February 11, 2016, <ext-link ext-link-type="uri" xlink:href="http://showcases.exist-db.org/exist/apps/eebo/works/">http://showcases.exist-db.org/exist/apps/eebo/works/</ext-link>.</p>
+        </fn>
+        <fn id="fn4">
+            <p>U.S. Department of State, Office of the Historian, accessed February 11, 2016, <ext-link ext-link-type="uri" xlink:href="https://history.state.gov/">https://history.state.gov/</ext-link>.</p>
+        </fn>
+        <fn id="fn5">
+            <p>TAPAS Project, accessed February 11, 2016, <ext-link ext-link-type="uri" xlink:href="http://www.tapasproject.org/">http://www.tapasproject.org/</ext-link>.</p>
+        </fn>
+        <fn id="fn6">
+            <p>Digital Scholarly Editions Initial Training Network (DiXiT), accessed February 11, 2016, <ext-link ext-link-type="uri" xlink:href="http://dixit.uni-koeln.de/">http://dixit.uni-koeln.de/</ext-link>.</p>
+        </fn>
+    </fn-group>
+    </back>
+</article>

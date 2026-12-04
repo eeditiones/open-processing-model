@@ -368,7 +368,7 @@ class HtmlOutputFunctions(ProcessingModelFunctions):
     def cit(self, config, node, cls, content, source=None) -> PMResult:
         el = self._el('blockquote', cls, node)
         config.apply_children(config, node, content, el)
-        if source:
+        if source is not None and source != []:
             cite = etree.SubElement(el, 'cite')
             config.apply_children(config, node, source, cite)
         return [el]

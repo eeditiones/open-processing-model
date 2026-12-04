@@ -5,12 +5,19 @@ SPDX-License-Identifier: CC0-1.0
 
 # JATS journal article
 
-An example `opm` project for a JATS (Journal Article Tag Suite) article, the
-vocabulary scholarly journals publish in. The source is Elisa Bastianello,
-“Digital Editions at Bibliotheca Hertziana”, *Journal of Art Historiography*
-27 (2022), [10.48352/uobxjah.00004200](https://doi.org/10.48352/uobxjah.00004200),
-CC BY-NC 4.0 — a real article with front matter, twenty footnotes and a
-reference list.
+An example `opm` project for JATS (Journal Article Tag Suite) articles, the
+vocabulary scholarly journals publish in. It contains two real articles with
+front matter, footnotes and a reference list:
+
+- Elisa Bastianello, “Digital Editions at Bibliotheca Hertziana”, *Journal of
+  Art Historiography* 27 (2022),
+  [10.48352/uobxjah.00004200](https://doi.org/10.48352/uobxjah.00004200),
+  CC BY-NC 4.0.
+- Magdalena Turska, James Cummings and Sebastian Rahtz, “Challenging the Myth
+  of Presentation in Digital Editions”, *Journal of the Text Encoding
+  Initiative* 9 (2016), [10.4000/jtei.1453](https://doi.org/10.4000/jtei.1453),
+  CC BY 4.0. Converted to JATS from the journal's TEI source; the author
+  biographies are shortened.
 
 It shows what a journal article needs beyond the packaged `jats.odd`:
 front-matter apparatus (affiliations, ORCID, DOI, licence), a static table of
