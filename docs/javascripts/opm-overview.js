@@ -75,15 +75,11 @@
     const status = document.createElement("span");
     status.className = "opm-overview__status";
     status.setAttribute("aria-live", "polite");
-    const hint = document.createElement("span");
-    hint.className = "opm-overview__hint";
-    hint.textContent = "Space: pause · ← →: steps";
     const canFull = !!(host.requestFullscreen || host.webkitRequestFullscreen);
     const full = button("opm-overview__full", "Fullscreen", ICON_FULL);
     bar.append(prev, toggle, next);
     if (canFull) bar.append(full);
-    bar.append(status, hint);
-    if (canFull) hint.textContent += " · F: fullscreen";
+    bar.append(status);
 
     host.replaceChildren(svg, bar);
     host.tabIndex = 0;

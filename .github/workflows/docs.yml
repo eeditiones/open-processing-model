@@ -31,16 +31,11 @@ jobs:
       - name: Build TEI Guidelines reference
         run: ./scripts/build_guidelines_docs.sh
 
-      # The sample PDFs need Typst and a LaTeX engine. Tectonic fetches the
-      # LaTeX packages a document uses on demand; the templates' fonts come
-      # from Ubuntu (Typst brings New Computer Modern itself).
+      # The sample PDFs need Typst; the templates' fonts come from Ubuntu
+      # (Typst brings New Computer Modern itself).
       - uses: typst-community/setup-typst@v5
         with:
           typst-version: "0.15.1"
-
-      - uses: wtfjoke/setup-tectonic@v4
-        with:
-          tectonic-version: "0.17.0"
 
       - name: Install fonts
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-ebgaramond fonts-libertinus fonts-dejavu-core
