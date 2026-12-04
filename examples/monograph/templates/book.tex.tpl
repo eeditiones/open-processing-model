@@ -50,7 +50,7 @@
 \usepackage{polyglossia}
 \setdefaultlanguage[spelling=new]{german}
 
-\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage{microtype}
 
 \linespread{1.08}
 \setlength{\parindent}{1em}
