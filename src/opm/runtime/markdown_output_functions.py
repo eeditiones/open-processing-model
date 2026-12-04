@@ -441,7 +441,7 @@ class MarkdownOutputFunctions(ProcessingModelFunctions):
     def cit(self, config, node, cls, content, source=None) -> PMResult:
         out: list = ['\n> ']
         config.apply_children(config, node, content, out)
-        if source:
+        if source is not None and source != []:
             out.append('\n> — ')
             config.apply_children(config, node, source, out)
         return out

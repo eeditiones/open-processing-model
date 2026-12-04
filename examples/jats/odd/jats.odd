@@ -328,7 +328,12 @@ padding: 0 4px;
                 <model behaviour="block" cssClass="figure-head"/>
             </elementSpec>
                 <elementSpec ident="disp-quote" mode="add">
-                    <model behaviour="cit"/>
+                    <model behaviour="cit">
+                        <desc>The attribution is passed as the source, so print output can
+                            keep it with the end of the quote.</desc>
+                        <param name="content" value="node() except attrib"/>
+                        <param name="source" value="attrib"/>
+                    </model>
                 </elementSpec>
                 <elementSpec ident="fn" mode="add">
                     <model predicate="label" behaviour="note">

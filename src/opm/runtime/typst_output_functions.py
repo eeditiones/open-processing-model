@@ -644,11 +644,17 @@ class TypstOutputFunctions(ProcessingModelFunctions):
         config.apply_children(config, node, content, body)
         main = _wrap_typst_classes(config, _cls_without_names(cls, 'quote'), _join_buf(body))
         out: list = ['#quote(block: true)[\n', main]
-        if source:
-            out.append('\n---\n')
+        if source is not None and source != []:
             src: list = []
             config.apply_children(config, node, source, src)
-            out.append(_join_buf(src))
+            src_text = _join_buf(src).strip()
+            if src_text:
+                # The source goes on a line of its own, right-aligned, but in the
+                # same paragraph as the end of the quote, so Typst's widow control
+                # keeps the two together across a page break. The empty box stops
+                # the 1fr space from being dropped at the start of the line.
+                out[-1] = main.rstrip()
+                out.append(f'#linebreak()#box()#h(1fr)— {src_text}')
         out.append('\n]')
         return out
 
