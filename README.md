@@ -4,7 +4,7 @@
 
 <h3 align="center">Publish your XML as a website, book or ebook from a single source.</h3>
 
-**Open Processing Model** (`opm`) is a complete publishing toolkit for XML sources such as TEI, DocBook or JATS. One set of rules produces HTML, PDF (via [Typst](https://typst.app/) or LaTeX), EPUB, Word, Markdown or JSON. It also works as a full **static site generator**, turning an entire XML edition into a website, or it can prepare the data for an external generator or index documents for a search engine.
+**Open Processing Model** (`opm`) is a complete publishing toolkit for XML sources such as TEI, DocBook or JATS. One set of rules produces HTML, PDF (via [Typst](https://typst.app/)), EPUB, Word, Markdown or JSON. It also works as a full **static site generator**, turning an entire XML edition into a website, or it can prepare the data for an external generator or index documents for a search engine.
 
 Instead of writing XSLT or XQuery, you describe in a **TEI ODD** document how each element should look, and `opm` compiles that into a reusable Python module.
 
