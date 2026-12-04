@@ -48,6 +48,7 @@ extra_javascript:
 
 markdown_extensions:
   - admonition
+  - attr_list
   - tables
   - toc:
       permalink: true
@@ -84,6 +85,7 @@ nav:
   - Getting Started:
       - Installation: getting-started/installation.md
       - Quickstart: getting-started/quickstart.md
+      - Example sites: getting-started/examples.md
   - Tutorials:
       - Convert XML to HTML: tutorials/tei-to-html.md
       - Publish a website: tutorials/tei-website.md

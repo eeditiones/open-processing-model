@@ -45,6 +45,10 @@ output/
 # scripts/build_guidelines_docs.sh and published at /guidelines/.
 /docs/guidelines/
 
+# Chunked sites of the example projects, generated into the docs tree by
+# scripts/build_example_sites.sh and published at /samples/.
+/docs/samples/
+
 # Built by the ODD documentation example (examples/odd/README.md).
 examples/odd/schema.xml
 examples/odd/docs.pdf
