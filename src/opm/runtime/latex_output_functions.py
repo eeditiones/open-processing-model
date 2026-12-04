@@ -306,10 +306,11 @@ class LatexOutputFunctions(ProcessingModelFunctions):
 
     def cit(self, config, node, cls, content, source=None) -> PMResult:
         body = _wrap(config, cls, _render(config, node, content).strip())
-        if source:
+        if source is not None and source != []:
             src = _render(config, node, source).strip()
             if src:
-                body += f'\n\n\\hfill {src}'
+                # \nopagebreak keeps the source on the page where the quote ends.
+                body += f'\\par\\nopagebreak\n\\hfill {src}'
         return [_environment('quote', body)]
 
     def figure(self, config, node, cls, content, title=None) -> PMResult:

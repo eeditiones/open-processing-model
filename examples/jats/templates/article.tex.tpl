@@ -12,6 +12,8 @@
 \usepackage[a4paper,margin=2.5cm]{geometry}
 
 [% include "opm_latex_defaults.tex" %]
+% An article's notes are short: keep each one on a single page.
+\interfootnotelinepenalty=10000
 
 \usepackage{polyglossia}
 \setdefaultlanguage{english}

@@ -11,6 +11,11 @@
 \usepackage{hyperref}            % links and PDF bookmarks
 \hypersetup{hidelinks}
 
+% No single line of a paragraph alone at the top (widow) or bottom (club) of
+% a page. A template can lower these after including this file.
+\widowpenalty=10000
+\clubpenalty=10000
+
 % A page break of the source edition (TEI <pb n="12"/>): its number in the
 % margin. Inside a footnote or a float there is no margin, so nothing is shown.
 \newcommand{\sourcepage}[1]{\ifinner\else\marginpar{\footnotesize [#1]}\fi}
