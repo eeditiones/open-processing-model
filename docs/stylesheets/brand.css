@@ -12,11 +12,20 @@
   --md-accent-fg-color--transparent: rgba(245, 166, 35, 0.1);
 }
 
+/* Links: a darker orange, readable on white and on the cream bands
+   (contrast about 5:1, WCAG AA for body text). Set on the scheme, as the
+   theme defines the link colour there and would override :root. */
+[data-md-color-scheme="default"] {
+  --md-typeset-a-color:         #A15A00;
+}
+
 /* Dark mode: keep the orange accent, but use the light body text on the header. */
 [data-md-color-scheme="slate"] {
   --md-primary-fg-color:  #d98c12;
   --md-primary-bg-color:  #ffffff;
   --md-accent-fg-color:   #F5A623;
+  /* on the dark background the bright orange reads well */
+  --md-typeset-a-color:   #F5A623;
 }
 
 /* Give the header logo a touch of breathing room. */
@@ -176,7 +185,7 @@
 .md-typeset .slideshow__slide figcaption {
   box-sizing: border-box;
   max-width: none;
-  height: 4.2rem;
+  height: 5.4rem;
   margin: 0;
   padding: .6rem 12% 0;
   text-align: center;
@@ -229,7 +238,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4.8rem;
+  bottom: 6rem;
   display: flex;
   justify-content: center;
   gap: .35rem;
@@ -324,12 +333,6 @@
   height: 2.4rem;
 }
 
-.md-typeset .opm-overview__hint {
-  margin-left: 0.6rem;
-  font-size: 0.65rem;
-  color: var(--md-default-fg-color--light);
-}
-
 /* announced to screen readers only */
 .md-typeset .opm-overview__status {
   position: absolute;
@@ -364,15 +367,30 @@
   color: #ECECF1;
 }
 
-.opm-overview:fullscreen .opm-overview__hint {
-  color: #9A9BB0;
-}
-
-@media screen and (max-width: 44.98em) {
-  .md-typeset .opm-overview__hint { display: none; }
-}
-
 /* Lead line under the home page title */
+.md-typeset .opm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.md-typeset .opm-hero {
+  margin: 1.2rem 0 1.6rem;
+}
+
+.md-typeset .opm-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset .opm-more {
+  margin-top: -0.6rem;
+  text-align: center;
+  font-size: .8rem;
+}
+
 .md-typeset .opm-lead {
   text-align: center;
   font-size: 1.25em;
@@ -394,4 +412,377 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* --- Showcase tiles on the home page ----------------------------------- */
+
+.md-typeset .opm-showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.md-typeset .opm-showcase__tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .6rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+  transition: box-shadow .2s, transform .2s;
+}
+
+.md-typeset .opm-showcase__tile:hover,
+.md-typeset .opm-showcase__tile:focus-visible {
+  color: var(--md-default-fg-color);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+  transform: translateY(-2px);
+}
+
+.md-typeset .opm-showcase__tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top left;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .opm-showcase__title {
+  padding: .7rem .8rem .2rem;
+  font-weight: 700;
+  font-size: .8rem;
+}
+
+.md-typeset .opm-showcase__text {
+  padding: 0 .8rem .8rem;
+  font-size: .7rem;
+  line-height: 1.45;
+  color: var(--md-default-fg-color--light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .opm-showcase__tile { transition: none; }
+  .md-typeset .opm-showcase__tile:hover { transform: none; }
+}
+
+/* --- Home page hero (overrides/home.html) ------------------------------- */
+
+.opm-home-hero {
+  background:
+    radial-gradient(ellipse at 85% 30%, rgba(245, 166, 35, .14), transparent 55%),
+    #1b1c24;
+  color: #ECECF1;
+  border-bottom: 1px solid #2F3140;
+}
+
+.opm-home-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  align-items: center;
+  gap: 3.5rem;
+  padding: 3.2rem .8rem 3.4rem;
+}
+
+.opm-home-hero__logo img {
+  display: block;
+  width: 17rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.opm-home-hero__tagline {
+  margin: 1.4rem 0 1rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+
+.opm-home-hero__tagline span {
+  display: block;
+  margin-top: .4rem;
+  font-size: .95rem;
+  font-weight: 400;
+  color: #F5A623;
+}
+
+.opm-home-hero__intro {
+  margin: 0 0 1.4rem;
+  font-size: .8rem;
+  line-height: 1.6;
+  color: #B9BACB;
+}
+
+.opm-home-hero__intro strong { color: #ECECF1; }
+
+.opm-home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 0 0 1rem;
+}
+
+.opm-home-hero .md-button {
+  display: inline-block;
+  margin: 0;
+  padding: .55em 1.4em;
+  border: .1rem solid #F5A623;
+  border-radius: .2rem;
+  color: #F5A623;
+  font-size: .8rem;
+  font-weight: 700;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.opm-home-hero .md-button--primary {
+  background: #F5A623;
+  color: #1b1c24;
+}
+
+.opm-home-hero .md-button:hover,
+.opm-home-hero .md-button:focus-visible {
+  background: #ffbb45;
+  border-color: #ffbb45;
+  color: #1b1c24;
+}
+
+.opm-home-hero__install {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem .35rem .25rem .7rem;
+  border: 1px solid #3B3E4E;
+  border-radius: .3rem;
+  background: #21222C;
+}
+
+.opm-home-hero__install code {
+  padding: 0;
+  background: none;
+  color: #ECECF1;
+  font-size: .72rem;
+}
+
+.opm-home-hero__install code::before {
+  content: "$ ";
+  color: #9A9BB0;
+}
+
+.opm-home-hero__copy {
+  display: inline-flex;
+  padding: .25rem;
+  border: 0;
+  border-radius: .2rem;
+  background: none;
+  color: #9A9BB0;
+  cursor: pointer;
+}
+
+.opm-home-hero__copy:hover,
+.opm-home-hero__copy:focus-visible {
+  color: #F5A623;
+}
+
+.opm-home-hero__copy svg {
+  width: .85rem;
+  height: .85rem;
+  fill: currentColor;
+}
+
+.opm-home-hero__copy .opm-check-icon,
+.opm-home-hero__copy.is-copied .opm-copy-icon {
+  display: none;
+}
+
+.opm-home-hero__copy.is-copied .opm-check-icon {
+  display: inline;
+  fill: #B5E08A;
+}
+
+.opm-home-hero__visual img {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+  height: auto;
+  border-radius: 1rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+}
+
+@media screen and (max-width: 59.98em) {
+  .opm-home-hero__inner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2.2rem 1rem 2.4rem;
+  }
+}
+
+/* home content: no sidebars, so give it the full grid width */
+.md-main:has(.opm-showcase) .md-content {
+  max-width: none;
+}
+
+.md-main:has(.opm-showcase) .md-content__inner {
+  padding-top: 0;
+}
+
+@media screen and (min-width: 60em) {
+  .md-typeset .opm-showcase {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+}
+
+.md-main:has(.opm-showcase) .md-main__inner {
+  margin-top: 0;
+}
+
+.md-typeset .opm-visually-hidden + h2 {
+  margin-top: 1.6rem;
+}
+
+/* --- Home page bands: full-width, alternating backgrounds --------------- */
+
+:root {
+  --opm-band-alt: #F6F3EC;
+}
+
+[data-md-color-scheme="slate"] {
+  --opm-band-alt: #262833;
+}
+
+.md-typeset .opm-band {
+  padding: 2.4rem 0 2.6rem;
+}
+
+.md-typeset .opm-band--alt {
+  background: var(--opm-band-alt);
+  /* paint the background across the whole window, not just the content column */
+  box-shadow: 0 0 0 100vmax var(--opm-band-alt);
+  clip-path: inset(0 -100vmax);
+}
+
+.md-typeset .opm-band > h2:first-child {
+  margin-top: 0;
+}
+
+.md-typeset .opm-band > :last-child {
+  margin-bottom: 0;
+}
+
+/* section titles on the home page */
+.md-typeset .opm-band > h2 {
+  position: relative;
+  margin: 0 0 1.6rem;
+  padding-top: .9rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.2;
+  color: var(--md-default-fg-color);
+}
+
+/* short orange rule above the title */
+.md-typeset .opm-band > h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.4rem;
+  height: .22rem;
+  border-radius: .11rem;
+  background: #F5A623;
+}
+
+.md-typeset .opm-band > h2 code {
+  padding: 0 .1em;
+  font-size: 1.05em;
+  font-weight: 700;
+  vertical-align: baseline;
+  background: none;
+  color: #F5A623;
+}
+
+.md-typeset .opm-band > h2 .headerlink {
+  font-size: .7em;
+}
+
+/* screenshots fill the top of the tile; the rounded corners clip them */
+.md-typeset .opm-showcase__tile {
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .10), 0 0 0 1px rgba(0, 0, 0, .08);
+}
+
+.md-typeset .opm-showcase__tile img {
+  border-bottom: 1px solid rgba(0, 0, 0, .08);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .opm-showcase__tile {
+  background: #2A2C38;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+/* call-out under the showcase tiles */
+.md-typeset .opm-callout {
+  max-width: 38rem;
+  margin: 2.4rem auto 0;
+  padding: 1.6rem 2rem 1.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-top: .22rem solid #F5A623;
+  border-radius: .6rem;
+  background: var(--opm-band-alt);
+  text-align: center;
+}
+
+.md-typeset .opm-callout__lead {
+  margin: 0 0 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.md-typeset .opm-callout__lead code {
+  font-size: .9em;
+  color: #C77E0A;
+  background: none;
+}
+
+.md-typeset .opm-callout .highlight {
+  display: inline-block;
+  margin: 0 0 1.2rem;
+  text-align: left;
+}
+
+.md-typeset .opm-callout .md-button {
+  margin: 0;
+}
+
+.md-typeset .opm-callout pre {
+  margin: 0;
+}
+
+.md-typeset .opm-callout pre > code {
+  padding-right: 2.6em;
+}
+
+.md-typeset .opm-callout > p:last-child {
+  margin: 0;
+}
+
+/* outlined buttons in the page body use the link colour, so their label is
+   readable too (the hero styles its own buttons) */
+.md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-typeset-a-color);
+  border-color: var(--md-typeset-a-color);
+}
+
+.md-typeset .md-button:not(.md-button--primary):hover,
+.md-typeset .md-button:not(.md-button--primary):focus {
+  color: var(--md-accent-bg-color);
+  background-color: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
 }

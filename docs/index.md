@@ -1,99 +1,109 @@
 ---
+template: home.html
+hide:
+  - navigation
+  - toc
 title: Convert XML to HTML, PDF, EPUB, Word or Markdown
 description: opm converts TEI, JATS, Docbook or other XML languages to HTML, PDF, EPUB, Word and Markdown, or publishes it as a static website, using TEI ODD.
 ---
 
-<p align="center">
-  <img src="assets/logo-wordmark.svg#only-light" alt="opm — Open Processing Model" width="380">
-  <img src="assets/logo-wordmark-dark.svg#only-dark" alt="opm — Open Processing Model" width="380">
-</p>
-
 <h1 class="opm-visually-hidden">Open Processing Model</h1>
 
-<p class="opm-lead">Publish your XML as a website, book or ebook from a single source.</p>
+<div class="opm-band" markdown>
 
-**Open Processing Model** (`opm`) is a complete publishing toolkit for XML sources such as TEI, DocBook or JATS. One set of rules produces HTML, PDF (via [Typst](https://typst.app/) or LaTeX), EPUB, Word, Markdown or JSON. It also works as a full __static site generator__, turning an entire XML edition into a website, or it can prepare the data for an external generator. Instead of writing XSLT or XQuery, you describe in XML how each element should look, and `opm` compiles that into a reusable Python module.
+## What you can do with `opm`
 
-The underlying standard is called [TEI Processing Model](https://tei-c.org/release/doc/tei-p5-doc/en/html/TD.html#TDPM) and forms the core of `opm`. While originally conceived for TEI/XML, the _Processing Model_ works equally well for any other kind of text-centric XML.
-
-`opm` is pure Python with minimal dependencies and implements the full _TEI Processing Model_. Most ODDs will be compatible and can be exchanged between [_TEI Publisher_](https://tei-publisher.org) and `opm`, allowing users to combine the benefits of a dynamic, database-backed website with the speed of static rendering.
-
-<div class="opm-overview">
-  <img src="images/opm-family.svg" alt="opm and TEI Publisher: two siblings built on the TEI Processing Model">
+<div class="opm-showcase">
+  <a class="opm-showcase__tile" href="samples/escher/B0097/index.html" target="_blank" rel="noopener">
+    <img src="images/tiles/escher.jpg" alt="A letter from the Alfred Escher edition with the place Zürich highlighted" loading="lazy">
+    <span class="opm-showcase__title">Correspondence Edition</span>
+    <span class="opm-showcase__text">Full static website with diplomatic and critical reading view, and indexes of people and places.</span>
+  </a>
+  <a class="opm-showcase__tile" href="samples/jats/index.html" target="_blank" rel="noopener">
+    <img src="images/tiles/jats.jpg" alt="Landing page of a journal website listing one article" loading="lazy">
+    <span class="opm-showcase__title">Journal</span>
+    <span class="opm-showcase__text">Online journal using JATS XML sources.</span>
+  </a>
+  <a class="opm-showcase__tile" href="samples/monograph/47009.xml/001.html" target="_blank" rel="noopener">
+    <img src="images/tiles/monograph.jpg" alt="A chapter of the Römerbrief with a table of contents and a page number in the margin" loading="lazy">
+    <span class="opm-showcase__title">Monograph</span>
+    <span class="opm-showcase__text">Karl Barth's Römerbrief, with the original pagination in the margin, critical apparatus and commentary.</span>
+  </a>
+  <a class="opm-showcase__tile" href="samples/serafin/serafin01.xml/001.html" target="_blank" rel="noopener">
+    <img src="images/tiles/serafin.jpg" alt="A Latin letter and its Polish translation in two columns" loading="lazy">
+    <span class="opm-showcase__title">Parallel Edition</span>
+    <span class="opm-showcase__text">Medieval Latin letters aligned with their Polish translation, with linked people and places.</span>
+  </a>
+  <a class="opm-showcase__tile" href="samples/shakespeare/F-ado.xml/008.html" target="_blank" rel="noopener">
+    <img src="images/tiles/shakespeare.jpg" alt="The text of Much Ado About Nothing beside a facsimile page of the First Folio" loading="lazy">
+    <span class="opm-showcase__title">Parallel Facsimile Edition</span>
+    <span class="opm-showcase__text">Shakespeare's play, page by page, next to the First Folio it was transcribed from.</span>
+  </a>
+  <a class="opm-showcase__tile" href="samples/monograph/monograph-typst.pdf" target="_blank" rel="noopener">
+    <img src="images/tiles/pdf.jpg" alt="Two pages of the Römerbrief typeset as PDF, with footnotes and the original page numbers in the margin" loading="lazy">
+    <span class="opm-showcase__title">Print-ready PDF</span>
+    <span class="opm-showcase__text">The Römerbrief typeset for print, with footnotes and margin references, through Typst or LaTeX.</span>
+  </a>
+  <a class="opm-showcase__tile" href="samples/docbook/index.html" target="_blank" rel="noopener">
+    <img src="images/tiles/docbook.jpg" alt="A page of a software handbook with navigation sidebar and code sample" loading="lazy">
+    <span class="opm-showcase__title">Software handbook</span>
+    <span class="opm-showcase__text">A DocBook manual with navigation, table of contents and search.</span>
+  </a>
+  <a class="opm-showcase__tile" href="https://www.e-editiones.org/img/opm-samples/quickstart.epub" target="_blank" rel="noopener">
+    <img src="images/tiles/epub.jpg" alt="An EPUB opened in an e-book reader" loading="lazy">
+    <span class="opm-showcase__title">E-books</span>
+    <span class="opm-showcase__text">EPUB output for reading on any device.</span>
+  </a>
+  <a class="opm-showcase__tile" href="guidelines/ref-persName.html" target="_blank" rel="noopener">
+    <img src="images/tiles/guidelines.jpg" alt="The reference page for the persName element" loading="lazy">
+    <span class="opm-showcase__title">Guidelines</span>
+    <span class="opm-showcase__text">A complete reference site, for the full TEI Guidelines or your own project. Generated with <code>opm odd document</code>.</span>
+  </a>
 </div>
 
-To get started, have a look at the [short tutorial](tutorials/tei-to-html.md) included in this documentation. To learn more about ODD as the underlying standard, it is best to read the [TEI Publisher documentation](https://tei-publisher.org/doc/documentation.xml?id=odd#odd).
-It also includes a more extensive tutorial in the [Gentle Introduction](https://tei-publisher.org/doc/quickstart.xml?id=pm-tutorial#pm-tutorial) document.
+<div class="opm-callout" markdown>
 
-<div class="slideshow" data-interval="5000" role="region" aria-roledescription="carousel" aria-label="Output samples" tabindex="0">
-  <div class="slideshow__track">
-    <figure class="slideshow__slide" data-label="Letter sample">
-      <img src="images/samples/serafin02-page1-1.png" alt="First page of the Serafin typst sample">
-      <figcaption>
-        <strong>Letter sample (PDF via typst)</strong>
-        <a href="https://www.e-editiones.org/img/opm-samples/serafin02.typst.pdf">Open the PDF</a>
-      </figcaption>
-    </figure>
-    <figure class="slideshow__slide" data-label="JATS web sample">
-      <img src="images/samples/opm-jats-screenshot.png" alt="Web preview of a journal article">
-      <figcaption>
-        <strong>Web preview of journal article</strong>
-        Using JATS XML format
-      </figcaption>
-    </figure>
-    <figure class="slideshow__slide" data-label="Shakespeare play sample">
-      <img src="images/samples/F-ado-page2-02.png" alt="Second page of the Shakespeare sample">
-      <figcaption>
-        <strong>Shakespeare play (PDF via typst)</strong>
-        <a href="https://www.e-editiones.org/img/opm-samples/F-ado.typst.pdf">Open the PDF</a>
-      </figcaption>
-    </figure>
-    <figure class="slideshow__slide" data-label="Static web presentation">
-      <img src="images/samples/opm-web-screenshot.png" alt="Static web page screenshot">
-      <figcaption>
-        <strong>Static web presentation</strong>
-        Plain HTML + CSS produced by opm
-      </figcaption>
-    </figure>
-    <figure class="slideshow__slide" data-label="Astro website">
-      <img src="images/samples/opm-astro-screenshot.png" alt="Static web page using Astro">
-      <figcaption>
-        <strong>Full static web site</strong>
-        opm JSON output powering an <a href="https://astro.build">Astro-based</a> website
-      </figcaption>
-    </figure>
-    <figure class="slideshow__slide" data-label="EPUB sample">
-      <img src="images/samples/opm-epub-screenshot.png" alt="EPUB preview screenshot from the Gentle Introduction sample">
-      <figcaption>
-        <strong>EPUB sample using TEI Publisher documentation</strong>
-        <a href="https://www.e-editiones.org/img/opm-samples/quickstart.epub">Download the EPUB</a>
-      </figcaption>
-    </figure>
-  </div>
-  <button class="slideshow__prev" type="button" aria-label="Previous slide">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
-  </button>
-  <button class="slideshow__next" type="button" aria-label="Next slide">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
-  </button>
-  <div class="slideshow__dots"></div>
+<p class="opm-callout__lead">Each example above ships with <code>opm</code>. Pick the one closest to your material and start your own project from it.</p>
+
+```bash
+opm init my-edition --example escher
+```
+
+[See all examples in various output formats](getting-started/examples.md){ .md-button }
+
 </div>
 
-## Uses
+</div>
 
-Typical usage scenarios for `opm` include:
+<div class="opm-band opm-band--alt" markdown>
 
-* quick transformation of XML documents on the command line
-* split large documents into chunks, so they can be read page by page
-* prepare HTML data to be used by other systems such as static site generators
-* provide [pre-rendered content for TEI Publisher](guide/tei-publisher.md) to speed up load times
-* generate a static HTML reference site from an ODD (`opm odd document`), including processing models and the TEI Guidelines when you have `p5.xml` locally
+## How it works
+
+Describe in an ODD file how each element should look, transform single documents, assemble a whole collection into a static website, design the look and feel using powerful templating, or integrate the results into other systems such as TEI Publisher or a static site generator.
 
 <div class="opm-overview">
   <img src="images/opm-overview.svg" alt="Animated overview of what opm does">
 </div>
 
-## Where to go next
+</div>
+
+<div class="opm-band" markdown>
+
+## Sustainable foundation
+
+`opm` implements the [TEI Processing Model](https://tei-c.org/release/doc/tei-p5-doc/en/html/TD.html#TDPM), a standard way to describe in an ODD file how each element of a text should be rendered. Although designed for TEI, it works equally well for any other kind of text-centric XML.
+
+`opm` is a sibling of [_TEI Publisher_](https://tei-publisher.org), which implements the same standard in XQuery on an eXist-db database. `opm` is written in pure Python with minimal dependencies. Most ODDs work in both, so you can combine a dynamic, database-backed website with the speed of static rendering. The animation below shows how the two compare.
+
+<div class="opm-overview">
+  <img src="images/opm-family.svg" alt="opm and TEI Publisher: two siblings built on the TEI Processing Model">
+</div>
+
+</div>
+
+<div class="opm-band opm-band--alt" markdown>
+
+## Next steps
 
 - New here? Start with [Installation](getting-started/installation.md) and the
   [Quickstart](getting-started/quickstart.md), or follow one of the tutorials:
@@ -114,6 +124,13 @@ Typical usage scenarios for `opm` include:
   [Integration with TEI Publisher](guide/tei-publisher.md), and the
   [`opm.toml` configuration](guide/configuration.md).
 - Reference: the [CLI](cli.md) and the [Python API](api/index.md).
+- Learn more about ODD and the Processing Model in the
+  [TEI Publisher documentation](https://tei-publisher.org/doc/documentation.xml?id=odd#odd)
+  and its [Gentle Introduction](https://tei-publisher.org/doc/quickstart.xml?id=pm-tutorial#pm-tutorial).
+
+</div>
+
+<div class="opm-band" markdown>
 
 ## Supporters
 
@@ -164,3 +181,5 @@ Development of `opm` is supported by:
     <p class="supporters__note">e-editiones is a non-profit association under Swiss law, recognised as serving the public benefit, with no commercial interests.</p>
   </li>
 </ul>
+
+</div>

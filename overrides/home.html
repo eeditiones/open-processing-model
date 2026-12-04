@@ -1,0 +1,40 @@
+{#- Home page: a full-width hero above the normal content.
+    Used by docs/index.md through `template: home.html` in its front matter. -#}
+{% extends "main.html" %}
+
+{% block tabs %}
+  {{ super() }}
+  <section class="opm-home-hero">
+    <div class="opm-home-hero__inner md-grid">
+      <div class="opm-home-hero__text">
+        <div class="opm-home-hero__logo">
+          <img src="{{ 'assets/logo-wordmark-dark.svg' | url }}" alt="opm — Open Processing Model" width="340">
+        </div>
+        <p class="opm-home-hero__tagline">
+          A complete publishing toolkit for XML&nbsp;sources.
+          <span>Publish your edition as a website, book or ebook from a single source.</span>
+        </p>
+        <p class="opm-home-hero__intro">
+          <strong>Open Processing Model</strong> turns TEI, DocBook or JATS into HTML, PDF, EPUB,
+          Word, Markdown or a complete static website, all from one set of rules. You describe in
+          XML how each element should look; no XSLT or XQuery required.
+        </p>
+        <p class="opm-home-hero__actions">
+          <a href="{{ 'getting-started/quickstart/' | url }}" class="md-button md-button--primary">Get started</a>
+          <a href="{{ 'tutorials/tei-to-html/' | url }}" class="md-button">Browse the tutorials</a>
+        </p>
+        <div class="opm-home-hero__install">
+          <code>pip install open-processing-model</code>
+          <button type="button" class="opm-home-hero__copy" title="Copy to clipboard" aria-label="Copy install command"
+            onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(() => { this.classList.add('is-copied'); setTimeout(() => this.classList.remove('is-copied'), 1500); })">
+            <svg class="opm-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z"/></svg>
+            <svg class="opm-check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="opm-home-hero__visual">
+        <img src="{{ 'images/opm-hero.svg' | url }}" alt="TEI, DocBook or JATS documents and one set of rules in an ODD file go into opm; HTML, PDF, EPUB, Word, Markdown and complete websites come out">
+      </div>
+    </div>
+  </section>
+{% endblock %}

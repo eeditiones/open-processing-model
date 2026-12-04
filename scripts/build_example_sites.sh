@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
-# Builds, for each example project, its chunked website (`opm chunk`) and two
-# PDFs of one of its documents (`opm transform -t typst` and `-t latex`), and
-# drops them into docs/samples/<example>/, where the documentation build
-# copies them verbatim: the sites end up served at /samples/<example>/, the
-# PDFs at /samples/<example>/<example>-typst.pdf and -latex.pdf, all linked
-# from getting-started/examples.md.
+# Builds, for each example project, its chunked website (`opm chunk`), two
+# PDFs of one of its documents (`opm transform -t typst` and `-t latex`) and,
+# where the example has an EPUB setup, an EPUB of the same document
+# (`opm transform -t epub`), and drops them into docs/samples/<example>/,
+# where the documentation build copies them verbatim: the sites end up served
+# at /samples/<example>/, the files at /samples/<example>/<example>-typst.pdf,
+# -latex.pdf and <example>.epub, all linked from getting-started/examples.md.
 #
 # The PDFs need `typst` and a LaTeX engine (lualatex or tectonic) on PATH;
-# pass --no-pdf to build the websites only.
+# pass --no-pdf to skip them. EPUBs need no external tools; --no-epub skips
+# them.
 #
 # The output is generated, not tracked — .gitignore excludes /docs/samples/.
 # Run this before `zensical build`/`zensical serve` if you want the samples
 # locally; the docs workflow runs it on every deployment.
 #
-# Usage: ./scripts/build_example_sites.sh [--no-pdf] [example ...]
+# Usage: ./scripts/build_example_sites.sh [--no-pdf] [--no-epub] [example ...]
 #   With no names, builds every example below. Pass one or more names
 #   (docbook, escher, jats, monograph, serafin, shakespeare) for a subset.
 
@@ -50,11 +52,16 @@ example_document() {
 }
 ALL_EXAMPLES="docbook escher jats monograph serafin shakespeare"
 
+# Examples whose opm.toml has a [transform.epub] setup worth publishing.
+EPUB_EXAMPLES=" docbook monograph serafin shakespeare "
+
 pdf=1
+epub=1
 examples=()
 for arg in "$@"; do
     case "$arg" in
-        --no-pdf) pdf=0 ;;
+        --no-pdf)  pdf=0 ;;
+        --no-epub) epub=0 ;;
         *)        examples+=("$arg") ;;
     esac
 done
@@ -81,6 +88,14 @@ for example in "${examples[@]}"; do
                 uv run --project "$ROOT" opm transform "$document" -t "$format" \
                     -o "$out/$example-$format.pdf")
         done
+    fi
+
+    if [ "$epub" -eq 1 ] && [[ "$EPUB_EXAMPLES" == *" $example "* ]]; then
+        document="$(example_document "$example")"
+        echo "Building $out/$example.epub"
+        (cd "$ROOT/examples/$example" && \
+            uv run --project "$ROOT" opm transform "$document" -t epub \
+                -o "$out/$example.epub")
     fi
 done
 
