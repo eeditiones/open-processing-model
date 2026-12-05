@@ -1533,9 +1533,12 @@ def chunk(
                 f'file{"s" if len(input_files) != 1 else ""})...'
             )
         elif len(inputs) > 1:
+            # Runs may read the same files into directories of their own:
+            # each file and source is named once.
+            sources = dict.fromkeys(str(item.source) for item in inputs)
             typer.echo(
-                f'Chunking {len(input_files)} XML files from '
-                f'{", ".join(str(item.source) for item in inputs)}...'
+                f'Chunking {len(set(input_files))} XML files from '
+                f'{", ".join(sources)}...'
             )
         elif multi_document:
             typer.echo(

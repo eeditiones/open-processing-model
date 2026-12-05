@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 e-editiones
+  SPDX-License-Identifier: CC0-1.0
+-->
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:pb="http://teipublisher.com/1.0" xml:lang="en">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>Alfred Escher-Briefedition: Chronologie <desc>The chronology of events (data/events.xml) as one page</desc></title>
+            </titleStmt>
+            <publicationStmt>
+                <publisher>e-editiones</publisher>
+            </publicationStmt>
+            <sourceDesc>
+                <p>Written for the opm Escher example.</p>
+            </sourceDesc>
+        </fileDesc>
+    </teiHeader>
+    <text>
+        <body>
+            <!-- ==============================================================
+                 The chronology page (chronologie.html, a [[pages]] entry in
+                 opm.toml). The ODD renders each event as a list item in date
+                 order, marked with its year; the page template
+                 (templates/chronology.html.tpl) groups the items by year.
+                 The edition's internal remarks (bibl/note) are not shown.
+                 ============================================================== -->
+            <schemaSpec start="TEI" ident="events" source="teipublisher.odd">
+
+                <elementSpec ident="listEvent" mode="change">
+                    <model output="web" behaviour="pass-through">
+                        <desc>Every event, in date order. @when is an ISO date, or two
+                            separated by a space for an event lasting several days, so the
+                            string sorts by the first day.</desc>
+                        <param name="content" value="sort(event, (), function($event) { string($event/@when) })"/>
+                    </model>
+                </elementSpec>
+
+                <elementSpec ident="event" mode="change">
+                    <model output="web" behaviour="pass-through">
+                        <desc>One event: its date, title, description and sources. Days and
+                            months lose their leading zeros, as dates are written in German
+                            (9.7.1831); an event lasting several days gives its first and
+                            last day.</desc>
+                        <param name="id" value="@xml:id"/>
+                        <param name="year" value="substring(@when, 1, 4)"/>
+                        <param name="when" value="tokenize(@when, '\s+')[1]"/>
+                        <param name="date" value="string-join(tokenize(@when, '\s+') ! (number(substring(., 9, 2)) || '.' || number(substring(., 6, 2)) || '.' || substring(., 1, 4)), ' – ')"/>
+                        <param name="title" value="normalize-space(head)"/>
+                        <param name="description" value="p[normalize-space()]"/>
+                        <param name="sources" value="normalize-space(replace(bibl/abbr, ';\s*$', ''))"/>
+                        <pb:template xmlns="" xml:space="preserve"><li class="event" id="[[id]]" data-year="[[year]]"><time class="event__date" datetime="[[when]]">[[date]]</time><div class="event__body"><h3 class="event__title">[[title]]</h3>[[description]]<p class="event__sources">[[sources]]</p></div></li></pb:template>
+                    </model>
+                </elementSpec>
+
+            </schemaSpec>
+        </body>
+    </text>
+</TEI>
