@@ -394,7 +394,8 @@ template = "templates/edition.tex.tpl"
 
 The template includes `opm_latex_defaults.tex`, which loads the packages opm's
 output needs and defines `\labellednote`, `\marginnote`, `\sourcepage` and
-`\xref`. Keep that include, or copy its definitions into your template. The
+`\xref`, as well as a plain `callout` environment for notes with a heading,
+which a template can restyle with `\renewenvironment`. Keep that include, or copy its definitions into your template. The
 ODD's macros are inserted with `[[ $context?odd_latex ]]` and the text with
 `[[ $context?content_latex ]]`. A title and authors collected by the ODD's
 `metadata` behaviour are available as `$context?metadata?title` and

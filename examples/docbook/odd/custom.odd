@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:pb="http://teipublisher.com/1.0">
+    <teiHeader>
+        <fileDesc>
+            <titleStmt>
+                <title>Software handbook example</title>
+            </titleStmt>
+            <publicationStmt>
+                <publisher>e-editiones</publisher>
+                <availability status="free">
+                    <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0
+                        Universal</licence>
+                    <p>This ODD is yours: e-editiones waives
+                        all copyright in it, so edit and license it as you see fit.</p>
+                    <p>Note that it inherits from <code>docbook.odd</code>
+                        (<att>source</att> on <gi>schemaSpec</gi>), which is distributed under a
+                        Creative Commons Attribution 4.0 International License, copyright 2017–2026
+                        e-editiones and individual contributors, and built on TEI Consortium
+                        material. A transform module compiled from this ODD therefore incorporates
+                        CC BY-licensed processing models, which asks for attribution and imposes no
+                        further condition.</p>
+                </availability>
+            </publicationStmt>
+            <sourceDesc>
+                <p>Inherits the packaged docbook.odd processing model. Add
+                    <gi>elementSpec</gi> overrides below.</p>
+            </sourceDesc>
+        </fileDesc>
+    </teiHeader>
+    <text>
+        <body>
+            <schemaSpec ident="custom" start="article book" ns="http://docbook.org/ns/docbook" source="docbook.odd">
+                <!-- The GUI elements as commands, which templates/docbook.tex.tpl defines
+                     in the colours of the web view. A spec with models replaces the
+                     inherited ones, so the other outputs are repeated here. -->
+                <elementSpec ident="guibutton" mode="change">
+                    <model output="docx" behaviour="inline" cssClass="Button"/>
+                    <model output="latex" behaviour="inline">
+                        <pb:template xml:space="preserve">\guibutton{[[content]]}</pb:template>
+                    </model>
+                    <model behaviour="inline" cssClass="guibutton"/>
+                </elementSpec>
+                <elementSpec ident="guilabel" mode="change">
+                    <model output="docx" behaviour="inline" cssClass="Label"/>
+                    <model output="latex" behaviour="inline">
+                        <pb:template xml:space="preserve">\guilabel{[[content]]}</pb:template>
+                    </model>
+                    <model behaviour="inline" cssClass="guilabel"/>
+                </elementSpec>
+                <elementSpec ident="guimenuitem" mode="change">
+                    <model output="latex" behaviour="inline">
+                        <pb:template xml:space="preserve">\guimenuitem{[[content]]}</pb:template>
+                    </model>
+                    <model behaviour="inline" cssClass="guimenuitem"/>
+                </elementSpec>
+            </schemaSpec>
+        </body>
+    </text>
+</TEI>

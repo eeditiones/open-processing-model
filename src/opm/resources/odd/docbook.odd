@@ -99,11 +99,11 @@
                         <param name="key" value="'authors'"/>
                         <param name="content" value="(personname, orgname, affiliation)"/>
                     </model>
-                    <model output="latex" predicate="preceding-sibling::author" behaviour="metadata">
-                        <param name="key" value="'authors'"/>
-                        <param name="content" value="(personname, orgname, affiliation)"/>
-                    </model>
                     <model output="latex" behaviour="metadata">
+                        <desc>One model, without a predicate: as the first LaTeX model it is
+                            the only one used. Behind a predicated one it would only be the
+                            fallback after the generic inline models, and a sole author would
+                            print in the text instead of on the title page.</desc>
                         <param name="key" value="'authors'"/>
                         <param name="content" value="(personname, orgname, affiliation)"/>
                     </model>
@@ -699,13 +699,14 @@ padding: 1em 0 1em .5em;
             </outputRendition>
                     </model>
                     <model output="latex" behaviour="block">
+                        <desc>A callout with a bar, like the web and Typst views. opm_latex_base.tex
+                            defines a plain callout environment that a template can restyle; it
+                            prints "Note" when the note has no title.</desc>
                         <param name="title" value="title/node()"/>
                         <param name="content" value="*[not(self::title)]"/>
-                        <pb:template xml:space="preserve">\begin{quote}
-\textbf{[[title]]}
-
+                        <pb:template xml:space="preserve">\begin{callout}{[[title]]}
 [[content]]
-\end{quote}</pb:template>
+\end{callout}</pb:template>
                     </model>
                     <model predicate="@role='todo'" behaviour="inline">
                         <outputRendition xml:space="preserve">
@@ -772,10 +773,16 @@ padding: 1em 0 1em .5em;
                 </elementSpec>
                 <elementSpec ident="guibutton" mode="add">
                     <model output="docx" behaviour="inline" cssClass="Button"/>
+                    <model output="latex" behaviour="inline">
+                        <pb:template xml:space="preserve">\fbox{\footnotesize\sffamily [[content]]}</pb:template>
+                    </model>
                     <model behaviour="inline" cssClass="guibutton"/>
                 </elementSpec>
                 <elementSpec ident="guilabel" mode="add">
                     <model output="docx" behaviour="inline" cssClass="Label"/>
+                    <model output="latex" behaviour="inline">
+                        <pb:template xml:space="preserve">\textsf{[[content]]}</pb:template>
+                    </model>
                     <model behaviour="inline" cssClass="guilabel"/>
                 </elementSpec>
                 <elementSpec ident="videodata" mode="add">
@@ -804,6 +811,10 @@ Not available in PDF edition. Go to \url{[[content]]} to view.
                 </elementSpec>
                 <elementSpec ident="abstract" mode="add">
                     <model output="typst" behaviour="metadata">
+                        <param name="key" value="'abstract'"/>
+                    </model>
+                    <model output="latex" behaviour="metadata">
+                        <desc>For the title page of a LaTeX template.</desc>
                         <param name="key" value="'abstract'"/>
                     </model>
                     <model output="docx" behaviour="metadata">
@@ -852,7 +863,17 @@ border-left: 3px solid #c0c0c0;
             </outputRendition>
                     </model>
                 </elementSpec>
+                <elementSpec ident="keywordset" mode="add">
+                    <model output="latex" predicate="parent::info" behaviour="metadata">
+                        <desc>The genre ("Documentation") heads the LaTeX title page.</desc>
+                        <param name="key" value="'genre'"/>
+                        <param name="content" value="string-join(keyword, ', ')"/>
+                    </model>
+                </elementSpec>
                 <elementSpec ident="guimenuitem" mode="add">
+                    <model output="latex" behaviour="inline">
+                        <pb:template xml:space="preserve">\textsf{[[content]]}</pb:template>
+                    </model>
                     <model behaviour="inline" cssClass="guimenuitem"/>
                 </elementSpec>
             </schemaSpec>

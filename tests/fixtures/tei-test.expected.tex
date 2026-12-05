@@ -64,6 +64,12 @@
     \PackageWarning{opm}{Image #2 not found}}}
 \makeatother
 
+% A note set off with a heading, such as a DocBook <note>: "Note" when the title is
+% empty. Plain on purpose; a template restyles it with \renewenvironment.
+\newenvironment{callout}[1]{%
+  \begin{quote}\textbf{\ifx\relax#1\relax Note\else #1\fi}\par
+}{\end{quote}}
+
 
 
 \usepackage{polyglossia}

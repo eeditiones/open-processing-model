@@ -7,7 +7,7 @@ pythonpath = ["."]
 profiles = ["flexsearch"]
 
 [transform]
-odd = "odd/docbook.odd"
+odd = "odd/custom.odd"
 
 # Python modules whose functions the ODD calls as tp:…(); see the
 # Extension modules guide for project prefixes and custom behaviours.

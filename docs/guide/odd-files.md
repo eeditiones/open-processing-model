@@ -16,8 +16,10 @@ The library packages three stock ODDs:
 - `docbook.odd` (+ `docbook.css`) — DocBook v5 model (`opm init --vocabulary docbook`)
 - `jats.odd` (+ `jats.css`) — JATS journal article model (`opm init --vocabulary jats`)
 
-`opm init` writes a short `odd/custom.odd`. For TEI projects, it inherits the packaged `teipublisher.odd`,
-or otherwise copies `docbook.odd` / `jats.odd`. To also include a copy of the base `teipublisher.odd`, pass `--copy-base-odd`.
+`opm init` writes a short `odd/custom.odd` that inherits the packaged ODD for the project's vocabulary:
+`teipublisher.odd`, `docbook.odd` or `jats.odd`. Add your own changes to `custom.odd`; the base ODD stays
+untouched, so later fixes to it reach your project. To also put a copy of the base ODD into `odd/`, where it
+takes precedence over the packaged one, pass `--copy-base-odd`.
 
 For example customisations, see the
 projects under `examples/`, each of which ships its own ODD (for instance

@@ -1629,43 +1629,49 @@ def test_init_invalid_vocabulary(tmp_path: Path) -> None:
     assert not (tmp_path / 'x' / 'opm.toml').exists()
 
 
-def test_init_docbook_copies_stock_odd(tmp_path: Path) -> None:
+def test_init_docbook_extends_stock_odd(tmp_path: Path) -> None:
     from opm.config import load_project_config
 
     dest = tmp_path / 'dbk'
     rc = main(['init', str(dest), '--vocabulary', 'docbook'])
     assert rc == 0
-    assert (dest / 'odd' / 'docbook.odd').is_file()
-    assert (dest / 'odd' / 'docbook.css').is_file()
-    assert 'source="docbook.css"' in (dest / 'odd' / 'docbook.odd').read_text(encoding='utf-8')
-    assert not (dest / 'odd' / 'custom.odd').exists()
+    # A project ODD that inherits the packaged one, as for TEI, not a copy of it.
+    assert not (dest / 'odd' / 'docbook.odd').exists()
+    assert (dest / 'odd' / 'custom.css').is_file()
+    custom = (dest / 'odd' / 'custom.odd').read_text(encoding='utf-8')
+    assert 'source="docbook.odd"' in custom
+    assert 'ns="http://docbook.org/ns/docbook"' in custom
+    assert 'source="custom.css"' in custom
     sample = (dest / 'data' / 'sample.xml').read_text(encoding='utf-8')
     assert 'docbook.org/ns/docbook' in sample
     cfg = load_project_config(dest / 'opm.toml')
     assert cfg.chunking is not None
     assert cfg.chunking.selector == 'opm.navigation.dbk_section_chunks'
     assert cfg.transform_odd is not None
-    assert cfg.transform_odd.name == 'docbook.odd'
+    assert cfg.transform_odd.name == 'custom.odd'
     assert (dest / 'templates' / 'docbook.typ.tpl').is_file()
 
 
-def test_init_jats_copies_stock_odd(tmp_path: Path) -> None:
+def test_init_jats_extends_stock_odd(tmp_path: Path) -> None:
     from opm.config import load_project_config
 
     dest = tmp_path / 'jats'
     rc = main(['init', str(dest), '--vocabulary', 'jats'])
     assert rc == 0
-    assert (dest / 'odd' / 'jats.odd').is_file()
-    assert (dest / 'odd' / 'jats.css').is_file()
-    assert 'source="jats.css"' in (dest / 'odd' / 'jats.odd').read_text(encoding='utf-8')
-    assert not (dest / 'odd' / 'custom.odd').exists()
+    # A project ODD that inherits the packaged one, as for TEI, not a copy of it.
+    assert not (dest / 'odd' / 'jats.odd').exists()
+    assert (dest / 'odd' / 'custom.css').is_file()
+    custom = (dest / 'odd' / 'custom.odd').read_text(encoding='utf-8')
+    assert 'source="jats.odd"' in custom
+    assert 'ns=""' in custom
+    assert 'source="custom.css"' in custom
     sample = (dest / 'data' / 'sample.xml').read_text(encoding='utf-8')
     assert '<article-title>' in sample
     cfg = load_project_config(dest / 'opm.toml')
     assert cfg.chunking is not None
     assert cfg.chunking.selector == 'opm.navigation.jats_sec_chunks'
     assert cfg.transform_odd is not None
-    assert cfg.transform_odd.name == 'jats.odd'
+    assert cfg.transform_odd.name == 'custom.odd'
     # jats.odd has no mode='breadcrumb' models, so that fragment is not declared.
     assert [f.name for f in cfg.chunking.fragments] == ['title']
 
@@ -1735,7 +1741,8 @@ def test_init_from_example_copies_project(tmp_path: Path) -> None:
     dest = tmp_path / 'article'
     assert main(['init', str(dest), '--example', 'jats']) == 0
     assert (dest / 'opm.toml').is_file()
-    assert (dest / 'odd' / 'jats.odd').is_file()
+    assert (dest / 'odd' / 'custom.odd').is_file()
+    assert not (dest / 'odd' / 'jats.odd').exists()
     assert (dest / 'templates' / 'journal.html.tpl').is_file()
     assert (dest / 'data' / 'article' / 'hertziana-digital-editions.xml').is_file()
     # Furniture the example tree does not carry itself.
@@ -1746,7 +1753,7 @@ def test_init_from_example_copies_project(tmp_path: Path) -> None:
     assert not (dest / 'chunks').exists()
     cfg = load_project_config(dest / 'opm.toml')
     assert cfg.transform_odd is not None
-    assert cfg.transform_odd.name == 'jats.odd'
+    assert cfg.transform_odd.name == 'custom.odd'
 
 
 def test_init_from_example_strips_repo_only_readme(tmp_path: Path) -> None:
@@ -1758,7 +1765,7 @@ def test_init_from_example_strips_repo_only_readme(tmp_path: Path) -> None:
     assert 'opm:repo-only' not in readme
     # …but the rest of the example's own documentation survives.
     assert '# JATS journal article' in readme
-    assert 'What this project adds to the packaged ODD' in readme
+    assert '## The ODD' in readme
 
 
 def test_init_unknown_example_lists_choices(tmp_path: Path, capsys) -> None:
@@ -1850,49 +1857,22 @@ def test_init_picker_only_prompts_on_a_terminal(tmp_path: Path, monkeypatch) -> 
     # On a terminal, the answer selects the row.
     monkeypatch.setattr('sys.stdin.isatty', lambda: True)
     monkeypatch.setattr(cli, '_choose_start', lambda: (None, 'jats'))
-    monkeypatch.setattr(cli, '_ask_extra_templates', lambda: False)
     assert main(['init', str(tmp_path / 'picked')]) == 0
     assert (tmp_path / 'picked' / 'templates' / 'journal.html.tpl').is_file()
     assert (tmp_path / 'picked' / 'data' / 'article').is_dir()
 
 
-def test_ask_extra_templates_is_silent_when_piped(monkeypatch) -> None:
-    """The question is a terminal affordance; a script gets the lean default."""
-    from opm import cli
-
-    monkeypatch.setattr('sys.stdin.isatty', lambda: False)
-    assert cli._ask_extra_templates() is False
-
-
-def test_init_picker_asks_about_extra_templates(tmp_path: Path, monkeypatch) -> None:
-    """A bare interactive init settles the alternative shells in the same breath."""
+def test_init_picker_does_not_ask_about_templates(tmp_path: Path, monkeypatch) -> None:
+    """An interactive init copies only the shell it wires up; --templates adds the rest."""
     from opm import cli
 
     monkeypatch.setattr('sys.stdin.isatty', lambda: True)
     monkeypatch.setattr(cli, '_choose_start', lambda: ('tei', None))
-    monkeypatch.setattr(cli, '_ask_extra_templates', lambda: True)
     monkeypatch.setattr(cli, '_ask_profiles', lambda: [])
     dest = tmp_path / 'asked'
     assert main(['init', str(dest)]) == 0
     assert (dest / 'templates' / 'chapbook.html.tpl').is_file()
-    assert (dest / 'templates' / 'journal.html.tpl').is_file()
-    assert (dest / 'templates' / 'handbook.html.tpl').is_file()
-
-
-def test_init_templates_flag_skips_the_question(tmp_path: Path, monkeypatch) -> None:
-    """--templates has already answered it; asking again would be noise."""
-    from opm import cli
-
-    def _refuse() -> bool:
-        raise AssertionError('should not ask when --templates was passed')
-
-    monkeypatch.setattr('sys.stdin.isatty', lambda: True)
-    monkeypatch.setattr(cli, '_choose_start', lambda: ('tei', None))
-    monkeypatch.setattr(cli, '_ask_extra_templates', _refuse)
-    monkeypatch.setattr(cli, '_ask_profiles', lambda: [])
-    dest = tmp_path / 'flagged'
-    assert main(['init', str(dest), '--templates']) == 0
-    assert (dest / 'templates' / 'journal.html.tpl').is_file()
+    assert not (dest / 'templates' / 'journal.html.tpl').exists()
 
 
 def test_init_picker_asks_about_profiles(tmp_path: Path, monkeypatch) -> None:
@@ -1902,7 +1882,6 @@ def test_init_picker_asks_about_profiles(tmp_path: Path, monkeypatch) -> None:
 
     monkeypatch.setattr('sys.stdin.isatty', lambda: True)
     monkeypatch.setattr(cli, '_choose_start', lambda: ('tei', None))
-    monkeypatch.setattr(cli, '_ask_extra_templates', lambda: False)
     monkeypatch.setattr(cli, '_ask_profiles', lambda: ['registers'])
     dest = tmp_path / 'asked'
     assert main(['init', str(dest)]) == 0
@@ -1923,6 +1902,14 @@ def test_init_copy_base_odd_tei(tmp_path: Path) -> None:
     assert rc == 0
     assert (dest / 'odd' / 'teipublisher.odd').is_file()
     assert (dest / 'odd' / 'tp.css').is_file()
+
+
+def test_init_copy_base_odd_docbook(tmp_path: Path) -> None:
+    dest = tmp_path / 'with-base'
+    assert main(['init', str(dest), '--vocabulary', 'docbook', '--copy-base-odd']) == 0
+    assert (dest / 'odd' / 'docbook.odd').is_file()
+    assert (dest / 'odd' / 'docbook.css').is_file()
+    assert 'source="docbook.odd"' in (dest / 'odd' / 'custom.odd').read_text(encoding='utf-8')
 
 
 def test_init_base_copies_inherited_templates(tmp_path: Path, monkeypatch) -> None:

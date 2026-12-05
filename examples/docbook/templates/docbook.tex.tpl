@@ -70,7 +70,7 @@
 
 % ── Notes: a callout with an orange bar on a light ground. It does not break
 % across pages; DocBook notes are a few lines long. ─────────────────────────
-\newenvironment{callout}[1]{%
+\renewenvironment{callout}[1]{%
   \par\addvspace{0.6\baselineskip}\noindent
   \begin{tabular}{@{}!{\color{opmnote}\vrule width 3pt}@{\hspace{0.8em}}
       >{\columncolor{opmnotebg}}p{\dimexpr\linewidth-3pt-1.6em\relax}@{\hspace{0.8em}}}
