@@ -1088,6 +1088,17 @@ def test_collect_index_entries_reports_chunk_counts_and_hrefs(tmp_path: Path) ->
     assert [e.label for e in entries] == ['A', 'B']
 
 
+def test_collect_index_entries_ignores_foreign_manifests(tmp_path: Path) -> None:
+    """A IIIF manifest.json copied in as an asset is not a chunked document."""
+    out = tmp_path / 'chunks'
+    _write_manifest(out, 'a.xml')
+    iiif = out / 'assets' / 'a.xml' / 'manifest.json'
+    iiif.parent.mkdir(parents=True)
+    iiif.write_text(json.dumps({'@type': 'sc:Manifest', 'label': 'A'}), encoding='utf-8')
+
+    assert [e.name for e in collect_index_entries(out)] == ['a.xml']
+
+
 def test_global_fragments_receive_a_per_document_doc_parameter(tmp_path: Path) -> None:
     """``$parameters?doc`` defaults to the document entry point, and expands placeholders.
 

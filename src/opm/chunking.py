@@ -1601,6 +1601,9 @@ def collect_index_entries(output_dir: Path) -> list[IndexEntry]:
             data = json.loads(manifest_file.read_text(encoding='utf-8'))
         except (OSError, json.JSONDecodeError):
             continue
+        if not isinstance(data, dict) or not isinstance(data.get('chunks'), list):
+            # Not one of ours: e.g. a IIIF manifest.json copied in as an asset.
+            continue
         if data.get('role') and data['role'] != 'document':
             # An auxiliary page's directory ([[pages]]), not a chunked document.
             continue
