@@ -61,6 +61,10 @@ url = "places/index.html"
 label = "Personen"
 url = "people/index.html"
 
+[[context.menu.items]]
+label = "Chronologie"
+url = "chronologie.html"
+
 # The registers profile's browse pages, titled in German. Only the title
 # is set; everything else comes from the profile.
 [[pages]]
@@ -70,6 +74,17 @@ context = { page_title = "Orte" }
 [[pages]]
 path = "people/index.html"
 context = { page_title = "Personen" }
+
+# The chronology of Escher's life, from data/events.xml: one page, rendered
+# with an ODD of its own (the events have nothing in common with the letters)
+# and grouped by year in its template.
+[[pages]]
+path = "chronologie.html"
+source = "data/events.xml"
+xpath = "//listEvent"
+odd = "odd/events.odd"
+template = "templates/chronology.html.tpl"
+context = { page_title = "Chronologie" }
 
 # The edition-navigation profile's links, in German.
 [context.features.edition-navigation]

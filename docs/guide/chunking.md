@@ -211,7 +211,7 @@ parameters = { mode = "breadcrumb" }
 ## Using more than one chunking run
 
 It is possible to have more than one chunking run on the same – or different – data sets.
-For example, the Escher example features two reading views: one for the edited, one for the 
+The [Escher example](../samples/escher/index.html){target="_blank" rel="noopener"} features two reading views: one for the edited, one for the 
 diplomatic text. Those are views on the same data, which therefore needs to be processed twice.
 
 To accomplish this, define `[[chunking]]` as an array:

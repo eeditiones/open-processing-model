@@ -259,3 +259,179 @@ body:has(.letter-text--diplomatic) {
     padding: 0 0 var(--space-6);
   }
 }
+
+/* ── Chronology (chronologie.html) ─────────────────────────────
+   The events of data/events.xml by year (chronology.html.tpl,
+   odd/events.odd): the date in a narrow column, title, description and
+   sources beside it. Laid out like the register overviews. */
+.chronology {
+  max-width: var(--opm-index-width, 60rem);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.chronology__head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--opm-color-rule);
+}
+
+.chronology__head h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--opm-font-display);
+  font-weight: var(--opm-display-weight, 400);
+}
+
+.chronology__count {
+  margin: 0;
+  font-family: var(--opm-font-ui);
+  font-size: 0.8rem;
+  color: var(--opm-color-muted);
+}
+
+/* The timeline (chronology.html.tpl): one column per year, its bar as tall
+   as the year's share of the busiest year, decades labelled below. It stays
+   in view below the menubar while scrolling. */
+.timeline {
+  position: sticky;
+  top: var(--opm-menubar-height, 3.5rem);
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  height: 5.5rem;
+  padding: 1.25rem 0 1.4rem;
+  background: var(--opm-background-color);
+  border-bottom: 1px solid var(--opm-color-rule);
+  font-family: var(--opm-font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline__year {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--opm-color-rule);
+}
+
+.timeline__bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: max(3px, calc(var(--share) * 100%));
+  margin: 0 1px;
+  border-radius: 1px 1px 0 0;
+  background: color-mix(in srgb, var(--opm-color-accent) 35%, transparent);
+  transition: background 0.15s;
+}
+
+.timeline__bar:hover,
+.timeline__bar:focus-visible {
+  background: var(--opm-color-accent);
+  outline: none;
+}
+
+.timeline__bar[aria-current] {
+  background: var(--opm-color-accent);
+}
+
+/* The year above its bar, while it is pointed at or being read. */
+.timeline__label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--opm-color-accent);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.timeline__bar:hover .timeline__label,
+.timeline__bar:focus-visible .timeline__label,
+.timeline__bar[aria-current] .timeline__label {
+  opacity: 1;
+}
+
+/* A bar pointed at hides the label of the current one. */
+.timeline:has(.timeline__bar:hover) .timeline__bar[aria-current]:not(:hover) .timeline__label {
+  opacity: 0;
+}
+
+.timeline__decade {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  color: var(--opm-color-muted);
+  border-left: 1px solid var(--opm-color-rule);
+  padding-left: 0.2rem;
+  line-height: 1;
+}
+
+/* A year jumped to lands below the menubar (opm-layout.css) and the
+   timeline. */
+.chronology__year {
+  scroll-margin-top: 7.5rem;
+}
+
+.chronology__year > h2 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--opm-font-display);
+  font-size: 1.5rem;
+  font-weight: var(--opm-display-weight, 400);
+  color: var(--opm-color-muted);
+}
+
+.chronology__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0 1.25rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--opm-color-rule);
+}
+
+.event__date {
+  font-family: var(--opm-font-ui);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--opm-color-muted);
+  padding-top: 0.15rem;
+}
+
+.event__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.event__body p {
+  margin: 0.3rem 0 0;
+}
+
+.event__sources {
+  font-family: var(--opm-font-ui);
+  font-size: 0.85rem;
+  color: var(--opm-color-muted);
+}
+
+.event__sources:empty {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .event {
+    grid-template-columns: 1fr;
+  }
+}

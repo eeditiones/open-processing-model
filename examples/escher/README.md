@@ -165,6 +165,31 @@ profiles = ["edition-navigation", "registers", "iiif"]
   with `<pb-facsimile>`, which loads single page images from the edition's
   IIIF server (`[context.features.iiif]`).
 
+## Chronology
+
+`data/events.xml` lists more than 6,000 events of Escher's life, each with a
+date, a title, often a description and the sources. They are rendered as one
+extra page, `chunks/chronologie.html`, linked from the menu. It is a
+`[[pages]]` entry, so it gets a fixed address instead of a document folder:
+
+```toml
+[[pages]]
+path = "chronologie.html"
+source = "data/events.xml"
+xpath = "//listEvent"
+odd = "odd/events.odd"
+template = "templates/chronology.html.tpl"
+context = { page_title = "Chronologie" }
+```
+
+The events have nothing in common with the letters, so they get a small ODD
+of their own, `odd/events.odd`. It sorts the events by date and renders each
+one as a list item marked with its year. The page template groups the items
+by year. Above them, a timeline shows one bar per year, as tall as the
+year's number of events: a bar jumps to its year, and the year being read is
+highlighted. The edition's
+internal remarks (`bibl/note`) are left out.
+
 ## Print: Typst
 
 ```bash
@@ -194,8 +219,10 @@ Garamond when it is installed.
 ## Project layout
 
 - `odd/escher.odd` — processing model (plus `escher.css`)
+- `odd/events.odd` — processing model of the chronology
+- `templates/chronology.html.tpl` — the chronology page, grouped by year
 - `templates/letter.html.tpl` — a letter: head and text, for both readings
-- `templates/letter.css` — the diplomatic lines, and the look of the navigation, register and facsimile column
+- `templates/letter.css` — the diplomatic lines, the look of the navigation, register and facsimile column, and the chronology
 - `templates/opm-theme-paper.css` — the "paper" theme, shared with the monograph example
 - `templates/escher.js` — lines and hover snippet (diplomatic), register highlighting (edited)
 - `templates/letter.typ.tpl` — a letter in print, with Typst
@@ -203,6 +230,7 @@ Garamond when it is installed.
 - `opm.toml` — extension module, IIIF base URL, the two chunking runs and their fragments
 - `data/letters/` — five letters
 - `data/regions/` — their facsimile mapping tables
+- `data/events.xml` — the chronology
 
 ## Licence
 
@@ -217,8 +245,8 @@ GPL-3.0 to the licence of the letters,
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as the ODD's
 `teiHeader` and the script's header state.
 
-The documents under `data/` are not covered by the CC0 dedication. The letters
-and mapping tables are published by the Alfred Escher-Stiftung, Zürich, under
+The documents under `data/` are not covered by the CC0 dedication. The letters,
+mapping tables and chronology are published by the Alfred Escher-Stiftung, Zürich, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); cite them as:
 Jung Joseph (Hrsg.), Digitale Briefedition Alfred Escher, Relaunch Januar 2022,
 Zürich. The facsimiles are served by the edition and are not part of this
