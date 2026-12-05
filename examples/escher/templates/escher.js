@@ -1,18 +1,20 @@
 /* SPDX-FileCopyrightText: 2021-2026 eXistSolutions GmbH, e-editiones
    SPDX-License-Identifier: CC-BY-SA-4.0 */
 
-/* The two readings of a letter and the facsimile beside the diplomatic one.
-   Ported from the Escher app's escher.js; runs once, at the end of the page,
-   before the pb-components bundle (a module script) upgrades the elements, so
-   nodes can be moved freely.
+/* What a letter page does in the browser. Ported from the Escher app's
+   escher.js; runs once, at the end of the page, before the pb-components
+   bundle (a module script) upgrades the elements, so nodes can be moved
+   freely. The two readings are pages of their own (see opm.toml), so each
+   part below finds work only on the page it belongs to.
 
-   - The view switch sets body.escher--edited or body.escher--diplomatic and
-     remembers the choice; letter.css does the rest.
+   Diplomatic reading:
    - Every <br class="lb"> the ODD writes starts a line: the line runs to the
      next one in the same paragraph and is wrapped in <span class="line">,
      carrying the image and rectangle of its region in the facsimile.
-   - In the diplomatic view, hovering over a line shows that region of the page
-     above it, and tells <pb-facsimile> to go there.
+   - Hovering over a line shows that region of the page above it, and tells
+     <pb-facsimile> to go there.
+
+   Edited reading:
    - A checkbox in the register highlights every mention with its key. */
 (function () {
   'use strict';
@@ -35,56 +37,7 @@
   useCanvasDrawer();
   window.addEventListener('es-bridge-openseadragon-loaded', useCanvasDrawer, { once: true });
 
-  var KEY = 'opm-escher-view';
-  var body = document.body;
   var iiifBase = content.getAttribute('data-iiif-base') || '';
-
-  // ── View switch ────────────────────────────────────────────
-
-  var buttons = document.querySelectorAll('[data-view]');
-
-  function setView(view) {
-    body.classList.toggle('escher--diplomatic', view === 'diplomatic');
-    body.classList.toggle('escher--edited', view !== 'diplomatic');
-    buttons.forEach(function (button) {
-      button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === view));
-    });
-  }
-
-  function savedView() {
-    try {
-      return localStorage.getItem(KEY);
-    } catch (e) {
-      return null; /* private mode: start from the edited text */
-    }
-  }
-
-  setView(savedView() === 'diplomatic' ? 'diplomatic' : 'edited');
-
-  /* A viewer created while its column was hidden measured a container of no
-     size; once the column is back, have it measure again and fit the page. */
-  function refitFacsimile() {
-    var facsimile = document.querySelector('pb-facsimile');
-    var viewer = facsimile && facsimile.viewer;
-    if (!viewer) return;
-    requestAnimationFrame(function () {
-      if (viewer.forceResize) viewer.forceResize();
-      viewer.viewport.goHome(true);
-    });
-  }
-
-  buttons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      var view = button.getAttribute('data-view');
-      setView(view);
-      if (view === 'diplomatic') refitFacsimile();
-      try { localStorage.setItem(KEY, view); } catch (e) { /* not remembered */ }
-    });
-  });
-
-  function isDiplomatic() {
-    return body.classList.contains('escher--diplomatic');
-  }
 
   // ── Lines ──────────────────────────────────────────────────
 
@@ -177,7 +130,6 @@
 
   content.querySelectorAll('.line[data-region]').forEach(function (line) {
     line.addEventListener('mouseenter', function () {
-      if (!isDiplomatic()) return;
       current = line;
       line.classList.add('line--active');
       showRegion(line);

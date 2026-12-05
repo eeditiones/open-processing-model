@@ -4,19 +4,20 @@ While `opm transform` transforms a single input to a single output, `opm chunk` 
 It can also split large documents into smaller pieces to make them easier to read. The split may happen at page boundaries – if marked up –
 or per division and is configurable.
 
-Besides the main content, chunking may also produce other content fragments, e.g. for a sidebar
-or breadcrumbs. Every piece of content is transformed through ODD.
+Besides the main content, chunking may also produce other content fragments, e.g. for a sidebar, breadcrumbs or an in-page table of contents. 
+Every piece of content is transformed through ODD.
 
-In `html` mode, the combined result of each chunking run – i.e. main content plus fragments – will be passed on
-to a template, which assembles the different pieces into an output page. However, there are two other modes, which generate raw
+Chunking only works for web output, not for formats targetting print. Those will always produce a single output file.
+
+In combination with the auxiliary `pages` concept explained below, chunking allows you to create a complete _static website_ from your sources.
+However, this is not the only use: there are two other modes, which generate raw
 data instead of a complete page. Those are intended to be consumed by external tools, which will handle the final rendering.
 
 The three different types of output modes are (use `--format` to switch between them):
 
 - **`html`** (default) — renders each chunk through a template
-  (`chunking.template`, else the `[transform.web]` template), generating a series of HTML files. Use this for quick previews
-  or to create a simple static edition which does not need a complex framework.
-- **`json`** — one JSON file per chunk, including the rendered content and optional fragments. Ideal for integration into 
+  (`chunking.template`, else the `[transform.web]` template), generating a series of HTML files.
+- **`json`** — one JSON file per chunk, including the rendered HTML content and optional fragments. Ideal for integration into 
 static site generators like [Eleventy](https://www.11ty.dev/), [Hugo](https://gohugo.io/), [Astro](https://astro.build/) and others 
 that consume data files.
 - **`pb-view`** — an index table plus part files to be consumed by [TEI Publisher's](https://tei-publisher.org)
@@ -39,7 +40,7 @@ opm chunk data --doc-path demo --format pb-view --force
 
 ### Selecting the documents
 
-The input of `opm chunk` is one XML file, a directory, or a glob pattern:
+The (default) input of `opm chunk` is one XML file, a directory, or a glob pattern:
 
 - **A directory** stands for the `*.xml` files directly inside it. Subdirectories
   are not searched.
@@ -207,72 +208,45 @@ parameters = { mode = "breadcrumb" }
 | `parameters` | Extra `$parameters` for that transformation (e.g. `mode = "breadcrumb"`). <!-- TODO: add the specification of these other parameters somewhere else or in a clearly manner: DocBook `mode = "toc"` uses OPM's `opm-web` models (`details`/`pb-link`, matching `dapi:toc-div`) so a jinks `pb-load` of `toc.html` works with `toc.js`. Optional `target` overrides the pb-link emit channel (default `transcription`); `collapse = true` starts nested entries closed. -->| 
 | `odd` / `mode` | Rare. Use a different ODD for this fragment only (`odd`), compiled for output channel `mode` (`web` by default — not the same as `$parameters?mode` above). Omit to reuse the chunking ODD. |
 
-<!-- TODO: A string result (as with a bare `string(…)` xpath) is used as-is — fine inside a
-template, but not valid as a standalone `.html` file. Prefer selecting an
-element and transforming it (e.g. `parameters = { mode = "title" }`) when the
-fragment is also written to disk. In a template:
+## Using more than one chunking run
 
-```html
-<title>[[ normalize-space($context?fragments?title) ]]</title>
-…
-[[ $context?fragments?breadcrumbs ]]
-```
---> 
-## Manifest and navigation
+It is possible to have more than one chunking run on the same – or different – data sets.
+For example, the Escher example features two reading views: one for the edited, one for the 
+diplomatic text. Those are views on the same data, which therefore needs to be processed twice.
 
-Chunking writes a manifest JSON describing every chunk: its file, anchors,
-fragment locations, and `prev`/`next` navigation links. Cross-chunk links follow the
-`chunking.link_pattern` configuration (placeholders `{file}`, `{stem}`, `{anchor}`, `{doc}`,
-`{doc_stem}`), so you can match your site's URL scheme. `{doc}` is the
-per-document subdirectory when chunking a directory of XML files (empty
-otherwise), and `{doc_stem}` is that name without the `.xml` suffix<!-- — which is
-what a framework route usually wants-->:
-
-```toml
-[chunking]
-link_pattern = "/{doc}/{file}"          # /serafin01.xml/001.html
-link_pattern = "/letters/{doc_stem}/{stem}/#{anchor}"   # /letters/serafin01/001/
-```
-
-## Several runs
-
-One `[chunking]` table splits a document one way. When one document should
-yield pages of different kinds — chapters and reference entries, letters and
-the persons they mention — declare the table as an array instead, one
-`[[chunking]]` entry per run:
+To accomplish this, define `[[chunking]]` as an array:
 
 ```toml
 [[chunking]]
-name = "text"
-output_dir = "site"
-xpath = "//body/div"
-file_pattern = "{xml_id}.html"
-
-[[chunking.fragments]]      # belongs to the run above it
-name = "toc"
-scope = "global"
-xpath = "."
+name = "edited"
+document_name = "/TEI/@xml:id || '/edited'"           # K_0097/edited/
+context = { features = { iiif = { enabled = false } } }
 
 [[chunking]]
-name = "register"
-xpath = "//listPerson/person"
-file_pattern = "{xml_id}.html"
+name = "diplomatic"
+document_name = "/TEI/@xml:id || '/diplomatic'"       # K_0097/diplomatic/
+parameters = { view = "diplomatic" }
+listed = false
+context = { features = { register = { enabled = false } } }
 ```
 
-The runs execute in order, over each document, into one output directory:
-only the first may set `output_dir`. Each run is handed the anchors of the runs
-before it, so a register entry's `#chapter-3` link resolves to the text run's
-page. `manifest.json` lists every run's chunks, each tagged with its `run`
-name. The search index (`opm index`) covers all runs; an EPUB is built from the
-first.
+Both runs use the same data and ODD. The main difference is the additional `view = "diplomatic"` parameter being 
+passed to the ODD. It changes the rendering of various elements. Also, each run writes to a different URL pattern,
+so the views can be addressed as `[xml:id]/edited/` and `[xml:id]/diplomatic/`. And we only want one of the two views
+to be displayed on the landing page. Setting `listed = false` for the diplomatic makes the edited view the default.
 
-### Runs with documents of their own
+### Runs on different data sets
 
-Any run, the first included, may set `input`. It then reads only those files
-and names their directories with its own `document_name`, so several
-collections, each with its own ODD, template and splitting, are published
-side by side. Here each work gets its collation
-and its introduction side by side, in `<slug>/collation/` and `<slug>/intro/`:
+Runs may also process different data sets, which is useful if you have split your data into
+separate sub-collections. For example, an application may feature an introduction for each source
+in one sub-collection, and a collated representation in another.
+
+Any run may therefore specify the data set it operates on via the `input` parameter, which takes a
+glob pattern with wildcards.
+
+In the example below, each source gets its collation
+and its introduction side by side, in `<slug>/collation/` and `<slug>/intro/`, but using different
+input sets, ODDs and templates:
 
 ```toml
 [[chunking]]
@@ -289,40 +263,6 @@ odd = "odd/intro.odd"
 template = "templates/handbook.html.tpl"
 xpath = "/TEI/text"        # the whole text on one page
 ```
-
-Two runs may read the same files, for two presentations of the same
-documents, as long as their `document_name` puts them in different
-directories. A run can also switch web components on for its own pages, for
-example for a facsimile view beside a plain reading view:
-
-```toml
-[[chunking]]
-name = "single"
-input = "data/works/*/*.xml"
-document_name = "/TEI/@xml:id || '/single'"
-xpath = "/TEI/text"                       # the whole text on one page
-
-[[chunking]]
-name = "facs"
-input = "data/works/*/*.xml"
-document_name = "/TEI/@xml:id || '/facs'"
-selector = "opm.navigation.tei_pb_chunks" # one page per <pb>
-view = "page"
-webcomponents = true                      # for the iiif profile's viewer
-parameters = { iiif-viewer = "pb-facsimile" }
-```
-
-`document_name` can also use the file's location: `document-uri(/)` is its
-`file:` URL, so `tokenize(document-uri(/), '/')[last() - 1]` is the name of
-the directory it is in.
-
-Runs without an `input` read the input given on the command line, together,
-as before. A run with an `input` ignores it, and `opm chunk` reports this; if
-every run has one, the command-line input is not used at all. A file may be
-read by one input only, and the directories of all runs must stay apart. The
-collection index lists the documents of every run.
-
-A single `[chunking]` table works exactly as before.
 
 ### Rebuilding one run
 
@@ -495,17 +435,38 @@ so `root($parameters?root)//…` still reaches the header.
 ## Manifest and navigation
 
 Chunking writes a manifest JSON describing every chunk: its file, anchors,
-fragment locations, and `prev`/`next` navigation links. Cross-chunk links follow
-`chunking.link_pattern` (placeholders `{file}`, `{stem}`, `{anchor}`, `{doc}`,
-`{doc_stem}`), so you can match your site's URL scheme. `{doc}` is the
-per-document subdirectory every chunk run writes, and `{doc_stem}` is that name
-without the `.xml` suffix — which is what a framework route usually wants:
+fragment locations, and `prev`/`next` navigation links.
+
+### Links between the pages of a document
+
+A document often points into itself: a note reference to its note, a
+`<ref target="#ch3">` to a chapter, a table of contents to its sections. Once
+the document is split, the target may sit on another page. opm finds that page
+and rewrites the link. By default it writes a link relative to the current
+page, such as `003.html#ch3`, which works wherever the pages are served.
+
+`link_pattern` replaces that default with a URL of your own. You need it only
+when the pages are served under a different address than the files opm writes,
+for example when you copy them into a website whose framework has its own
+routes. The pattern may use these placeholders:
+
+| Placeholder | Stands for | Example |
+| --- | --- | --- |
+| `{file}` | the target page's file name | `003.html` |
+| `{stem}` | that name without `.html` | `003` |
+| `{anchor}` | the `xml:id` linked to | `ch3` |
+| `{doc}` | the document's folder | `serafin01.xml` |
+| `{doc_stem}` | that folder name without `.xml` | `serafin01` |
 
 ```toml
 [chunking]
-link_pattern = "/{doc}/{file}"          # /serafin01.xml/001.html
-link_pattern = "/letters/{doc_stem}/{stem}/#{anchor}"   # /letters/serafin01/001/
+link_pattern = "/{doc}/{file}#{anchor}"                 # /serafin01.xml/003.html#ch3
+link_pattern = "/letters/{doc_stem}/{stem}/#{anchor}"   # /letters/serafin01/003/#ch3
 ```
+
+`link_pattern` changes only these links within a document. Links between
+documents, the previous/next links of the profiles and the collection index
+are not affected.
 
 ## Stylesheets and static assets
 

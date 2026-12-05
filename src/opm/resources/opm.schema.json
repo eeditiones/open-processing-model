@@ -361,6 +361,8 @@
         "document_name": { "description": "XPath naming each document's output directory (default: its file name); a / in the name nests it.", "type": "string", "examples": ["/TEI/@xml:id"] },
         "link_pattern": { "description": "URL of cross-chunk links, with {file}, {stem}, {anchor}, {doc} or {doc_stem}. Default: {file}#{anchor}.", "type": "string", "examples": ["/{doc}/{file}"] },
         "webcomponents": { "description": "Web components for this run's pages only; defaults to [transform.web] webcomponents.", "type": "boolean" },
+        "listed": { "description": "Whether the run's documents appear in the collection index. false for a second reading of documents another run lists; its directories may then lie inside that run's.", "type": "boolean", "default": true },
+        "context": { "description": "Template values for this run's pages only, merged over [context], e.g. to switch a profile's feature off.", "type": "object", "examples": [{ "features": { "iiif": { "enabled": false } } }] },
         "fragments": {
           "description": "Fragments rendered beside the chunks, such as a table of contents or a register.",
           "type": "array",

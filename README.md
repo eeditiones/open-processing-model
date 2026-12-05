@@ -14,7 +14,7 @@
 
 <table>
   <tr>
-    <td width="33%"><a href="https://opm.e-editiones.org/samples/escher/B0097/index.html"><img src="https://raw.githubusercontent.com/eeditiones/open-processing-model/main/docs/images/tiles/escher.jpg" alt="Correspondence edition"></a><br><sub><b>Correspondence edition</b>: diplomatic and critical reading views, indexes of people and places</sub></td>
+    <td width="33%"><a href="https://opm.e-editiones.org/samples/escher/B0097/edited/index.html"><img src="https://raw.githubusercontent.com/eeditiones/open-processing-model/main/docs/images/tiles/escher.jpg" alt="Correspondence edition"></a><br><sub><b>Correspondence edition</b>: diplomatic and critical reading views, indexes of people and places</sub></td>
     <td width="33%"><a href="https://opm.e-editiones.org/samples/monograph/monograph-typst.pdf"><img src="https://raw.githubusercontent.com/eeditiones/open-processing-model/main/docs/images/tiles/pdf.jpg" alt="Print-ready PDF"></a><br><sub><b>Print-ready PDF</b>: footnotes and margin references, through Typst or LaTeX</sub></td>
     <td width="33%"><a href="https://opm.e-editiones.org/samples/jats/index.html"><img src="https://raw.githubusercontent.com/eeditiones/open-processing-model/main/docs/images/tiles/jats.jpg" alt="Journal website"></a><br><sub><b>Journal</b>: an online journal from JATS XML sources</sub></td>
   </tr>

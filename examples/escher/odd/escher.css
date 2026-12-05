@@ -1,10 +1,6 @@
 /* Alfred Escher-Briefedition: renditions that hold in every output.
-   Which of them the reading view shows, and how, is decided per view by
-   templates/escher.css. */
-
-.underline {
-    text-decoration: underline;
-}
+   Which of them a reading shows is decided by the ODD; templates/letter.css
+   adds what only the web pages need. */
 
 .sup {
     vertical-align: super;

@@ -14,7 +14,7 @@ description: opm converts TEI, JATS, Docbook or other XML languages to HTML, PDF
 ## What you can do with `opm`
 
 <div class="opm-showcase">
-  <a class="opm-showcase__tile" href="samples/escher/B0097/index.html" target="_blank" rel="noopener">
+  <a class="opm-showcase__tile" href="samples/escher/B0097/edited/index.html" target="_blank" rel="noopener">
     <img src="images/tiles/escher.jpg" alt="A letter from the Alfred Escher edition with the place Zürich highlighted" loading="lazy">
     <span class="opm-showcase__title">Correspondence Edition</span>
     <span class="opm-showcase__text">Full static website with diplomatic and critical reading view, and indexes of people and places.</span>

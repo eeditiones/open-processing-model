@@ -43,9 +43,8 @@ documents = ["data/letters/*.xml"]
 
 [transform.web]
 template = "templates/letter.html.tpl"
-# <pb-popover> for names and abbreviations, <pb-facs-link>/<pb-facsimile> for
-# the facsimile. The page itself is static: both readings are in it, and
-# templates/escher.js switches between them.
+# <pb-popover> for names and abbreviations in the edited reading,
+# <pb-facs-link>/<pb-facsimile> for the facsimile beside the diplomatic one.
 webcomponents = true
 assets = ["templates/opm-theme-paper.css", "templates/letter.css", "templates/escher.js"]
 
@@ -87,7 +86,7 @@ correspondence_label = "Korrespondenz"
 
 # The edition's IIIF image server. pb-facsimile appends the image name from
 # each page's <pb-facs-link facs>; the hover snippet (escher.js) asks it for
-# one region.
+# one region. Only the diplomatic run shows the viewer.
 [context.features.iiif]
 viewer = "pb-facsimile"
 base_uri = "https://media.sources-online.org/iiif/2/escher!"
@@ -129,21 +128,52 @@ template = "templates/letter.typ.tpl"
 [transform.latex]
 template = "templates/letter.tex.tpl"
 
-# One page per letter, addressed as the edition addresses it: B0096/, not
-# by its file name. The source files and their xml:id say K_0096.
-[chunking]
+# Each letter in two readings, from two runs over the same files, side by
+# side in the letter's directory: B0097/edited/ and B0097/diplomatic/. The
+# edited reading is listed in the collection index. The
+# runs differ in one ODD parameter, view, which the ODD's models test, and in
+# the column beside the text: the register for the edited reading, the
+# facsimile for the diplomatic one.
+#
+# Letters are addressed as the edition addresses them: B0096/, not by their
+# file name. The source files and their xml:id say K_0096.
+[[chunking]]
+name = "edited"
 xpath = "//text"
-document_name = "'B' || substring-after(/TEI/@xml:id, 'K_')"
+document_name = "'B' || substring-after(/TEI/@xml:id, 'K_') || '/edited'"
 file_pattern = "index.html"
 output_dir = "chunks"
 index_title = "Briefe"
 doc_path = "letters"
+context = { features = { iiif = { enabled = false } } }
 
 [[chunking.fragments]]
 name = "browse"
 scope = "global"
 xpath = "//teiHeader"
 parameters = { display = "browse" }
+
+[[chunking.fragments]]
+name = "breadcrumbs"
+xpath = "./ancestor::TEI"
+parameters = { mode = "breadcrumb" }
+
+[[chunking.fragments]]
+name = "letter_head"
+xpath = "./ancestor::TEI"
+parameters = { mode = "letter-head" }
+
+# The same letters again, line by line as in the manuscript. listed = false
+# keeps them out of the collection index, where the edited reading stands for
+# the letter.
+[[chunking]]
+name = "diplomatic"
+xpath = "//text"
+document_name = "'B' || substring-after(/TEI/@xml:id, 'K_') || '/diplomatic'"
+file_pattern = "index.html"
+parameters = { view = "diplomatic" }
+listed = false
+context = { features = { register = { enabled = false } } }
 
 [[chunking.fragments]]
 name = "breadcrumbs"

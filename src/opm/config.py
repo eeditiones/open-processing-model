@@ -340,9 +340,10 @@ class ChunkingConfig:
     environment. An empty result, a name already used by another document
     in the run, or a directory inside another document's, is an error.
 
-    With several ``[[chunking]]`` runs, the first run sets this for its
-    documents, which later runs share; a later run with an ``input`` of its
-    own sets it for its own files. Ignored for ``--format pb-view``, which
+    With several ``[[chunking]]`` runs over the same input, the first run
+    sets this for its documents, and later runs without a ``document_name``
+    share those directories. A later run with a ``document_name`` of its own,
+    or an ``input`` of its own, is written to the directories it names. Ignored for ``--format pb-view``, which
     addresses documents by file path.
     """
     link_pattern: str | None = None
@@ -426,6 +427,34 @@ class ChunkingConfig:
     collections, each rendered with its own ODD and template, published side
     by side. A command-line input is ignored by such a run (``opm chunk``
     says so); the runs without an ``input`` read it together.
+    """
+    listed: bool = True
+    """Whether this run's documents appear in the collection index.
+
+    Set it to ``false`` for a second presentation of documents another run
+    already lists, such as a diplomatic view beside an edited one. The pages
+    are written as usual, but the generated ``index.html`` leaves them out,
+    and the run's directories may lie inside another run's:
+
+    ```toml
+    [[chunking]]
+    name = "diplomatic"
+    document_name = "/TEI/@xml:id || '/diplomatic'"   # inside the edited run's K_0097/
+    listed = false
+    ```
+
+    Site search is not affected either way: it indexes each source file once,
+    under the first run that reads it.
+    """
+    context: dict[str, Any] | None = None
+    """Template context for this run's pages, merged over the project's ``[context]``.
+
+    Lets one run switch a profile's feature off, or pass its template a value
+    of its own, without a template of its own:
+
+    ```toml
+    context = { features = { iiif = { enabled = false } } }
+    ```
     """
 
 
@@ -766,7 +795,18 @@ def _parse_chunking(data: dict[str, Any], config_path: Path) -> ChunkingConfig:
         doc_path=data.get('doc_path'),
         input=str(config_path.parent / str(data['input'])) if data.get('input') else None,
         webcomponents=data.get('webcomponents'),
+        listed=bool(data.get('listed', True)),
+        context=_run_context(data.get('context')),
     )
+
+
+def _run_context(value: Any) -> dict[str, Any] | None:
+    """A run's ``context`` table, or *None* when it sets none."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError('opm.toml: [[chunking]] context must be a table')
+    return value or None
 
 
 def _check_run_output_dirs(

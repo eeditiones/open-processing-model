@@ -4,46 +4,39 @@
 /* Briefedition Alfred Escher: additions to opm-theme-paper.css for a letter.
    Colours, fonts and spacing come from the custom properties there.
 
-   The transcription is on the page once. body.escher--edited and
-   body.escher--diplomatic (set by escher.js) decide what of it is shown:
+   Each reading is a page of its own, and the ODD decides what it contains:
 
-     edited       running text; additions without marks, deletions,
-                  hyphens and metamarks hidden; names open popovers;
+     edited       B0097/index.html: running text, names with popovers,
                   the register ("Kontexte") beside the text.
-     diplomatic   line by line as in the manuscript, with the alignment of
-                  each paragraph; additions in ⌜ ⌝, deletions struck
-                  through; the facsimile beside the text.
+     diplomatic   B0097/diplomatic/index.html, article.letter-text--diplomatic:
+                  line by line as in the manuscript, with the alignment of
+                  each paragraph, additions in ⌜ ⌝ and deletions struck
+                  through; the facsimile beside the text. */
 
-   Without the script (or before it runs) the page shows the edited text. */
+/* ── Toolbar: links to the two readings ───────────────────── */
 
-/* ── Toolbar: view switch ─────────────────────────────────── */
-
-.view-switch {
+.view-switch nav {
   display: inline-flex;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
 
-.view-switch button {
-  margin: 0;
+.view-switch a {
   padding: var(--space-1) var(--space-3);
-  border: 0;
-  background: transparent;
-  font: inherit;
   color: var(--ink-muted);
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.view-switch button + button {
+.view-switch a + a {
   border-left: 1px solid var(--rule-strong);
 }
 
-.view-switch button:hover {
+.view-switch a:hover {
   color: var(--rubric);
 }
 
-.view-switch button[aria-pressed="true"] {
+.view-switch a[aria-current="page"] {
   background: var(--rubric-soft);
   color: var(--ink);
 }
@@ -112,13 +105,6 @@
   background: var(--highlight);
 }
 
-/* Line ends: the ODD writes <br class="lb">, escher.js wraps each line in
-   .line. Both readings hide the break itself: the diplomatic reading sets
-   the lines as blocks instead. */
-.letter-text br.lb {
-  display: none;
-}
-
 /* Additions are part of the text in both readings, not the interlinear
    gloss the base stylesheet makes of them (tei-add: small, raised, green). */
 .letter-text .tei-add.addition {
@@ -127,71 +113,49 @@
   vertical-align: baseline;
 }
 
-/* Edited */
-
-body:not(.escher--diplomatic) .letter-text :is(.hyphen, .deletion, .metamark) {
-  display: none;
-}
-
-body:not(.escher--diplomatic) .letter-text .underline {
-  text-decoration: none;
-  font-style: italic;
-}
-
-/* Diplomatic */
+/* ── The diplomatic reading ──────────────────────────────── */
 
 /* A manuscript line, not a reading measure, sets the width: the longest
    lines of the sample letters run to about 42rem at the text size. Lines
    carrying a marginal addition are longer still and wrap. Set on body, where
    opm-theme-paper.css derives the layout's content column from it. */
-body.escher--diplomatic {
+body:has(.letter-text--diplomatic) {
   --measure-text: 44rem;
 }
 
-.escher--diplomatic .letter-text .line {
+/* Line ends: the ODD writes <br class="lb">, escher.js wraps each line in
+   .line and the lines are set as blocks instead. */
+.letter-text--diplomatic br.lb {
+  display: none;
+}
+
+.letter-text--diplomatic .line {
   display: block;
 }
 
-.escher--diplomatic .letter-text .indent > .line:first-child {
+.letter-text--diplomatic .indent > .line:first-child {
   text-indent: 1.6em;
 }
 
-.escher--diplomatic .letter-text .para.right {
+.letter-text--diplomatic .para.right {
   text-align: right;
 }
 
-.escher--diplomatic .letter-text .para.center {
+.letter-text--diplomatic .para.center {
   text-align: center;
 }
 
-/* The diplomatic reading keeps its line ends, so no hyphenation of its own. */
-.escher--diplomatic .letter-text {
+/* The lines are the manuscript's, so no hyphenation of its own. */
+.letter-text--diplomatic {
   hyphens: manual;
   -webkit-hyphens: manual;
 }
 
-.escher--diplomatic .letter-text .addition::before {
-  content: "⌜";
-}
-
-.escher--diplomatic .letter-text .addition::after {
-  content: "⌝";
-}
-
-/* Popovers are inert here: hovering over a line shows its facsimile. */
-.escher--diplomatic .letter-text pb-popover {
-  pointer-events: none;
-}
-
-.escher--diplomatic .letter-text .popover {
-  text-decoration-line: none;
-}
-
-.escher--diplomatic .letter-text .line[data-region] {
+.letter-text--diplomatic .line[data-region] {
   cursor: pointer;
 }
 
-.escher--diplomatic .letter-text .line--active {
+.letter-text--diplomatic .line--active {
   background: var(--highlight);
 }
 
@@ -272,26 +236,6 @@ body.escher--diplomatic {
 .iiif-facs pb-facsimile {
   height: 100%;
   --pb-facsimile-border: 2px solid var(--rubric);
-}
-
-/* Each reading keeps only the column it uses: the register beside the
-   edited text, the facsimile beside the diplomatic one. The :has() selectors
-   outweigh the ones opm-layout.css gives a column with content. */
-body:not(.escher--diplomatic) .opm-layout:has(> .after) {
-  --opm-layout-after-track: 0px;
-}
-
-body:not(.escher--diplomatic) .opm-layout > .after {
-  display: none;
-}
-
-body.escher--diplomatic .opm-layout:has(> .before) {
-  --opm-layout-before-track: 0px;
-}
-
-.escher--diplomatic .opm-layout > .before,
-.escher--diplomatic .opm-drawer__open--before {
-  display: none;
 }
 
 @media (min-width: 64.001em) {

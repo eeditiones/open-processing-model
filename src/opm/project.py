@@ -188,13 +188,20 @@ def document_names(
     return names
 
 
-def _check_document_dirs(names: Iterable[tuple[Path, str]]) -> None:
+def _check_document_dirs(
+    names: Iterable[tuple[Path, str]], unlisted: Iterable[str] = (),
+) -> None:
     """No two documents share a directory, and none lies inside another's.
 
     A document's directory holding another's would mix their pages, and the
     collection index could not tell them apart. A file read by two runs
     appears twice, once per directory.
+
+    The directories in *unlisted*, those of runs with ``listed = false``, may
+    lie inside another: the collection index skips them, and each keeps a
+    manifest of its own (``K_0097/diplomatic/`` beside ``K_0097/index.html``).
     """
+    nested_ok = set(unlisted)
     taken: dict[str, Path] = {}
     for path, name in names:
         if name in taken:
@@ -203,6 +210,8 @@ def _check_document_dirs(names: Iterable[tuple[Path, str]]) -> None:
             )
         taken[name] = path
     for name, path in taken.items():
+        if name in nested_ok:
+            continue
         for parent in PurePosixPath(name).parents:
             if str(parent) in taken:
                 raise ValueError(
@@ -251,9 +260,15 @@ def chunk_inputs(
     """Which documents each ``[[chunking]]`` run reads.
 
     A run with an ``input`` of its own reads those files; every run without
-    one reads *source*, the input given on the command line, together. When
-    every run has its own input, *source* is not used (see
+    one reads *source*, the input given on the command line. When every run
+    has its own input, *source* is not used (see
     [`runs_ignoring_source`][opm.project.runs_ignoring_source]).
+
+    The runs reading *source* share one directory per document, named by the
+    first run's ``document_name``, unless a run sets a ``document_name`` of
+    its own: it then reads *source* again, into the directories that name
+    gives, together with any later run that sets the same name. A run without
+    a ``document_name`` joins the first run.
 
     Two runs may read the same files, as long as their ``document_name``
     puts them in different directories (one presentation per run).
@@ -263,18 +278,24 @@ def chunk_inputs(
             an input matches no file.
     """
     groups: list[ChunkInput] = []
-    shared = tuple(run for run in runs if run.input is None)
+    shared = [run for run in runs if run.input is None]
+    if shared and source is None:
+        labels = ', '.join(_run_label(item, runs) for item in shared)
+        raise ValueError(
+            f'no input for [[chunking]] run {labels}: give one on the command '
+            'line or set input in opm.toml.'
+        )
+    # The runs reading source, by the document_name they are written under.
+    by_name: dict[str | None, list[ChunkingConfig]] = {}
+    for run in shared:
+        name = run.document_name if run.document_name is not None else shared[0].document_name
+        by_name.setdefault(name, []).append(run)
+    first_of = {id(members[0]): members for members in by_name.values()}
     for run in runs:
         if run.input is not None:
             groups.append(ChunkInput((run,), run.input, ()))
-        elif run is shared[0]:
-            if source is None:
-                labels = ', '.join(_run_label(item, runs) for item in shared)
-                raise ValueError(
-                    f'no input for [[chunking]] run {labels}: give one on the command '
-                    'line or set input in opm.toml.'
-                )
-            groups.append(ChunkInput(shared, source, ()))
+        elif id(run) in first_of:
+            groups.append(ChunkInput(tuple(first_of[id(run)]), source, ()))
     result: list[ChunkInput] = []
     for group in groups:
         files = chunk_input_files(group.source)
@@ -1050,8 +1071,13 @@ class Project:
             for group_runs, group_files in groups
         ]
         _check_document_dirs(
-            (xml_file, name) for names_of_group in group_names
-            for xml_file, name in names_of_group.items()
+            ((xml_file, name) for names_of_group in group_names
+             for xml_file, name in names_of_group.items()),
+            unlisted=(
+                name for (group_runs, _), names_of_group in zip(groups, group_names)
+                if not any(run.listed for run in group_runs)
+                for name in names_of_group.values()
+            ),
         )
         # Each file's first directory, for what is keyed by file.
         doc_names: dict[Path, str] = {}

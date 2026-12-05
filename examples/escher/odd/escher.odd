@@ -36,11 +36,11 @@
             <schemaSpec start="TEI" ident="escher" source="teipublisher.odd">
 
                 <!-- ==============================================================
-                     One page holds both readings of a letter. The models only
-                     classify what the transcription records (additions,
-                     deletions, line ends, alignment); templates/escher.css
-                     decides per view what is shown, and templates/escher.js
-                     switches the view. Nothing here depends on the view.
+                     Each letter is rendered twice, by two chunking runs
+                     (opm.toml): the edited reading by default, the diplomatic
+                     one with the parameter view = "diplomatic". Models that
+                     differ between the readings test $parameters?view; all
+                     others serve both.
                      ============================================================== -->
 
                 <elementSpec ident="TEI" mode="change">
@@ -140,23 +140,25 @@
                 </elementSpec>
 
                 <!-- ==============================================================
-                     Line ends and the facsimile. Each lb looks up its own region
-                     in the edition's mapping table for the letter
-                     (data/regions/<id>_mapping.xml): tp:region_image and
-                     tp:region_coords (extensions/escher_functions.py) read the
-                     page from the p<n>- prefix of @xml:id and the rectangle
-                     from the area that targets it, and give '' for a letter or
-                     line the edition has no region for. The first line of a
-                     page also announces that page's image to <pb-facsimile>,
-                     when there is one.
+                     Lines and the facsimile. In the diplomatic reading, pointing
+                     at a line highlights it in the facsimile. For that, each lb
+                     carries the line's region on the page image: which image,
+                     and where on it. The edition's mapping table for the letter
+                     (data/regions/<id>_mapping.xml) records both;
+                     tp:region_image and tp:region_coords
+                     (extensions/escher_functions.py) look them up by the lb's
+                     @xml:id (p<n>-l<m>: page n, line m) and give '' for a line
+                     without a region. The first line of each page also hands
+                     the page's image to <pb-facsimile>. The edited reading runs
+                     the lines on, as print does.
                      ============================================================== -->
                 <elementSpec ident="lb" mode="change">
-                    <modelSequence output="web">
+                    <modelSequence output="web" predicate="$parameters?view='diplomatic'">
                         <model predicate="matches(@xml:id, '^p\d+-l1$') and tp:region_image(string(ancestor::TEI/@xml:id), string(@xml:id))" behaviour="pass-through">
-                            <desc>Register the page image with pb-facsimile, in page order</desc>
+                            <desc>Register the page image with pb-facsimile, in page order.</desc>
                             <param name="page" value="replace(@xml:id, '^p(\d+)-.*$', '$1')"/>
                             <param name="image" value="tp:region_image(string(ancestor::TEI/@xml:id), string(@xml:id))"/>
-                            <pb:template xmlns="" xml:space="preserve"><pb-facs-link class="facs-page" facs="[[image]]" order="[[page]]" emit="transcription"></pb-facs-link></pb:template>
+                            <pb:template xmlns="" xml:space="preserve"><pb-facs-link class="facs-page" facs="[[image]]" order="[[page]]" emit="transcription" subscribe="transcription"></pb-facs-link></pb:template>
                         </model>
                         <model predicate="@break='no'" behaviour="inline" cssClass="hyphen">
                             <param name="content" value="'-'"/>
@@ -199,8 +201,7 @@
 
                 <!-- ==============================================================
                      Layout of the manuscript, kept as classes: the diplomatic
-                     view sets lines and paragraphs as written, the edited view
-                     runs them on.
+                     reading aligns paragraphs as written (templates/letter.css).
                      ============================================================== -->
                 <elementSpec ident="p" mode="change">
                     <desc>@rend (indent, left, center, right) reaches the output as a class of its own</desc>
@@ -244,10 +245,14 @@
                     <model behaviour="block"/>
                 </elementSpec>
 
-                <!-- The print editions (output="plain": Typst and LaTeX) set the
-                     edited reading, as the web page does by default: deletions
-                     and metamarks are left out, additions are part of the text,
-                     underlining becomes italics. -->
+                <!-- Two readings, chosen by the view parameter of the run
+                     (opm.toml). The diplomatic reading (view = "diplomatic")
+                     shows the manuscript's corrections: deletions struck
+                     through, additions in ⌜ ⌝. Every other output sets the
+                     edited reading: deletions and metamarks are left out,
+                     additions are part of the text, underlining becomes
+                     italics. The print editions (output="plain": Typst and
+                     LaTeX) add their own marks for additions. -->
                 <elementSpec ident="add" mode="change">
                     <model output="plain" predicate="@type='?'" behaviour="inline">
                         <outputRendition scope="before">content: '[';</outputRendition>
@@ -263,23 +268,33 @@
                                 '⸣')"/>
                     </model>
                     <model output="plain" behaviour="inline"/>
+                    <model predicate="$parameters?view='diplomatic' and @type='?'" behaviour="inline" cssClass="addition">
+                        <param name="content" value="('⌜[', node(), '?]⌝')"/>
+                    </model>
+                    <model predicate="$parameters?view='diplomatic'" behaviour="inline" cssClass="addition">
+                        <param name="content" value="('⌜', node(), '⌝')"/>
+                    </model>
                     <model predicate="@type='?'" behaviour="inline" cssClass="addition unclear-addition"/>
                     <model behaviour="inline" cssClass="addition"/>
                 </elementSpec>
 
                 <elementSpec ident="del" mode="change">
-                    <model output="plain" behaviour="omit"/>
-                    <model behaviour="inline" cssClass="deletion"/>
+                    <model predicate="$parameters?view='diplomatic'" behaviour="inline" cssClass="deletion"/>
+                    <model behaviour="omit"/>
                 </elementSpec>
 
                 <elementSpec ident="metamark" mode="add">
-                    <model output="plain" behaviour="omit"/>
-                    <model behaviour="inline" cssClass="metamark"/>
+                    <model predicate="$parameters?view='diplomatic'" behaviour="inline" cssClass="metamark"/>
+                    <model behaviour="omit"/>
                 </elementSpec>
 
                 <elementSpec ident="hi" mode="change">
-                    <desc>Plain inline: @rend (underline, sup) becomes the class odd/escher.css styles</desc>
-                    <model output="plain" predicate="@rend='underline'" behaviour="inline">
+                    <desc>Plain inline: @rend (sup) becomes the class odd/escher.css styles.
+                        Underlining is kept in the diplomatic reading only.</desc>
+                    <model predicate="@rend='underline' and $parameters?view='diplomatic'" behaviour="inline">
+                        <outputRendition>text-decoration: underline;</outputRendition>
+                    </model>
+                    <model predicate="@rend='underline'" behaviour="inline">
                         <outputRendition>font-style: italic;</outputRendition>
                     </model>
                     <model output="plain" predicate="@rend='sup'" behaviour="inline">
@@ -302,6 +317,10 @@
                     </model>
                     <model output="plain" predicate="orig and reg" behaviour="inline">
                         <param name="content" value="reg[1]"/>
+                    </model>
+                    <model predicate="$parameters?view='diplomatic'" behaviour="inline">
+                        <desc>The diplomatic reading: what the manuscript has</desc>
+                        <param name="content" value="(sic, abbr, orig)[1]"/>
                     </model>
                     <model predicate="sic and corr" behaviour="alternate" cssClass="popover">
                         <param name="default" value="sic[1]"/>
@@ -379,7 +398,7 @@
                         <param name="label" value="let $key := string(@key), $entry := collection($global:register-root)/id($key) return string(($entry/@n, $key)[1])"/>
                         <pb:template xmlns="" xml:space="preserve"><li class="register__entry"><label><input type="checkbox" data-ref="[[ref]]"/> [[label]]</label></li></pb:template>
                     </model>
-                    <model output="web" predicate="@key" behaviour="pass-through">
+                    <model output="web" predicate="@key and not($parameters?view='diplomatic')" behaviour="pass-through">
                         <param name="content" value="."/>
                         <param name="ref" value="string(@key)"/>
                         <param name="label" value="let $key := string(@key), $entry := collection($global:register-root)/id($key) return string(($entry/@n, $key)[1])"/>
@@ -394,7 +413,7 @@
                         <param name="label" value="let $key := string(@key), $entry := collection($global:register-root)/id($key) return string(($entry/@n, $key)[1])"/>
                         <pb:template xmlns="" xml:space="preserve"><li class="register__entry"><label><input type="checkbox" data-ref="[[ref]]"/> [[label]]</label></li></pb:template>
                     </model>
-                    <model output="web" predicate="@key" behaviour="pass-through">
+                    <model output="web" predicate="@key and not($parameters?view='diplomatic')" behaviour="pass-through">
                         <param name="content" value="."/>
                         <param name="ref" value="string(@key)"/>
                         <param name="label" value="let $key := string(@key), $entry := collection($global:register-root)/id($key) return string(($entry/@n, $key)[1])"/>
@@ -486,10 +505,11 @@
                 <elementSpec ident="titleStmt" mode="change">
                     <model predicate="$parameters?mode='register-details'" behaviour="pass-through">
                         <desc>A letter in the list of an entry's page, linked to the letter. The
-                            register pages sit one directory below the site root, the letters
-                            in a directory named by their number ([chunking] document_name).</desc>
+                            register pages sit one directory below the site root, the edited reading
+                            of a letter in edited/ inside a directory named by its number
+                            ([chunking] document_name).</desc>
                         <param name="title" value="string(title[1])"/>
-                        <param name="uri" value="'../B' || substring-after(ancestor::TEI/@xml:id, 'K_') || '/index.html'"/>
+                        <param name="uri" value="'../B' || substring-after(ancestor::TEI/@xml:id, 'K_') || '/edited/index.html'"/>
                         <pb:template xmlns="" xml:space="preserve"><li><a href="[[uri]]">[[title]]</a></li></pb:template>
                     </model>
                     <model output="web" behaviour="block"/>
