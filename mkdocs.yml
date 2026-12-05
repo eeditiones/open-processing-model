@@ -128,4 +128,5 @@ nav:
       - output modes: api/output-modes.md
       - typst_compile: api/typst-compile.md
       - runtime: api/runtime.md
+  - News: https://www.e-editiones.org/tags/opm/
   - License: license.md
