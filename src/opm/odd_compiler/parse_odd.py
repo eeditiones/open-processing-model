@@ -269,8 +269,13 @@ def load_odd(path: str | Path) -> ParsedOdd:
     ns = TEI_NS if ns_attr is None else ns_attr
     odd_chain = _collect_odd_chain(p, set())
     element_specs = _collect_element_specs(p, set())
-    # Collect namespace mappings from ODD root element (for XPath expressions)
-    nsmap = {k: v for k, v in root.nsmap.items() if k is not None}  # exclude default namespace
+    # Namespace prefixes for XPath expressions, from the root of every ODD in
+    # the chain: an inherited model keeps the prefixes its own ODD declared,
+    # and a child's binding wins over a parent's. The default namespace is left out.
+    nsmap: dict[str, str] = {}
+    for chain_path in odd_chain:
+        chain_root = root if chain_path == p else etree.parse(str(chain_path), _PARSER).getroot()
+        nsmap.update({k: v for k, v in chain_root.nsmap.items() if k is not None})
     return ParsedOdd(
         tree=tree,
         schema_ns=ns,

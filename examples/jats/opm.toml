@@ -5,7 +5,7 @@
 pythonpath = ["."]
 
 [transform]
-odd = "odd/jats.odd"
+odd = "odd/custom.odd"
 xpath_extensions = [
     "opm.runtime.common_xpath_functions"
 ]
@@ -48,8 +48,7 @@ name = "journal"
 scope = "global"
 xpath = "/article/front/journal-meta"
 
-# Static table of contents. The mode='toc' models this needs are added in
-# odd/jats.odd — the packaged JATS ODD has none.
+# Static table of contents, from the mode='toc' models of the packaged jats.odd.
 [[chunking.fragments]]
 name = "toc"
 scope = "global"

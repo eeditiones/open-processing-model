@@ -167,7 +167,7 @@ def init_cmd(
         bool,
         typer.Option(
             '--copy-base-odd',
-            help='TEI only: also copy packaged teipublisher.odd and tp.css into odd/.',
+            help='Also copy the packaged base ODD custom.odd inherits (teipublisher.odd, docbook.odd or jats.odd) and its stylesheet into odd/.',
         ),
     ] = False,
     templates: Annotated[
@@ -222,10 +222,6 @@ def init_cmd(
 
     if vocabulary is None and example is None:
         vocabulary, example = _choose_start()
-        # A bare `opm init` settles the templates in the same breath as the
-        # starting point; --templates has already answered the question.
-        if not templates and example != 'odd':
-            templates = _ask_extra_templates()
         # An empty project has no profiles yet; an example comes with its own.
         if example is None and not profile:
             profile = _ask_profiles()
@@ -234,8 +230,6 @@ def init_cmd(
         _note('--copy-base-odd does not apply to --example; ignoring it.')
 
     vocab = (vocabulary or 'tei').strip().lower()
-    if example is None and copy_base_odd and vocab != 'tei':
-        _note(f'--copy-base-odd is TEI-only; {vocab} already copies its own ODD.')
     try:
         result = scaffold(
             InitOptions(
@@ -246,7 +240,7 @@ def init_cmd(
                 templates=templates,
                 base=base,
                 bare=bare,
-                copy_base_odd=copy_base_odd and vocab == 'tei' and example is None,
+                copy_base_odd=copy_base_odd and example is None,
                 profiles=tuple(profile or ()),
             )
         )
@@ -419,43 +413,6 @@ def _choose_start() -> tuple[str | None, str | None]:
     except EOFError:
         _die('cancelled.')
     return rows[int(answer) - 1][2]
-
-
-def _ask_extra_templates() -> bool:
-    """Ask whether to copy the alternative HTML templates beside the wired one.
-
-    Only prompts on a terminal: a piped or scripted ``opm init`` keeps the lean
-    default of the one template the project actually uses, and says so through
-    ``--templates`` when it wants the rest.
-    """
-    if not sys.stdin.isatty():
-        return False
-
-    question = 'Also copy the alternative HTML templates to switch to later?'
-    try:
-        import questionary
-    except ImportError:
-        # Editable installs whose dependencies were resolved before questionary
-        # was added still have to reach the plain prompt, not a traceback.
-        pass
-    else:
-        try:
-            return bool(
-                questionary.confirm(question, default=False, qmark='').unsafe_ask()
-            )
-        except KeyboardInterrupt:
-            _die('cancelled.')
-        except Exception:
-            # prompt_toolkit needs a full-screen capable terminal; a dumb TERM
-            # or an emulated console raises rather than degrading.
-            pass
-
-    from rich.prompt import Confirm
-
-    try:
-        return bool(Confirm.ask(question, default=False))
-    except (EOFError, KeyboardInterrupt):
-        _die('cancelled.')
 
 
 def _ask_profiles() -> list[str]:

@@ -19,7 +19,7 @@ front matter, footnotes and a reference list:
   CC BY 4.0. Converted to JATS from the journal's TEI source; the author
   biographies are shortened.
 
-It shows what a journal article needs beyond the packaged `jats.odd`:
+It shows what the packaged `jats.odd` does for a journal article:
 front-matter apparatus (affiliations, ORCID, DOI, licence), a static table of
 contents, and a chunked reading surface.
 
@@ -64,7 +64,7 @@ byline, abstract and reference list, and only drops what the web template added
 
 Footnotes are the one place the two views necessarily differ.
 `PrintOutputFunctions` leaves a note inline where its marker stands, so a
-paged-media engine can `float: footnote` it (`odd/jats.css` does, under
+paged-media engine can `float: footnote` it (the packaged `jats.css` does, under
 `@media print`). No browser implements that float, so `print.css` numbers the
 notes with CSS counters on screen and floats them into a margin column beside
 the text — bracketed inline below 60rem, where there is no margin to float
@@ -88,42 +88,32 @@ Cross-chunk links survive the split: `<xref ref-type="bibr">` in a footnote on
 page two comes out as `003.html#eb_Q5LGNTJI`, because `opm chunk` resolves every
 `#id` (and every `pb-link`) against the chunk that owns the target.
 
-## What this project adds to the packaged ODD
+## The ODD
 
-`odd/jats.odd` is `opm init --vocabulary jats`’s copy of the packaged model with
-three groups of changes. Each is marked with a `<desc>` in the file.
+`odd/custom.odd` inherits the packaged `jats.odd` and changes nothing yet; add
+your own `elementSpec` overrides there. Everything this article needs is in the
+packaged ODD, each part marked with a `<desc>`:
 
-- **TOC entries for front and back.** The packaged ODD builds the static TOC
-  from `body/sec`, because that is what eXist-side JATS navigation chunks.
-  `opm.navigation.jats_sec_chunks` also makes `front` and `back` chunks of their
-  own, so here the root list is widened to `front | body/sec | back[node()]` and
-  both get an entry. Neither carries an `@id`, so they anchor on the first
-  descendant that has one. The `pb-link` these emit is rewritten by `opm chunk`
-  into a plain anchor pointing at the owning chunk file.
-- **Front-matter apparatus.** The packaged `article-meta` sequence stops after
-  title, byline and abstract. Here it also renders `aff`, a citation line
-  (volume, article number, DOI) and `permissions`, and the byline keeps the
-  ORCID and e-mail hanging off each `contrib`.
+- **TOC entries for front and back.** `opm.navigation.jats_sec_chunks` makes
+  `front` and `back` chunks of their own, so the static TOC lists
+  `front | body/sec | back`. Neither carries an `@id`, so they anchor on
+  the first descendant that has one, and are left out if there is none. The `pb-link` these emit is rewritten by
+  `opm chunk` into a plain anchor pointing at the owning chunk file.
+- **Front-matter apparatus.** The `article-meta` sequence renders title, byline,
+  `aff`, a citation line (volume, article number, DOI), the abstract and
+  `permissions`, and the byline keeps the ORCID and e-mail of each `contrib`.
 - **A front-matter block for paged media.** `jats.css` puts `.frontmatter` on
-  its own `@page Title`, but nothing carried that class: `front` is
-  pass-through. An `output="opm-print"` model wraps it in a block, so the title
-  page rule applies without changing the web or EPUB markup.
-
-Three things this example needed first have since moved upstream, so a fresh
-`opm init --vocabulary jats` gets them for free. The static TOC models
-themselves, now in jinks' JATS profile and mirrored into the packaged
-`jats.odd`, matching what the DocBook profile has had. The
-publication date: upstream’s call to `format-date()` rendered every date
-empty; the `pub-date` models now format `@iso-8601-date` with the standard
-`format-date()`, so “2022-12” becomes “December 2022”. And the Typst title-block metadata —
-`journal`, `volume`, `elocation`, `date`, `doi`, `license`, plus one
-`author_records` entry per contributor holding name, e-mail, affiliation and
-ORCID pipe-joined, which `templates/article.typ.tpl` splits into arkheion’s
-author dict. `authors` stays a plain name so the book templates keep working.
+  its own `@page Title`. An `output="opm-print"` model on `front` wraps it in a
+  block, so the title page rule applies without changing the web or EPUB markup.
+- **Title-block metadata** for Typst: `journal`, `volume`,
+  `elocation`, `date`, `doi`, `license`, plus one `author_records` entry per
+  contributor holding name, e-mail, affiliation and ORCID pipe-joined, which
+  `templates/article.typ.tpl` splits apart.
+  `authors` stays a plain name so the book templates keep working.
 
 ## Layout
 
-- `odd/jats.odd` — JATS processing model (plus `jats.css`)
+- `odd/custom.odd` — project ODD, inheriting the packaged `jats.odd`
 - `templates/journal.html.tpl` + `opm-theme-journal.css` — journal reading surface:
   sticky masthead, sticky TOC rail, one measure, footnote apparatus. Both are
   byte-identical to what `opm init --vocabulary jats` now writes, which sets
@@ -142,11 +132,12 @@ scripts — is released by e-editiones under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); `opm init --example` copies
 it into your own project with no strings attached.
 
-The ODD under `odd/` is the exception: it comes from TEI Publisher and is
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), copyright 2017–2026
-e-editiones and individual contributors, building on TEI Consortium material that is itself
-CC BY 3.0 / BSD-2-Clause, as its own `teiHeader` states. Reuse it as you like; CC BY asks
-only that you keep that statement in the file and credit those it names.
+`odd/custom.odd` is CC0 as well, but it inherits from the packaged `jats.odd`, which
+comes from TEI Publisher and is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+copyright 2017–2026 e-editiones and individual contributors, building on TEI Consortium
+material that is itself CC BY 3.0 / BSD-2-Clause. A transform module compiled from it
+therefore incorporates CC BY-licensed processing models, which asks only that you credit
+those it names.
 
 The documents under `data/` are not covered by that dedication. They are source texts with
 their own provenance and rights, noted above.

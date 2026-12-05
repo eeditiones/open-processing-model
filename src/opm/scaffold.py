@@ -22,10 +22,17 @@ _TITLE_XPATH = {
     'docbook': "(/article/info/title, /book/info/title)[1]",
     'jats': "(/article/front/article-meta/title-group)[1]",
 }
-_ODD_PATH = {
-    'tei': 'odd/custom.odd',
-    'docbook': 'odd/docbook.odd',
-    'jats': 'odd/jats.odd',
+#: The project ODD every vocabulary gets: it inherits the packaged base ODD
+#: through ``schemaSpec/@source`` and holds only the project's own changes.
+ODD_PATH = 'odd/custom.odd'
+#: Per vocabulary: packaged base ODD, its stylesheet, ``schemaSpec/@start``,
+#: ``schemaSpec/@ns`` (``None``: TEI, the default) and an element for the
+#: commented-out override example. ``@ns`` is not inherited, so the project
+#: ODD has to repeat it.
+_BASE_ODD = {
+    'tei': ('teipublisher.odd', 'tp.css', 'TEI teiCorpus', None, 'hi'),
+    'docbook': ('docbook.odd', 'docbook.css', 'article book', 'http://docbook.org/ns/docbook', 'emphasis'),
+    'jats': ('jats.odd', 'jats.css', 'article', '', 'italic'),
 }
 # JATS has no Typst-specific shell of its own; the generic one fits an article.
 _TYPST_TEMPLATE = {
@@ -515,8 +522,7 @@ def _scaffold_project(options: InitOptions) -> ScaffoldResult:
         )
 
     title = dest_dir.name
-    is_tei = vocab == 'tei'
-    odd_path = _ODD_PATH[vocab]
+    odd_path = ODD_PATH
     typst_template = _TYPST_TEMPLATE[vocab]
     chunk_selector = _CHUNK_SELECTOR[vocab]
     title_xpath = _TITLE_XPATH[vocab]
@@ -553,6 +559,7 @@ def _scaffold_project(options: InitOptions) -> ScaffoldResult:
             title=title,
             vocabulary=vocab,
             odd_path=odd_path,
+            base_odd=_BASE_ODD[vocab][0],
             sample=SAMPLE_PATH,
             html_template=html_template,
             extra_templates=options.templates,
@@ -619,17 +626,25 @@ def _scaffold_project(options: InitOptions) -> ScaffoldResult:
     if 'docx' in options.outputs:
         copies.append(('templates/default.docx', dest_dir / 'templates' / 'default.docx'))
 
-    if is_tei:
-        copies.append(('scaffold/odd/custom.odd', dest_dir / 'odd' / 'custom.odd'))
-        copies.append(('scaffold/odd/custom.css', dest_dir / 'odd' / 'custom.css'))
-        if options.copy_base_odd:
-            copies.append(('odd/teipublisher.odd', dest_dir / 'odd' / 'teipublisher.odd'))
-            copies.append(('odd/tp.css', dest_dir / 'odd' / 'tp.css'))
-    else:
-        # The ODD's tagsDecl points at its stylesheet by name, so both travel together.
-        stem = Path(odd_path).stem
-        copies.append((f'odd/{stem}.odd', dest_dir / 'odd' / f'{stem}.odd'))
-        copies.append((f'odd/{stem}.css', dest_dir / 'odd' / f'{stem}.css'))
+    base_odd, base_css, start, ns, example_ident = _BASE_ODD[vocab]
+    odd_context = {
+        'base_odd': base_odd,
+        'base_css': base_css,
+        'start': start,
+        'ns_attr': '' if ns is None else f' ns="{ns}"',
+        'example_ident': example_ident,
+    }
+    for rel, tpl in ((odd_path, 'odd/custom.odd.tpl'), ('odd/custom.css', 'odd/custom.css.tpl')):
+        dest = dest_dir / rel
+        _record(
+            dest, written, skipped,
+            _write_text(dest, env.get_template(tpl).render(**odd_context), force=force),
+        )
+    if options.copy_base_odd:
+        # A copy beside custom.odd wins over the packaged ODD of the same name
+        # (see resolve_schema_source), so the project can edit its base too.
+        copies.append((f'odd/{base_odd}', dest_dir / 'odd' / base_odd))
+        copies.append((f'odd/{base_css}', dest_dir / 'odd' / base_css))
     copies.append((f'scaffold/sample/{vocab}.xml', dest_dir / SAMPLE_PATH))
     if options.base:
         copies.extend((src_rel, dest_dir / rel) for src_rel, rel in _BASE_COPIES)

@@ -43,7 +43,7 @@ released by e-editiones under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Use, modify and license
 them however you like, with or without attribution.
 
-`odd/custom.odd` is CC0 as well, but it inherits from `teipublisher.odd`, which comes from
+`odd/custom.odd` is CC0 as well, but it inherits from `[[ $base_odd ]]`, which comes from
 TEI Publisher and is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see the
 licence statement in its `teiHeader`). A transform module compiled from this ODD therefore
 incorporates CC BY-licensed processing models. That imposes no copyleft on your project —

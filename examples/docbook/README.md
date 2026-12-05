@@ -37,7 +37,7 @@ opm transform data/doc/quickstart.xml -t typst -o /tmp/quickstart.typ
 ```
 
 `-t print` uses `templates/print.html.tpl` (no handbook chrome / web components).
-The ODD’s `docbook.css` supplies `@page` and `float: footnote` rules for Prince,
+The packaged ODD’s `docbook.css` supplies `@page` and `float: footnote` rules for Prince,
 Paged.js, or the browser print dialog. Screen-only layout in `print.css` stays
 under `@media screen` so those engines see the print rules.
 ## Chunk and preview
@@ -64,7 +64,7 @@ documents into `chunks/assets/search/`.
 
 ## Layout
 
-- `odd/docbook.odd` — DocBook processing model (plus `docbook.css`)
+- `odd/custom.odd` — project ODD, inheriting the packaged `docbook.odd`
 - `templates/handbook.html.tpl` — documentation template with sidebar TOC
 - `templates/print.html.tpl` — paged-media template for `-t print`
 - `opm.toml` — `dbk_section_chunks`, depth 2, title/toc/breadcrumb fragments
@@ -77,11 +77,12 @@ scripts — is released by e-editiones under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); `opm init --example` copies
 it into your own project with no strings attached.
 
-The ODD under `odd/` is the exception: it comes from TEI Publisher and is
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), copyright 2017–2026
-e-editiones and individual contributors, building on TEI Consortium material that is itself
-CC BY 3.0 / BSD-2-Clause, as its own `teiHeader` states. Reuse it as you like; CC BY asks
-only that you keep that statement in the file and credit those it names.
+`odd/custom.odd` is CC0 as well, but it inherits from the packaged `docbook.odd`, which
+comes from TEI Publisher and is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+copyright 2017–2026 e-editiones and individual contributors, building on TEI Consortium
+material that is itself CC BY 3.0 / BSD-2-Clause. A transform module compiled from it
+therefore incorporates CC BY-licensed processing models, which asks only that you credit
+those it names.
 
 The documents under `data/` are not covered by that dedication. They are source texts with
 their own provenance and rights, noted above.

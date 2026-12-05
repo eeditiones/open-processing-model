@@ -7,7 +7,7 @@ pythonpath = ["."]
 profiles = ["pagefind"]
 
 [transform]
-odd = "odd/docbook.odd"
+odd = "odd/custom.odd"
 xpath_extensions = [
     "opm.runtime.common_xpath_functions"
 ]
