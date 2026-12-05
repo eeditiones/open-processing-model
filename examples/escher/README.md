@@ -42,37 +42,65 @@ cd examples/escher
 opm chunk data/letters --force --preview
 ```
 
-One page per letter goes to `chunks/B0096/index.html`, with a letter list at
+Each letter gets two pages, one per reading: the edited text at
+`chunks/B0096/edited/index.html` and the diplomatic text at
+`chunks/B0096/diplomatic/index.html`, with a letter list at
 `chunks/index.html`. Serve them (`opm serve`) rather than opening the files:
 the facsimile comes from the edition's IIIF server, and the page loads the
 TEI Publisher web components from a CDN.
 
 The letters are addressed by their number in the edition, `B0096`, as at
 `briefedition.alfred-escher.ch/briefe/B0096`, not by their file name. The
-files and their `xml:id` say `K_0096`; `[chunking]` derives the directory from
-that and puts the page at its `index.html`:
+files and their `xml:id` say `K_0096`; `[[chunking]]` derives the directory from
+that, adds the reading as a directory inside it (a `/` in the name nests it)
+and puts the page at its `index.html`:
 
 ```toml
-document_name = "'B' || substring-after(/TEI/@xml:id, 'K_')"
+document_name = "'B' || substring-after(/TEI/@xml:id, 'K_') || '/edited'"
 file_pattern = "index.html"
 ```
 
-## Two readings, one page
+## Two readings, two runs
 
-The page holds the transcription once. The ODD does not choose a reading. It
-classifies what the transcription records: `add` becomes `.addition`, `del`
-`.deletion`, `lb[@break='no']` a `.hyphen`, and `p/@rend` a class of its own.
-The **Edierter Text / Diplomatischer Text** switch in the toolbar
-(`templates/escher.js`) sets `body.escher--edited` or `body.escher--diplomatic`,
-and `templates/letter.css` shows what goes with each. The choice is remembered
-per browser. Without JavaScript the page shows the edited text.
+Each reading is rendered by a chunking run of its own, over the same files.
+Both use the same ODD and the same template; the diplomatic run passes one
+parameter more:
 
-The edition did this with `<pb-select-feature>` toggling a `.toggle` class and
-re-rendering the view; a static page only needs the class.
+```toml
+[[chunking]]
+name = "edited"
+document_name = "'B' || substring-after(/TEI/@xml:id, 'K_') || '/edited'"
+context = { features = { iiif = { enabled = false } } }
 
-One deliberate difference: the edition's edited text hides additions along with
-deletions. Here the edited text keeps them (unmarked), since an addition is the
-writer's text.
+[[chunking]]
+name = "diplomatic"
+document_name = "'B' || substring-after(/TEI/@xml:id, 'K_') || '/diplomatic'"
+parameters = { view = "diplomatic" }
+listed = false
+context = { features = { register = { enabled = false } } }
+```
+
+The ODD's models test that parameter where the readings differ. In the
+diplomatic reading, `del` is struck through, `add` is set in ⌜ ⌝, `metamark`,
+hyphens and underlining stay, and `lb` keeps the line ends. Everywhere else,
+the edited reading leaves deletions and metamarks out, runs the lines on and
+turns underlining into italics. Names and abbreviations open popovers only in
+the edited reading.
+
+The other settings of the diplomatic run:
+
+- `listed = false` keeps the diplomatic pages out of the letter list, where the
+  edited reading stands for the letter.
+- `context` switches a profile off for one run: the edited reading shows the
+  register beside the text, the diplomatic one the facsimile.
+
+The **Edierter Text / Diplomatischer Text** links in the toolbar
+(`templates/letter.html.tpl`) lead from one page to the other. The template
+knows which reading it renders from `$context?parameters?view`.
+
+One deliberate difference from the edition: its edited text hides additions
+along with deletions. Here the edited text keeps them (unmarked), since an
+addition is the writer's text.
 
 ## Lines and the facsimile
 
@@ -98,8 +126,8 @@ declaring them as a `[[transform.collections]]` and searching that from every
 line would parse them all for each letter, and look at each of them for every
 line.
 
-`templates/escher.js` then wraps each line in a `<span class="line">`. In the
-diplomatic view, hovering over a line asks the IIIF server for just that region
+On the diplomatic page, `templates/escher.js` then wraps each line in a
+`<span class="line">`. Hovering over a line asks the IIIF server for just that region
 (`…/escher!<image>/<x,y,w,h>/full/0/default.jpg`) and shows it above the line.
 It also emits `pb-show-annotation`, so the viewer turns to the page and frames
 the line.
@@ -125,26 +153,54 @@ profiles = ["edition-navigation", "registers", "iiif"]
   the serafin example, the ODD turns `correspContext` into a hidden `<nav>`
   whose `data-*` attributes name the neighbouring letters. These are the
   edition's letter numbers (`B0097`), which are also the names of the letters'
-  folders, so the link is `../B0097/`. A neighbour is linked only if it was
-  chunked in the same run, so at the ends of this five-letter sample the links
-  are greyed out. `[context.features.edition-navigation]` gives the labels in
+  folders, so the link is `../../B0097/edited/`, or `../../B0097/diplomatic/`
+  from a diplomatic page: each reading links to the same reading of its
+  neighbours. A neighbour is linked only if it was chunked in the same
+  run, so at the ends of this five-letter sample the links are greyed out. `[context.features.edition-navigation]` gives the labels in
   German.
-- `registers` puts the register into the left column, under the heading
-  "Kontexte" (`[context.features.register]`). The ODD's own `register` mode
-  decides what it lists.
-- `iiif` shows the facsimile in the right column with `<pb-facsimile>`, which
-  loads single page images from the edition's IIIF server
-  (`[context.features.iiif]`).
+- `registers` puts the register into the left column of the edited reading,
+  under the heading "Kontexte" (`[context.features.register]`). The ODD's own
+  `register` mode decides what it lists.
+- `iiif` shows the facsimile in the right column of the diplomatic reading
+  with `<pb-facsimile>`, which loads single page images from the edition's
+  IIIF server (`[context.features.iiif]`).
+
+## Print: Typst
+
+```bash
+opm transform data/letters/K_0097.xml -t typst -o letter.pdf
+```
+
+It prints the edited reading, as its web page shows it: running
+text, deletions and metamarks left out, underlining in italics. The layout of
+the manuscript stays: the dateline and signature to the right, opener and
+closer aligned as written, the postscript set apart. The transcriber's remarks
+(`note type="transcript"`: "verschnörkelt", "am linken Seitenrand:"), which the
+web page leaves out, stand in the margin beside their line, together with the
+page of the letter where it turns (`[2]`, with a bar in the text). A remark
+on where an addition was written ("am linken Seitenrand:") would be lost on
+its own once the insertion marks are gone, so the addition is set in ⸢ ⸣ and
+the remark names its first and last word: "⸢da … aufzuhalten.⸣ am linken
+Seitenrand". The
+commentary is set as footnotes. The title, letter number, shelfmark and
+keywords head the first page.
+
+What is printed is decided by the ODD: the `output="plain"` models and a few
+`output="typst"` ones. How it looks is decided by the template set in
+`[transform.typst]`: `templates/letter.typ.tpl` styles the classes the models
+leave (`para`, `right`, `dateline`, …) through `opm-css-fns`. It uses EB
+Garamond when it is installed.
 
 ## Project layout
 
 - `odd/escher.odd` — processing model (plus `escher.css`)
-- `templates/letter.html.tpl` — a letter: head and text, in both readings
-- `templates/letter.css` — the two readings, and the look of the navigation, register and facsimile column
+- `templates/letter.html.tpl` — a letter: head and text, for both readings
+- `templates/letter.css` — the diplomatic lines, and the look of the navigation, register and facsimile column
 - `templates/opm-theme-paper.css` — the "paper" theme, shared with the monograph example
-- `templates/escher.js` — view switch, lines, hover snippet, register highlighting
+- `templates/escher.js` — lines and hover snippet (diplomatic), register highlighting (edited)
+- `templates/letter.typ.tpl` — a letter in print, with Typst
 - `extensions/escher_functions.py` — `tp:region_image`, `tp:region_coords`
-- `opm.toml` — extension module, IIIF base URL, letter URLs, chunk fragments
+- `opm.toml` — extension module, IIIF base URL, the two chunking runs and their fragments
 - `data/letters/` — five letters
 - `data/regions/` — their facsimile mapping tables
 

@@ -495,3 +495,100 @@ def test_the_search_index_covers_every_run(tmp_path: Path) -> None:
 
     files = {record['metadata'].get('chunk') for record in records}
     assert {'intro.html', 'ref-p.html'} <= files, sorted(map(str, files))
+
+
+_TWO_READINGS = '''
+[context]
+reading = "shared"
+
+[[chunking]]
+name = "edited"
+odd = "tiny.odd"
+xpath = "//body/div[@type='chunk']"
+output_dir = "site"
+document_name = "/doc/@n"
+template = "page.html.tpl"
+
+[[chunking]]
+name = "diplomatic"
+odd = "tiny.odd"
+xpath = "//body/div[@type='chunk']"
+document_name = "/doc/@n || '/diplomatic'"
+template = "page.html.tpl"
+parameters = { view = "diplomatic" }
+listed = false
+context = { reading = "own" }
+'''
+
+
+def _two_readings(tmp_path: Path) -> Project:
+    (tmp_path / 'page.html.tpl').write_text(
+        '<html><body>[[ $context?reading ]]|[[ $context?parameters?view ]]</body></html>',
+        encoding='utf-8',
+    )
+    project = _two_run_project(tmp_path, _TWO_READINGS)
+    _named_doc(tmp_path / 'docs' / 'one.xml', 'x1')
+    _named_doc(tmp_path / 'docs' / 'two.xml', 'x2')
+    return project
+
+
+def test_an_unlisted_run_reads_into_the_listed_runs_directories(tmp_path: Path) -> None:
+    project = _two_readings(tmp_path)
+
+    run = project.chunk(tmp_path / 'docs')
+
+    out = tmp_path / 'site'
+    assert (out / 'x1' / '001.html').is_file()
+    assert (out / 'x1' / 'diplomatic' / '001.html').is_file()
+    manifest = json.loads((out / 'x1' / 'diplomatic' / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['listed'] is False
+    assert 'listed' not in json.loads((out / 'x1' / 'manifest.json').read_text(encoding='utf-8'))
+    # The collection index lists each document once, under the listed run.
+    index = run.index_file.read_text(encoding='utf-8')
+    assert 'href="x1/001.html"' in index and 'href="x2/001.html"' in index
+    assert 'diplomatic' not in index
+    # Search keys each file by its first run's directory.
+    assert run.document_dirs[(tmp_path / 'docs' / 'one.xml').resolve()] == 'x1'
+
+
+def test_a_runs_context_and_parameters_reach_its_templates(tmp_path: Path) -> None:
+    project = _two_readings(tmp_path)
+
+    project.chunk(tmp_path / 'docs')
+
+    out = tmp_path / 'site' / 'x1'
+    assert 'shared|' in (out / '001.html').read_text(encoding='utf-8')
+    assert 'own|diplomatic' in (out / 'diplomatic' / '001.html').read_text(encoding='utf-8')
+
+
+def test_a_listed_run_may_not_nest_its_directories(tmp_path: Path) -> None:
+    project = _two_run_project(tmp_path, _TWO_READINGS.replace('listed = false\n', ''))
+    _named_doc(tmp_path / 'docs' / 'one.xml', 'x1')
+
+    with pytest.raises(ValueError, match='inside the directory'):
+        project.chunk(tmp_path / 'docs')
+
+
+def test_a_runs_context_must_be_a_table(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match='context must be a table'):
+        _two_run_project(tmp_path, _TWO_READINGS.replace(
+            'context = { reading = "own" }', 'context = "own"',
+        ))
+
+
+def test_runs_over_the_same_input_are_grouped_by_document_name(tmp_path: Path) -> None:
+    from opm.project import chunk_inputs
+
+    (tmp_path / 'a.xml').write_text('<doc/>', encoding='utf-8')
+    edited = ChunkingConfig(name='edited', document_name='/doc/@n')
+    register = ChunkingConfig(name='register')
+    diplomatic = ChunkingConfig(name='diplomatic', document_name="/doc/@n || '/diplomatic'")
+
+    groups = chunk_inputs([edited, register, diplomatic], tmp_path)
+
+    # A run without a document_name shares the first run's directories; one
+    # with a name of its own reads the same files into its own.
+    assert [[run.name for run in group.runs] for group in groups] == [
+        ['edited', 'register'], ['diplomatic'],
+    ]
+    assert all(group.source == tmp_path for group in groups)

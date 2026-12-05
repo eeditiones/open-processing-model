@@ -72,6 +72,11 @@ items = [{ label = "Home", url = "/" }]
 # input = "data/**/*.xml"
 # Web components for this run's pages only (default: [transform.web] webcomponents)
 # webcomponents = true
+# Template values for this run's pages only, merged over [context]
+# context = { features = { iiif = { enabled = false } } }
+# Leave this run's documents out of the collection index, e.g. for a second
+# reading of documents another run lists (default: true)
+# listed = false
 # ODD used for chunking (falls back to [transform].odd / packaged default)
 # odd = "odd/my-customisation.odd"
 # XPath expression selecting chunk root elements

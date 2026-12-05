@@ -188,10 +188,14 @@ class ChunkProcessor:
         )
         # Chunk pages are HTML, so the web overlay applies. Includes the derived
         # webcomponents_url when web-component mode is on.
-        # An auxiliary page's own `context` table goes on top, merged the
-        # same way.
+        # The run's own `context` table goes on top, then an auxiliary page's,
+        # merged the same way.
         self.template_context: dict[str, Any] = merge_deep(
-            cfg.context_for('web', webcomponents=webcomponents), dict(context or {}),
+            merge_deep(
+                cfg.context_for('web', webcomponents=webcomponents),
+                dict(config.context or {}),
+            ),
+            dict(context or {}),
         )
         # The project's parameters, with this run's own on top: a run that
         # renders the same document differently (the documentation site's home
@@ -1056,6 +1060,10 @@ class ChunkProcessor:
             # An auxiliary page's directory must not read as a document in
             # the collection index (see collect_index_entries).
             payload['role'] = self.role
+        if not self.config.listed:
+            # A second presentation of a listed document: not an entry of its
+            # own in the collection index (see collect_index_entries).
+            payload['listed'] = False
         if self.config.name:
             for entry in payload['chunks']:
                 entry['run'] = self.config.name
@@ -1589,6 +1597,9 @@ def collect_index_entries(output_dir: Path) -> list[IndexEntry]:
             continue
         if data.get('role') and data['role'] != 'document':
             # An auxiliary page's directory ([[pages]]), not a chunked document.
+            continue
+        if data.get('listed') is False:
+            # A run with listed = false: another view of a listed document.
             continue
 
         name = manifest_file.parent.relative_to(output_dir).as_posix()
