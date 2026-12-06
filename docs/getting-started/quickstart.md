@@ -33,11 +33,13 @@ it demonstrates,`.gitignore` and agent guidance.
 
 | `--example` | Project |
 | --- | --- |
-| `jats` | Journal article: masthead, TOC rail, margin notes in print |
-| `docbook` | Software handbook: section chunking, global TOC, breadcrumbs, PDF print and EPUB |
-| `serafin` | Correspondence (TEI): transcription and translation, with person/place registers |
-| `monograph` | Monograph (TEI): critical edition of a book chapter, with the original pagination in the margin, two note series and breadcrumbs |
-| `shakespeare` | Shakespeare play (TEI): chunked by page rather than division, with IIIF facsimiles |
+| `jats` | Journal articles (JATS): masthead, table of contents beside the text, margin notes in print |
+| `docbook` | Software handbook (DocBook): split into sections, with a table of contents, breadcrumbs, search, PDF and EPUB |
+| `serafin` | Correspondence (TEI): transcription and translation side by side, with registers of people and places |
+| `escher` | Correspondence with facsimile (TEI): an edited and a diplomatic reading of each letter, facsimiles, registers, a chronology and search |
+| `monograph` | Monograph (TEI): critical edition of a book chapter, with the original pagination in the margin, two series of notes and breadcrumbs |
+| `shakespeare` | Shakespeare play (TEI): split by page rather than by scene, with the facsimile of each page |
+| `odd` | ODD documentation: guidelines and reference pages for an ODD, built with `opm odd document` |
 
 The client distinguishes two modes of processing: `transform` and `chunk`.
 
