@@ -25,7 +25,7 @@ opm init --example jats --templates  # include all available templates into `/te
 opm init --list-examples             # list all available example projects
 ```
 
-An **empty project** writes a configuration file (`opm.toml`), templating and CSS files (`/templates/`), an ODD (`/odd/`), sample data (`/data/sample.xml`), agent guidance (`AGENTS.md` and `CLAUDE.md`; existing copies are left untouched) and  `.gitignore`. The ODD will depend on the selected vocabulary, TEI being the default one, and it .
+An **empty project** writes a configuration file (`opm.toml`), templating and CSS files (`/templates/`), an ODD (`/odd/`), sample data (`/data/sample.xml`), agent guidance (`AGENTS.md` and `CLAUDE.md`; existing copies are left untouched) and `.gitignore`. The ODD, `odd/custom.odd`, builds on the stock ODD for the vocabulary you chose (TEI by default) and holds only your own changes.
 
 An **example** is a complete project — ODD, templates, config and real source
 documents — copied out of the package, with its own `README.md` describing what
