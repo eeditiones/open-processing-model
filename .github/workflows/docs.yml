@@ -33,7 +33,7 @@ jobs:
 
       # The sample PDFs need Typst and a LaTeX engine. Tectonic fetches the
       # LaTeX packages a document uses on demand; the templates' fonts come
-      # from Ubuntu (Typst brings New Computer Modern itself).
+      # from Ubuntu (Typst brings New Computer Modern and Libertinus Serif itself).
       - uses: typst-community/setup-typst@v5
         with:
           typst-version: "0.15.1"
@@ -43,7 +43,7 @@ jobs:
           tectonic-version: "0.17.0"
 
       - name: Install fonts
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-ebgaramond fonts-libertinus fonts-dejavu-core
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-ebgaramond fonts-dejavu-core
 
       # Generated into docs/samples/<example>/, published at /samples/.
       - name: Build example sites and PDFs
