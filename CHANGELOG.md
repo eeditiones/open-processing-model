@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Escher example: a plain web transform no longer shows an empty facsimile viewer; the viewer is on in the diplomatic chunking run only
 - `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
 
 ## [0.11.0] - 2026-12-04

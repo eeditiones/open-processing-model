@@ -97,8 +97,11 @@ correspondence_label = "Korrespondenz"
 
 # The edition's IIIF image server. pb-facsimile appends the image name from
 # each page's <pb-facs-link facs>; the hover snippet (escher.js) asks it for
-# one region. Only the diplomatic run shows the viewer.
+# one region. Only the diplomatic run shows the viewer: the ODD hands it the
+# page images in that reading alone, so it is off everywhere else (the
+# edited run, a plain web transform) and turned on in that run's context.
 [context.features.iiif]
+enabled = false
 viewer = "pb-facsimile"
 base_uri = "https://media.sources-online.org/iiif/2/escher!"
 label = "Faksimile"
@@ -153,7 +156,6 @@ file_pattern = "index.html"
 output_dir = "chunks"
 index_title = "Briefe"
 doc_path = "letters"
-context = { features = { iiif = { enabled = false } } }
 
 [[chunking.fragments]]
 name = "browse"
@@ -181,7 +183,7 @@ document_name = "'B' || substring-after(/TEI/@xml:id, 'K_') || '/diplomatic'"
 file_pattern = "index.html"
 parameters = { view = "diplomatic" }
 listed = false
-context = { features = { register = { enabled = false } } }
+context = { features = { register = { enabled = false }, iiif = { enabled = true } } }
 
 [[chunking.fragments]]
 name = "breadcrumbs"
