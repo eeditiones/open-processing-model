@@ -48,6 +48,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Escher example: a plain web transform no longer shows an empty facsimile viewer; the viewer is on in the diplomatic chunking run only
 - `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
 - LaTeX to PDF with `lualatex` or `xelatex` reruns until the `.aux` and `.toc` files settle (at most four runs), so a table of contents several pages long no longer gives page numbers that are a page or two short
 - A path returning mixed content (`dateline/node()`) keeps its text nodes in document order; they used to sort after every element, so a `pb:template` parameter like `[[dateline]]` came out scrambled
