@@ -54,6 +54,7 @@ dev = [
     "pytest>=8.0",
     # Build backend, needed here so tests can exercise hatch_build.py directly.
     "hatchling",
+    "jsonschema>=4.26.0",
 ]
 docs = [
     "zensical>=0.0.38",

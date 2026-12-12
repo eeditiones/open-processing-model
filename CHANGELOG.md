@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `opm.schema.json`, a JSON Schema for `opm.toml`, shipped in the package so editors can check and complete the configuration
+
 ### Fixed
 
 - Escher example: a plain web transform no longer shows an empty facsimile viewer; the viewer is on in the diplomatic chunking run only
