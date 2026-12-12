@@ -233,6 +233,17 @@ def test_tei_div_chunks_depth_one_returns_top_level_divs() -> None:
     assert all(c.getroottree().getroot() is root for c in chunks)
 
 
+def test_tei_div_chunks_without_divs_returns_body() -> None:
+    """A body with no div, such as a letter, is one chunk rather than none."""
+    root = _parse(f'''<TEI xmlns="{TEI_NS}"><text>
+  <front><div type="opener"><p>Dear Sir</p></div></front>
+  <body><p>one</p><p>two</p></body>
+</text></TEI>''')
+    chunks = tei_div_chunks(root, ChunkingConfig(depth=2))
+    assert [etree.QName(c).localname for c in chunks] == ['body']
+    assert chunks[0].getroottree().getroot() is root
+
+
 def test_tei_div_intro_maps_back_to_original_div() -> None:
     """``$get()`` on the intro copy reaches the stored div and its siblings."""
     from opm.runtime.xpath_env import XPathEnvironment

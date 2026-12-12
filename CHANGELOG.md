@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
+
 ## [0.11.0] - 2026-12-04
 
 Page templates now use jinks, the templating language of TEI Publisher, instead of Jinja, so templates can be shared between both. Reusable functionality such as IIIF facsimiles, edition navigation, register pages and Pagefind search comes as profiles, which `opm init` can add to a project. Chunking can produce additional pages beside the document pages, and the packaged layout and designs have been rebuilt on a common set of design tokens.

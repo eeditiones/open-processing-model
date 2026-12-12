@@ -64,17 +64,23 @@ def tei_div_chunks(root: etree._Element, config: ChunkingConfig) -> list[etree._
       ``pb`` alone do not count as intro.
 
     With ``depth = 1`` the result is identical to ``//text/body/div``.
+
+    A document whose ``body`` has no ``div`` at all (a letter, a short
+    poem) becomes a single chunk: its ``body``, or each ``body`` of a
+    ``group``.
     """
     ns = root.nsmap.get(None, '')
     prefix = 'tei:' if ns else ''
-    return _nested_section_chunks(
+    ns_map = {'tei': ns} if ns else {}
+    chunks = _nested_section_chunks(
         root,
         depth=max(1, config.depth),
         step=f'{prefix}div',
         section_tag=f'{{{ns}}}div' if ns else 'div',
-        ns_map={'tei': ns} if ns else {},
+        ns_map=ns_map,
         scope=f'//{prefix}text/{prefix}body//',
     )
+    return chunks or root.xpath(f'//{prefix}text/{prefix}body', namespaces=ns_map or None)
 
 
 def tei_pb_chunks(root: etree._Element, config: ChunkingConfig) -> list[etree._Element]:
