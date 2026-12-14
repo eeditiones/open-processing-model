@@ -854,6 +854,9 @@
                     <model predicate="$parameters?display='browse'" behaviour="block"/>
                     <model behaviour="metadata"/>
                 </elementSpec>
+                <elementSpec ident="facsimile" mode="change">
+                    <model behaviour="omit"/>
+                </elementSpec>
                 <elementSpec ident="TEI" mode="change">
                     <model predicate="$parameters?mode=('breadcrumb', 'title')" behaviour="pass-through">
             <param name="content" value="teiHeader"/>
