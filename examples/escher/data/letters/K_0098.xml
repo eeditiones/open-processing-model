@@ -1,8 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0098" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Dienstag, 06. September 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Haus und Garten (Bewirtschaftung)</term><term>Freundschaften</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-09-06">06. September 1831</date></correspAction><correspContext><ref type="previous" target="B0097"/><ref type="next" target="B0099"/><ref type="next-in-corresp" target="B0099"/><ref type="previous-in-corresp" target="B0097"/></correspContext></correspDesc></profileDesc></teiHeader><text><front>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0098" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Dienstag, 06. September 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Haus und Garten (Bewirtschaftung)</term><term>Freundschaften</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-09-06">06. September 1831</date></correspAction><correspContext><ref type="previous" target="B0097"/><ref type="next" target="B0099"/><ref type="next-in-corresp" target="B0099"/><ref type="previous-in-corresp" target="B0097"/></correspContext></correspDesc></profileDesc></teiHeader>
+<facsimile>
+  <surface xml:id="s1" n="1" ulx="0" uly="0" lrx="1107" lry="1440">
+    <graphic url="K_0098_1r_crop_rs.jpg" width="1107px" height="1440px"/>
+    <zone type="thumbnail" ulx="4" uly="7" lrx="1103" lry="477"/>
+    <zone xml:id="z-p1-l1" ulx="673" uly="7" lrx="1059" lry="115"/>
+    <zone xml:id="z-p1-l2" ulx="136" uly="71" lrx="468" lry="171"/>
+    <zone xml:id="z-p1-l3" ulx="265" uly="167" lrx="1059" lry="260"/>
+    <zone xml:id="z-p1-l4" ulx="57" uly="216" lrx="1065" lry="312"/>
+    <zone xml:id="z-p1-l5" ulx="52" uly="262" lrx="1077" lry="371"/>
+    <zone xml:id="z-p1-l6" ulx="57" uly="318" lrx="1084" lry="408"/>
+    <zone xml:id="z-p1-l7" ulx="60" uly="366" lrx="1097" lry="468"/>
+    <zone xml:id="z-p1-l8" ulx="56" uly="425" lrx="1085" lry="530"/>
+    <zone xml:id="z-p1-l9" ulx="59" uly="473" lrx="1091" lry="595"/>
+    <zone xml:id="z-p1-l10" ulx="62" uly="540" lrx="1087" lry="636"/>
+    <zone xml:id="z-p1-l11" ulx="67" uly="588" lrx="1073" lry="701"/>
+    <zone xml:id="z-p1-l12" ulx="68" uly="644" lrx="1069" lry="756"/>
+    <zone xml:id="z-p1-l13" ulx="71" uly="697" lrx="1085" lry="829"/>
+    <zone xml:id="z-p1-l14" ulx="76" uly="754" lrx="1070" lry="869"/>
+    <zone xml:id="z-p1-l15" ulx="61" uly="813" lrx="1087" lry="919"/>
+    <zone xml:id="z-p1-l16" ulx="66" uly="848" lrx="1103" lry="984"/>
+    <zone xml:id="z-p1-l17" ulx="74" uly="911" lrx="1094" lry="1035"/>
+    <zone xml:id="z-p1-l18" ulx="60" uly="971" lrx="1062" lry="1075"/>
+    <zone xml:id="z-p1-l19" ulx="59" uly="1019" lrx="894" lry="1111"/>
+    <zone xml:id="z-p1-l20" ulx="919" uly="1104" lrx="1009" lry="1147"/>
+    <zone xml:id="z-p1-l21" ulx="200" uly="1077" lrx="1088" lry="1183"/>
+    <zone xml:id="z-p1-l22" ulx="66" uly="1118" lrx="1053" lry="1240"/>
+    <zone xml:id="z-p1-l23" ulx="61" uly="1168" lrx="1086" lry="1272"/>
+    <zone xml:id="z-p1-l24" ulx="61" uly="1209" lrx="1083" lry="1320"/>
+    <zone xml:id="z-p1-l25" ulx="64" uly="1232" lrx="934" lry="1323"/>
+    <zone xml:id="z-p1-l26" ulx="168" uly="1278" lrx="1089" lry="1365"/>
+    <zone xml:id="z-p1-l27" ulx="65" uly="1285" lrx="1096" lry="1389"/>
+    <zone xml:id="z-p1-l28" ulx="67" uly="1329" lrx="1103" lry="1411"/>
+    <zone xml:id="z-p1-l29" ulx="63" uly="1361" lrx="1015" lry="1429"/>
+    <zone xml:id="z-p1-l30" ulx="27" uly="46" lrx="92" lry="1302"/>
+    <zone xml:id="z-p1-l31" ulx="4" uly="45" lrx="44" lry="429"/>
+    <zone xml:id="z-p1-l32" ulx="7" uly="431" lrx="37" lry="477"/>
+  </surface>
+</facsimile>
+<text><front>
+      <pb n="1" facs="#s1"/>
       <div type="dateline">
         <p rend="right" xml:id="K_0098_p1">
-                    <lb xml:id="p1-l1"/>
+                    <lb xml:id="p1-l1" facs="#z-p1-l1"/>
                     <note type="transcript">Siegel</note>
           <placeName key="Zürich_Stadt">Zürich</placeName>. 
          <date when="1831-09-06">6<hi rend="sup">ten</hi> <choice><abbr>7<hi rend="sup">ber</hi> </abbr><expan>September</expan></choice>
@@ -11,54 +51,54 @@
       </div>
       <div type="opener">
         <p rend="indent" xml:id="K_0098_p2">
-                    <lb xml:id="p1-l2"/>Theuerster Lehrer!</p>
+                    <lb xml:id="p1-l2" facs="#z-p1-l2"/>Theuerster Lehrer!</p>
       </div>
     </front><body>
       <p rend="indent" xml:id="K_0098_p3">
-                <lb xml:id="p1-l3"/>Wie freuten sich <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> und <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> <date when="1831-09-06">diesen Morgen</date>, <lb xml:id="p1-l4"/> als sich die Wolken etwas
-				verzogen hatten, und der Himmel ein wenig <lb xml:id="p1-l5"/> lichter war! 6 Schreiner
-				kamen, weil sie auf den ersten schönen Tag<lb xml:id="p1-l6"/> bestellt worden waren, um
-				Meublen ins Schiff zu tragen; als<lb xml:id="p1-l7"/> man sich nach diesem umsehen
+                <lb xml:id="p1-l3" facs="#z-p1-l3"/>Wie freuten sich <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> und <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> <date when="1831-09-06">diesen Morgen</date>, <lb xml:id="p1-l4" facs="#z-p1-l4"/> als sich die Wolken etwas
+				verzogen hatten, und der Himmel ein wenig <lb xml:id="p1-l5" facs="#z-p1-l5"/> lichter war! 6 Schreiner
+				kamen, weil sie auf den ersten schönen Tag<lb xml:id="p1-l6" facs="#z-p1-l6"/> bestellt worden waren, um
+				Meublen ins Schiff zu tragen; als<lb xml:id="p1-l7" facs="#z-p1-l7"/> man sich nach diesem umsehen
 				wollte, <add>das auf d. ersten schönen Tag bestellt worden war</add> kam es heraus,
-				daß der<lb xml:id="p1-l8"/> Schiffmann, glaubend, daß das Wetter, Meublen zu ziehen,
-				nicht <lb xml:id="p1-l9"/> erlaube, das Schiff für diesen Tag ausgemiethet<!-- ursprünglich "nur gemiethet"; korr. BF, 20.09.2011 --> hatte. Also
-					<del>war</del> <lb xml:id="p1-l10"/> konnte man gar kein Schiff laden, weil sonst keines<!-- ursprünglich "keiner"; korr. BF, 20.09.2011 --> da war,<lb xml:id="p1-l11"/> das<!-- ursprünglich "der"; korr. BF, 20.09.2011 --> mit einer Brücke, wie dieses<!-- ursprünglich "dieser"; korr. BF, 20.09.2011 --> versehen worden war. Diese <lb xml:id="p1-l12"/> mannigfaltigen Hindernisse zwingen uns, Morgens nicht <lb xml:id="p1-l13"/> nach <placeName key="Belvoir_Enge_Zürich">Belvoir</placeName> <hi rend="underline">zum Bleiben</hi> zu gehen; <date when="1831-09-08">Donnerstags</date> ist Feyertag; <lb xml:id="p1-l14"/> also können wir auch an diesem Tage nicht gehen, dagegen auf<lb xml:id="p1-l15"/>  <date when="1831-09-09">Freytag</date> wird das eigentliche Ziehen dorthin abgestellt
-				werden, <lb xml:id="p1-l16"/>
+				daß der<lb xml:id="p1-l8" facs="#z-p1-l8"/> Schiffmann, glaubend, daß das Wetter, Meublen zu ziehen,
+				nicht <lb xml:id="p1-l9" facs="#z-p1-l9"/> erlaube, das Schiff für diesen Tag ausgemiethet<!-- ursprünglich "nur gemiethet"; korr. BF, 20.09.2011 --> hatte. Also
+					<del>war</del> <lb xml:id="p1-l10" facs="#z-p1-l10"/> konnte man gar kein Schiff laden, weil sonst keines<!-- ursprünglich "keiner"; korr. BF, 20.09.2011 --> da war,<lb xml:id="p1-l11" facs="#z-p1-l11"/> das<!-- ursprünglich "der"; korr. BF, 20.09.2011 --> mit einer Brücke, wie dieses<!-- ursprünglich "dieser"; korr. BF, 20.09.2011 --> versehen worden war. Diese <lb xml:id="p1-l12" facs="#z-p1-l12"/> mannigfaltigen Hindernisse zwingen uns, Morgens nicht <lb xml:id="p1-l13" facs="#z-p1-l13"/> nach <placeName key="Belvoir_Enge_Zürich">Belvoir</placeName> <hi rend="underline">zum Bleiben</hi> zu gehen; <date when="1831-09-08">Donnerstags</date> ist Feyertag; <lb xml:id="p1-l14" facs="#z-p1-l14"/> also können wir auch an diesem Tage nicht gehen, dagegen auf<lb xml:id="p1-l15" facs="#z-p1-l15"/>  <date when="1831-09-09">Freytag</date> wird das eigentliche Ziehen dorthin abgestellt
+				werden, <lb xml:id="p1-l16" facs="#z-p1-l16"/>
                 <del>daß</del> Sie <add>können</add> also Ihren lieben Brief mir noch <hi rend="underline">zum letzten
-					Mahle</hi> (!)<lb xml:id="p1-l17"/> in den Neuberg senden! Um <hi rend="underline">12 Uhr.</hi> noch einige
+					Mahle</hi> (!)<lb xml:id="p1-l17" facs="#z-p1-l17"/> in den Neuberg senden! Um <hi rend="underline">12 Uhr.</hi> noch einige
 				Worte. Verzei
-                <lb xml:id="p1-l18"/>hen Sie mir d. schlechte Schrift, wegen <del>sehr</del> Mangel an
-				Zeit! Also<lb xml:id="p1-l19"/> auf Wiedersehen für ein Paar Zeilen auf 12 Uhr!</p>
+                <lb xml:id="p1-l18" facs="#z-p1-l18"/>hen Sie mir d. schlechte Schrift, wegen <del>sehr</del> Mangel an
+				Zeit! Also<lb xml:id="p1-l19" facs="#z-p1-l19"/> auf Wiedersehen für ein Paar Zeilen auf 12 Uhr!</p>
       <p rend="right" xml:id="K_0098_p4">
-                <lb xml:id="p1-l20"/>
+                <lb xml:id="p1-l20" facs="#z-p1-l20"/>
         <hi rend="underline">12 Uhr.</hi>
       </p>
       <p rend="indent" xml:id="K_0098_p5">
-                <lb xml:id="p1-l21"/>Ihren Brief, für den ich Ihnen tausend Mahl danke, erhielt ich <date when="1831-09-06">diesen<lb xml:id="p1-l22"/> Morgen</date>! Sie unterschreiben sich
-				wohl <hi rend="underline">ganz</hi> <hi rend="underline">der</hi> <hi rend="underline">Unsrige</hi>, aber Sie fühlen <del>wahrs</del> <lb xml:id="p1-l23"/>gewiß mit uns, daß, wenn dieses der Fall wäre, Sie uns in diesen
+                <lb xml:id="p1-l21" facs="#z-p1-l21"/>Ihren Brief, für den ich Ihnen tausend Mahl danke, erhielt ich <date when="1831-09-06">diesen<lb xml:id="p1-l22" facs="#z-p1-l22"/> Morgen</date>! Sie unterschreiben sich
+				wohl <hi rend="underline">ganz</hi> <hi rend="underline">der</hi> <hi rend="underline">Unsrige</hi>, aber Sie fühlen <del>wahrs</del> <lb xml:id="p1-l23" facs="#z-p1-l23"/>gewiß mit uns, daß, wenn dieses der Fall wäre, Sie uns in diesen
 				müh- und kum
-                <lb xml:id="p1-l24"/>mervollen Tagen <add>
+                <lb xml:id="p1-l24" facs="#z-p1-l24"/>mervollen Tagen <add>
                     <del>uns</del> </add> umgeben würden. Aber
-				ach! es ist leider nur zu wahr, daß Sie jetzt<lb xml:id="p1-l25"/> mehr <add>denen</add>
+				ach! es ist leider nur zu wahr, daß Sie jetzt<lb xml:id="p1-l25" facs="#z-p1-l25"/> mehr <add>denen</add>
 				angehören, denen die Pflicht Ihnen gebiethet, Ihre Kräfte zu widmen!</p>
       <p rend="indent" xml:id="K_0098_p6">
-                <lb xml:id="p1-l26"/>Die gewiß oft <hi rend="underline">peinliche</hi> Unruhe, in die die Ihnen bekannten
+                <lb xml:id="p1-l26" facs="#z-p1-l26"/>Die gewiß oft <hi rend="underline">peinliche</hi> Unruhe, in die die Ihnen bekannten
 				Hindernisse in den so ange
-                <lb xml:id="p1-l27"/>häuften Geschäften <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> versetzt, wirken
+                <lb xml:id="p1-l27" facs="#z-p1-l27"/>häuften Geschäften <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> versetzt, wirken
 					nachth<add>eilig</add>
-                <note type="transcript">ein Teil des Papiers fehlt</note> <add>a</add>uf Ihre Gesundheit, und erregen oft bey ihr<lb xml:id="p1-l28"/> die
+                <note type="transcript">ein Teil des Papiers fehlt</note> <add>a</add>uf Ihre Gesundheit, und erregen oft bey ihr<lb xml:id="p1-l28" facs="#z-p1-l28"/> die
 				Besorgniß, ob wohl ihre Kräft hinreichen werden<note type="transcript">ein Teil des Papiers
-					fehlt</note> das <add>das</add> <add type="?">...</add> bevor stehende Mühsame zu ertragen?<lb xml:id="p1-l29"/> Wie viel
+					fehlt</note> das <add>das</add> <add type="?">...</add> bevor stehende Mühsame zu ertragen?<lb xml:id="p1-l29" facs="#z-p1-l29"/> Wie viel
 				würde ein tröstendes, theilnehmendes Wort
                 <note type="transcript">ein Teil des Papiers fehlt</note> eines mitfühlenden Freundes erleichtern!</p>
     </body><back>
       <div type="closer">
         <p rend="left" xml:id="K_0098_p7">
-                    <lb xml:id="p1-l30"/>Die freundlichsten und herzlichsten
-					Grüße von den Lieben und Theuren im Neuberg, schickt Ihnen der Sie umarmende <lb xml:id="p1-l31"/> mit ganzer Seele an Ihnen hängende</p>
+                    <lb xml:id="p1-l30" facs="#z-p1-l30"/>Die freundlichsten und herzlichsten
+					Grüße von den Lieben und Theuren im Neuberg, schickt Ihnen der Sie umarmende <lb xml:id="p1-l31" facs="#z-p1-l31"/> mit ganzer Seele an Ihnen hängende</p>
       </div>
       <div type="signature">
         <p rend="left" xml:id="K_0098_p8">
-                    <lb xml:id="p1-l32"/>A.</p>
+                    <lb xml:id="p1-l32" facs="#z-p1-l32"/>A.</p>
       </div>
     </back></text></TEI>

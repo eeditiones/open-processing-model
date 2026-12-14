@@ -1,83 +1,139 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0097" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Samstag / Montag, 09. / 11. Juli 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><bibl>Jung, Aufbruch, S. 62</bibl><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Feiern und Anlässe</term><term>Freundschaften</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-07-09">09. Juli 1831</date><date when="1831-07-11">11. Juli 1831</date></correspAction><correspContext><ref type="previous" target="B0096"/><ref type="next" target="B0098"/><ref type="next-in-corresp" target="B0098"/><ref type="previous-in-corresp" target="B0096"/></correspContext></correspDesc></profileDesc></teiHeader><text><front>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0097" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Samstag / Montag, 09. / 11. Juli 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><bibl>Jung, Aufbruch, S. 62</bibl><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Feiern und Anlässe</term><term>Freundschaften</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-07-09">09. Juli 1831</date><date when="1831-07-11">11. Juli 1831</date></correspAction><correspContext><ref type="previous" target="B0096"/><ref type="next" target="B0098"/><ref type="next-in-corresp" target="B0098"/><ref type="previous-in-corresp" target="B0096"/></correspContext></correspDesc></profileDesc></teiHeader>
+<facsimile>
+  <surface xml:id="s1" n="1" ulx="0" uly="0" lrx="1183" lry="1440">
+    <graphic url="K_0097_1r_crop.jpg" width="1183px" height="1440px"/>
+    <zone type="thumbnail" ulx="21" uly="21" lrx="1182" lry="1432"/>
+    <zone xml:id="z-p1-l1" ulx="563" uly="21" lrx="1135" lry="226"/>
+    <zone xml:id="z-p1-l2" ulx="827" uly="152" lrx="938" lry="202"/>
+    <zone xml:id="z-p1-l3" ulx="21" uly="135" lrx="590" lry="292"/>
+    <zone xml:id="z-p1-l4" ulx="322" uly="217" lrx="897" lry="392"/>
+    <zone xml:id="z-p1-l5" ulx="112" uly="337" lrx="1144" lry="447"/>
+    <zone xml:id="z-p1-l6" ulx="54" uly="420" lrx="1156" lry="510"/>
+    <zone xml:id="z-p1-l7" ulx="55" uly="470" lrx="1182" lry="565"/>
+    <zone xml:id="z-p1-l8" ulx="55" uly="523" lrx="1152" lry="614"/>
+    <zone xml:id="z-p1-l9" ulx="59" uly="563" lrx="1168" lry="664"/>
+    <zone xml:id="z-p1-l10" ulx="66" uly="619" lrx="1152" lry="698"/>
+    <zone xml:id="z-p1-l11" ulx="68" uly="664" lrx="1150" lry="756"/>
+    <zone xml:id="z-p1-l12" ulx="66" uly="717" lrx="1182" lry="811"/>
+    <zone xml:id="z-p1-l13" ulx="72" uly="765" lrx="1166" lry="860"/>
+    <zone xml:id="z-p1-l14" ulx="77" uly="807" lrx="1181" lry="911"/>
+    <zone xml:id="z-p1-l15" ulx="76" uly="860" lrx="1149" lry="956"/>
+    <zone xml:id="z-p1-l16" ulx="87" uly="919" lrx="1169" lry="995"/>
+    <zone xml:id="z-p1-l17" ulx="80" uly="963" lrx="1142" lry="1054"/>
+    <zone xml:id="z-p1-l18" ulx="89" uly="1017" lrx="1141" lry="1101"/>
+    <zone xml:id="z-p1-l19" ulx="92" uly="1064" lrx="1148" lry="1147"/>
+    <zone xml:id="z-p1-l20" ulx="86" uly="1109" lrx="1169" lry="1201"/>
+    <zone xml:id="z-p1-l21" ulx="96" uly="1170" lrx="395" lry="1243"/>
+    <zone xml:id="z-p1-l22" ulx="249" uly="1219" lrx="1129" lry="1295"/>
+    <zone xml:id="z-p1-l23" ulx="105" uly="1265" lrx="271" lry="1345"/>
+    <zone xml:id="z-p1-l24" ulx="309" uly="1260" lrx="844" lry="1336"/>
+    <zone xml:id="z-p1-l25" ulx="331" uly="1321" lrx="445" lry="1401"/>
+    <zone xml:id="z-p1-l26" ulx="645" uly="1319" lrx="903" lry="1432"/>
+  </surface>
+  <surface xml:id="s2" n="2" ulx="0" uly="0" lrx="1181" lry="1440">
+    <graphic url="K_0097_1v_crop.jpg" width="1181px" height="1440px"/>
+    <zone type="thumbnail" ulx="100" uly="23" lrx="1180" lry="1015"/>
+    <zone xml:id="z-p2-l1" ulx="734" uly="23" lrx="948" lry="91"/>
+    <zone xml:id="z-p2-l2" ulx="113" uly="122" lrx="1180" lry="220"/>
+    <zone xml:id="z-p2-l3" ulx="105" uly="177" lrx="1180" lry="252"/>
+    <zone xml:id="z-p2-l4" ulx="108" uly="221" lrx="1180" lry="296"/>
+    <zone xml:id="z-p2-l5" ulx="108" uly="263" lrx="1180" lry="345"/>
+    <zone xml:id="z-p2-l6" ulx="110" uly="307" lrx="1156" lry="369"/>
+    <zone xml:id="z-p2-l7" ulx="117" uly="353" lrx="1136" lry="427"/>
+    <zone xml:id="z-p2-l8" ulx="125" uly="394" lrx="1170" lry="474"/>
+    <zone xml:id="z-p2-l9" ulx="117" uly="440" lrx="1162" lry="504"/>
+    <zone xml:id="z-p2-l10" ulx="100" uly="484" lrx="1118" lry="559"/>
+    <zone xml:id="z-p2-l11" ulx="288" uly="524" lrx="1096" lry="630"/>
+    <zone xml:id="z-p2-l12" ulx="108" uly="594" lrx="1122" lry="673"/>
+    <zone xml:id="z-p2-l13" ulx="108" uly="640" lrx="1091" lry="719"/>
+    <zone xml:id="z-p2-l14" ulx="222" uly="716" lrx="287" lry="767"/>
+    <zone xml:id="z-p2-l15" ulx="337" uly="735" lrx="391" lry="794"/>
+    <zone xml:id="z-p2-l16" ulx="427" uly="754" lrx="727" lry="823"/>
+    <zone xml:id="z-p2-l17" ulx="429" uly="794" lrx="663" lry="860"/>
+    <zone xml:id="z-p2-l18" ulx="644" uly="783" lrx="1051" lry="1015"/>
+  </surface>
+</facsimile>
+<text><front>
+      <pb n="1" facs="#s1"/>
       <div type="dateline">
         <p rend="right" xml:id="K_0097_p1">
-                    <lb xml:id="p1-l1"/>
+                    <lb xml:id="p1-l1" facs="#z-p1-l1"/>
           <placeName key="Zürich_Stadt">Zürich</placeName>
          <date when="1831-07-09">9 Juli</date>
                     <note type="transcript">verschnörkelt und verziert</note>
-          <lb xml:id="p1-l2"/>1831</p>
+          <lb xml:id="p1-l2" facs="#z-p1-l2"/>1831</p>
       </div>
       <div type="opener">
         <p rend="left" xml:id="K_0097_p2">
-                    <lb xml:id="p1-l3"/>Liebster, bester Lehrer!<note type="transcript">verschnörkelt und
+                    <lb xml:id="p1-l3" facs="#z-p1-l3"/>Liebster, bester Lehrer!<note type="transcript">verschnörkelt und
 						verziert</note> </p>
         <p rend="center" xml:id="K_0097_p3">
-                    <lb xml:id="p1-l4"/>Theuerster Freund!<note type="transcript">verschnörkelt und
+                    <lb xml:id="p1-l4" facs="#z-p1-l4"/>Theuerster Freund!<note type="transcript">verschnörkelt und
 						verziert</note> </p>
       </div>
     </front><body>
       <p rend="indent" xml:id="K_0097_p4">
-                <lb xml:id="p1-l5"/>Wie freue ich mich, bald für lange zu Ihnen kommen zu können; denn
+                <lb xml:id="p1-l5" facs="#z-p1-l5"/>Wie freue ich mich, bald für lange zu Ihnen kommen zu können; denn
 					 <date when="1831-07-14">Donner
-                    <lb xml:id="p1-l6"/>stags</date> gehen meine Ferien an, die vier Wochen dauern werden.
-				Ob ich <date when="1831-07-14">Donnerstags</date> bey<lb xml:id="p1-l7"/> Ihnen bleiben werde,
-				oder nicht, ist ungewiß. Ihre Hausmutter in <placeName key="Zürich_Stadt">Zürich</placeName> schlägt <lb xml:id="p1-l8"/> Ihnen für diese zahlreiche Gesellschaft
-				folgenden Küchenzettel vor: 1. Erbsensuppe.<lb xml:id="p1-l9"/> 2. Gesottenes
+                    <lb xml:id="p1-l6" facs="#z-p1-l6"/>stags</date> gehen meine Ferien an, die vier Wochen dauern werden.
+				Ob ich <date when="1831-07-14">Donnerstags</date> bey<lb xml:id="p1-l7" facs="#z-p1-l7"/> Ihnen bleiben werde,
+				oder nicht, ist ungewiß. Ihre Hausmutter in <placeName key="Zürich_Stadt">Zürich</placeName> schlägt <lb xml:id="p1-l8" facs="#z-p1-l8"/> Ihnen für diese zahlreiche Gesellschaft
+				folgenden Küchenzettel vor: 1. Erbsensuppe.<lb xml:id="p1-l9" facs="#z-p1-l9"/> 2. Gesottenes
 				Rindfleisch. 3. Gesottene Erdäpfel oder Erdäpfel in der Mundur
-					mit<lb xml:id="p1-l10"/> einem <hi rend="underline">Stock</hi> Butter. 4. Eine <hi rend="underline">wohlgenährte</hi> (!)
-				Hamme mit Salat, (für welchen wir<lb xml:id="p1-l11"/> sorgen werden). 5.
+					mit<lb xml:id="p1-l10" facs="#z-p1-l10"/> einem <hi rend="underline">Stock</hi> Butter. 4. Eine <hi rend="underline">wohlgenährte</hi> (!)
+				Hamme mit Salat, (für welchen wir<lb xml:id="p1-l11" facs="#z-p1-l11"/> sorgen werden). 5.
 					<hi rend="underline">Verbratene</hi> Kugeln oder sollte Töde diese Fabrication nicht verste
-                <lb xml:id="p1-l12"/>hen, ein anderes in ihre Wissenschaft einschlagendes Küchlein.
-					<hi rend="underline">Anmerkung für den Leser</hi>:<lb xml:id="p1-l13"/> Sollten noch beschnittene
-				Aepfelstücklein vorräthig seyn, so könnte<del>n</del> davon als zweytes<lb xml:id="p1-l14"/> Gemüse gegeben werden. Zum Abendessen würde man von <placeName key="Zürich_Stadt">Zürich</placeName> aus für Eier
-                <lb xml:id="p1-l15"/>zöpfchen sorgen. Dem umsicht<add>ig</add>en Hausvater braucht es
-				nicht erst gesagt zu <lb xml:id="p1-l16"/> werden, daß er in dieser Hinsicht die
-				nöthigen Vorkehrungen treffe, ehe er das<lb xml:id="p1-l17"/> Haus verlasse, damit die
-				bedächtliche Dienerinn während seiner Abwesenheit<lb xml:id="p1-l18"/> Alles zu
+                <lb xml:id="p1-l12" facs="#z-p1-l12"/>hen, ein anderes in ihre Wissenschaft einschlagendes Küchlein.
+					<hi rend="underline">Anmerkung für den Leser</hi>:<lb xml:id="p1-l13" facs="#z-p1-l13"/> Sollten noch beschnittene
+				Aepfelstücklein vorräthig seyn, so könnte<del>n</del> davon als zweytes<lb xml:id="p1-l14" facs="#z-p1-l14"/> Gemüse gegeben werden. Zum Abendessen würde man von <placeName key="Zürich_Stadt">Zürich</placeName> aus für Eier
+                <lb xml:id="p1-l15" facs="#z-p1-l15"/>zöpfchen sorgen. Dem umsicht<add>ig</add>en Hausvater braucht es
+				nicht erst gesagt zu <lb xml:id="p1-l16" facs="#z-p1-l16"/> werden, daß er in dieser Hinsicht die
+				nöthigen Vorkehrungen treffe, ehe er das<lb xml:id="p1-l17" facs="#z-p1-l17"/> Haus verlasse, damit die
+				bedächtliche Dienerinn während seiner Abwesenheit<lb xml:id="p1-l18" facs="#z-p1-l18"/> Alles zu
 					di<add>e</add>sem Empfang vorbereiten könne<del>n</del>, denn wir zählen <hi rend="underline">ganz
-					bestimmt</hi> <lb xml:id="p1-l19"/> auf Sie für den Heinrichstag. <persName key="Escher-_vom-Glas-Heinrich">Papa's</persName> Husten verliert sich; 
+					bestimmt</hi> <lb xml:id="p1-l19" facs="#z-p1-l19"/> auf Sie für den Heinrichstag. <persName key="Escher-_vom-Glas-Heinrich">Papa's</persName> Husten verliert sich; 
 					<persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName>
-				 geht es<lb xml:id="p1-l20"/> im Ganzen immer gleich, ausgenommen, daß sich seit <date when="1831-07-08">gestern</date> die Geschwulscht<note type="transcript">sic!</note> <lb xml:id="p1-l21"/> zertheilte.</p>
+				 geht es<lb xml:id="p1-l20" facs="#z-p1-l20"/> im Ganzen immer gleich, ausgenommen, daß sich seit <date when="1831-07-08">gestern</date> die Geschwulscht<note type="transcript">sic!</note> <lb xml:id="p1-l21" facs="#z-p1-l21"/> zertheilte.</p>
       <p rend="indent" xml:id="K_0097_p5">
-                <lb xml:id="p1-l22"/>Wahrscheinlich werde ich <date when="1831-07-11">Montags</date> diesem
-				Brife<note type="transcript">sic!</note> noch etwas <lb xml:id="p1-l23"/> beyfügen.</p>
+                <lb xml:id="p1-l22" facs="#z-p1-l22"/>Wahrscheinlich werde ich <date when="1831-07-11">Montags</date> diesem
+				Brife<note type="transcript">sic!</note> noch etwas <lb xml:id="p1-l23" facs="#z-p1-l23"/> beyfügen.</p>
     </body><back>
       <div type="closer">
         <p rend="center" xml:id="K_0097_p6">
-                    <lb xml:id="p1-l24"/>Indessen umarmt Sie recht herzlich<lb xml:id="p1-l25"/> Ihr</p>
+                    <lb xml:id="p1-l24" facs="#z-p1-l24"/>Indessen umarmt Sie recht herzlich<lb xml:id="p1-l25" facs="#z-p1-l25"/> Ihr</p>
       </div>
       <div type="signature">
         <p rend="right" xml:id="K_0097_p7">
-                    <lb xml:id="p1-l26"/>Alfred<note type="transcript">verschnörkelt und verziert</note> <pb n="2"/>
+                    <lb xml:id="p1-l26" facs="#z-p1-l26"/>Alfred<note type="transcript">verschnörkelt und verziert</note> <pb n="2" facs="#s2"/>
                 </p>
       </div>
       <postscript>
         <p rend="right" xml:id="K_0097_p8">
-                    <lb xml:id="p2-l1"/>
+                    <lb xml:id="p2-l1" facs="#z-p2-l1"/>
          <date when="1831-07-11">11<hi rend="sup">ter</hi> Juli</date>
         </p>
         <p rend="left" xml:id="K_0097_p9">
-                    <lb xml:id="p2-l2"/>
+                    <lb xml:id="p2-l2" facs="#z-p2-l2"/>
          <date when="1831-07-11">Diesen Morgen</date> früh, mein Theuerster, erhielt ich Ihren
-					lieben Brief, für den ich Ihnen<lb xml:id="p2-l3"/> tausend Mahl danke. Sehr freute
+					lieben Brief, für den ich Ihnen<lb xml:id="p2-l3" facs="#z-p2-l3"/> tausend Mahl danke. Sehr freute
 					es mich, daß Sie zwey Tage in <placeName key="Zürich_Stadt">Zürich</placeName>, in Ihrer so freund
-                    <lb xml:id="p2-l4"/>lichen Heimath, verweilen werden. Ich sage «zwey Tage»; denn
-					natürlich einem<lb xml:id="p2-l5"/> solchen Anlaße weicht eine Turnfahrt, die dann
-					auf ein ander Mahl verschoben<lb xml:id="p2-l6"/> werden kann, daß Sie aber zu
-					Stande kommen werde, <hi rend="underline">hoffe ich doch!</hi> <persName key="Johann">Johann</persName> <lb xml:id="p2-l7"/> wird unfehlbar morgen Sie abhohlen und wird uns einen lieben,
-					guten Mann<lb xml:id="p2-l8"/> bringen, der uns so <hi rend="underline">ganz</hi> angehört, und von dem
+                    <lb xml:id="p2-l4" facs="#z-p2-l4"/>lichen Heimath, verweilen werden. Ich sage «zwey Tage»; denn
+					natürlich einem<lb xml:id="p2-l5" facs="#z-p2-l5"/> solchen Anlaße weicht eine Turnfahrt, die dann
+					auf ein ander Mahl verschoben<lb xml:id="p2-l6" facs="#z-p2-l6"/> werden kann, daß Sie aber zu
+					Stande kommen werde, <hi rend="underline">hoffe ich doch!</hi> <persName key="Johann">Johann</persName> <lb xml:id="p2-l7" facs="#z-p2-l7"/> wird unfehlbar morgen Sie abhohlen und wird uns einen lieben,
+					guten Mann<lb xml:id="p2-l8" facs="#z-p2-l8"/> bringen, der uns so <hi rend="underline">ganz</hi> angehört, und von dem
 					wir <hi rend="underline">auch nicht einen Punkt</hi>
-                    <note type="transcript">«einen» doppelt unterstrichen</note> <lb xml:id="p2-l9"/> den <placeName key="Bubikon">Bubikonern</placeName>
-					abtreten!! Ja!! wahrlich!! <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> ist <date when="1831-07-11">heute</date> den ganzen<lb xml:id="p2-l10"/> Morgen angegriffen
+                    <note type="transcript">«einen» doppelt unterstrichen</note> <lb xml:id="p2-l9" facs="#z-p2-l9"/> den <placeName key="Bubikon">Bubikonern</placeName>
+					abtreten!! Ja!! wahrlich!! <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> ist <date when="1831-07-11">heute</date> den ganzen<lb xml:id="p2-l10" facs="#z-p2-l10"/> Morgen angegriffen
 					und es ist <del>I</del> <add>i</add>hr ziemlich übel.</p>
         <p rend="indent" xml:id="K_0097_p10">
-                    <lb xml:id="p2-l11"/>In der <hi rend="underline">freudigsten</hi> Erwartung einen mir <add>und</add>
-					uns Allen<lb xml:id="p2-l12"/> so theuern Mann bald in unserer Mitte zu sehen,
-					schickt Ihnen die<lb xml:id="p2-l13"/> herzlichsten Grüße von seinen und Ihren
-					Lieben und umarmt <lb xml:id="p2-l14"/> Sie <lb xml:id="p2-l15"/> Ihr <lb xml:id="p2-l16"/>
-					mit ganzer Se<del>h</del> <add>e</add>le an<lb xml:id="p2-l17"/> Ihnen hängende</p>
+                    <lb xml:id="p2-l11" facs="#z-p2-l11"/>In der <hi rend="underline">freudigsten</hi> Erwartung einen mir <add>und</add>
+					uns Allen<lb xml:id="p2-l12" facs="#z-p2-l12"/> so theuern Mann bald in unserer Mitte zu sehen,
+					schickt Ihnen die<lb xml:id="p2-l13" facs="#z-p2-l13"/> herzlichsten Grüße von seinen und Ihren
+					Lieben und umarmt <lb xml:id="p2-l14" facs="#z-p2-l14"/> Sie <lb xml:id="p2-l15" facs="#z-p2-l15"/> Ihr <lb xml:id="p2-l16" facs="#z-p2-l16"/>
+					mit ganzer Se<del>h</del> <add>e</add>le an<lb xml:id="p2-l17" facs="#z-p2-l17"/> Ihnen hängende</p>
         <p rend="right" xml:id="K_0097_p11">
-                    <lb xml:id="p2-l18"/>Alfred<note type="transcript">sehr verschnörkelt</note> </p>
+                    <lb xml:id="p2-l18" facs="#z-p2-l18"/>Alfred<note type="transcript">sehr verschnörkelt</note> </p>
       </postscript>
     </back></text></TEI>

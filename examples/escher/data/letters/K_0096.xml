@@ -1,57 +1,111 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0096" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Freitag, 08. Juli 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Reisen und Ausflüge</term><term>Krankheiten</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-07-08">08. Juli 1831</date></correspAction><correspContext><ref type="previous" target="B0095"/><ref type="next" target="B0097"/><ref type="next-in-corresp" target="B0097"/><ref type="previous-in-corresp" target="B0022"/></correspContext></correspDesc></profileDesc></teiHeader><text><front>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0096" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Freitag, 08. Juli 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Reisen und Ausflüge</term><term>Krankheiten</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-07-08">08. Juli 1831</date></correspAction><correspContext><ref type="previous" target="B0095"/><ref type="next" target="B0097"/><ref type="next-in-corresp" target="B0097"/><ref type="previous-in-corresp" target="B0022"/></correspContext></correspDesc></profileDesc></teiHeader>
+<facsimile>
+  <surface xml:id="s1" n="1" ulx="0" uly="0" lrx="1182" lry="1440">
+    <graphic url="K_0096_1r_crop.jpg" width="1182px" height="1440px"/>
+    <zone type="thumbnail" ulx="23" uly="65" lrx="1181" lry="1433"/>
+    <zone xml:id="z-p1-l1" ulx="727" uly="65" lrx="1151" lry="163"/>
+    <zone xml:id="z-p1-l2" ulx="133" uly="151" lrx="547" lry="228"/>
+    <zone xml:id="z-p1-l3" ulx="325" uly="234" lrx="1146" lry="313"/>
+    <zone xml:id="z-p1-l4" ulx="102" uly="290" lrx="1151" lry="352"/>
+    <zone xml:id="z-p1-l5" ulx="103" uly="338" lrx="1152" lry="405"/>
+    <zone xml:id="z-p1-l6" ulx="106" uly="380" lrx="1156" lry="458"/>
+    <zone xml:id="z-p1-l7" ulx="111" uly="427" lrx="1136" lry="504"/>
+    <zone xml:id="z-p1-l8" ulx="97" uly="485" lrx="1109" lry="553"/>
+    <zone xml:id="z-p1-l9" ulx="100" uly="535" lrx="1160" lry="618"/>
+    <zone xml:id="z-p1-l10" ulx="107" uly="579" lrx="1181" lry="648"/>
+    <zone xml:id="z-p1-l11" ulx="117" uly="613" lrx="1161" lry="695"/>
+    <zone xml:id="z-p1-l12" ulx="112" uly="674" lrx="1137" lry="755"/>
+    <zone xml:id="z-p1-l13" ulx="108" uly="716" lrx="1134" lry="803"/>
+    <zone xml:id="z-p1-l14" ulx="112" uly="773" lrx="1165" lry="849"/>
+    <zone xml:id="z-p1-l15" ulx="110" uly="804" lrx="1154" lry="901"/>
+    <zone xml:id="z-p1-l16" ulx="107" uly="859" lrx="1159" lry="935"/>
+    <zone xml:id="z-p1-l17" ulx="114" uly="917" lrx="1181" lry="983"/>
+    <zone xml:id="z-p1-l18" ulx="109" uly="956" lrx="1161" lry="1031"/>
+    <zone xml:id="z-p1-l19" ulx="115" uly="996" lrx="1095" lry="1093"/>
+    <zone xml:id="z-p1-l20" ulx="242" uly="1055" lrx="1163" lry="1131"/>
+    <zone xml:id="z-p1-l21" ulx="118" uly="1097" lrx="1158" lry="1195"/>
+    <zone xml:id="z-p1-l22" ulx="111" uly="1159" lrx="1141" lry="1231"/>
+    <zone xml:id="z-p1-l23" ulx="120" uly="1206" lrx="1162" lry="1281"/>
+    <zone xml:id="z-p1-l23-i1" ulx="59" uly="308" lrx="121" lry="1371"/>
+    <zone xml:id="z-p1-l24" ulx="23" uly="335" lrx="78" lry="1261"/>
+    <zone xml:id="z-p1-l25" ulx="119" uly="1249" lrx="1181" lry="1320"/>
+    <zone xml:id="z-p1-l26" ulx="122" uly="1307" lrx="1167" lry="1382"/>
+    <zone xml:id="z-p1-l26-i1" ulx="88" uly="1363" lrx="1143" lry="1409"/>
+    <zone xml:id="z-p1-l27" ulx="92" uly="1390" lrx="989" lry="1433"/>
+  </surface>
+  <surface xml:id="s2" n="2" ulx="0" uly="0" lrx="1186" lry="1440">
+    <graphic url="K_0096_1v_crop.jpg" width="1186px" height="1440px"/>
+    <zone type="thumbnail" ulx="75" uly="88" lrx="1178" lry="732"/>
+    <zone xml:id="z-p2-l1" ulx="100" uly="88" lrx="1124" lry="165"/>
+    <zone xml:id="z-p2-l2" ulx="75" uly="149" lrx="1178" lry="221"/>
+    <zone xml:id="z-p2-l3" ulx="90" uly="191" lrx="1176" lry="262"/>
+    <zone xml:id="z-p2-l4" ulx="84" uly="243" lrx="719" lry="298"/>
+    <zone xml:id="z-p2-l5" ulx="192" uly="287" lrx="1154" lry="359"/>
+    <zone xml:id="z-p2-l6" ulx="89" uly="334" lrx="427" lry="394"/>
+    <zone xml:id="z-p2-l7" ulx="357" uly="384" lrx="610" lry="440"/>
+    <zone xml:id="z-p2-l8" ulx="778" uly="431" lrx="955" lry="498"/>
+    <zone xml:id="z-p2-l9" ulx="163" uly="492" lrx="1118" lry="546"/>
+    <zone xml:id="z-p2-l10" ulx="139" uly="535" lrx="1113" lry="593"/>
+    <zone xml:id="z-p2-l11" ulx="138" uly="581" lrx="1123" lry="643"/>
+    <zone xml:id="z-p2-l12" ulx="147" uly="628" lrx="1151" lry="698"/>
+    <zone xml:id="z-p2-l13" ulx="141" uly="672" lrx="621" lry="732"/>
+  </surface>
+</facsimile>
+<text><front>
+      <pb n="1" facs="#s1"/>
       <div type="dateline">
-        <p rend="right" xml:id="K_0096_p1"><lb xml:id="p1-l1"/>
+        <p rend="right" xml:id="K_0096_p1"><lb xml:id="p1-l1" facs="#z-p1-l1"/>
           <placeName key="Zürich_Stadt">Zürich</placeName> d<add>en</add> <date when="1831-07-08">8 Juli 1831</date>.</p>
       </div>
       <div type="opener">
-        <p rend="left" xml:id="K_0096_p2"><lb xml:id="p1-l2"/>Guter, theuerster Lehrer!</p>
+        <p rend="left" xml:id="K_0096_p2"><lb xml:id="p1-l2" facs="#z-p1-l2"/>Guter, theuerster Lehrer!</p>
       </div>
     </front><body>
-      <p rend="indent" xml:id="K_0096_p3"><lb xml:id="p1-l3"/>Tausend, tausend Dank für Ihren lieben, freundlichen<lb xml:id="p1-l4"/>
-				Brief. Ihren Auftrag in Hinsicht des Bohrers werde ich aufs Beste bestellen.<lb xml:id="p1-l5"/> Wir theilen Ihr Bedauern, die gute 
+      <p rend="indent" xml:id="K_0096_p3"><lb xml:id="p1-l3" facs="#z-p1-l3"/>Tausend, tausend Dank für Ihren lieben, freundlichen<lb xml:id="p1-l4" facs="#z-p1-l4"/>
+				Brief. Ihren Auftrag in Hinsicht des Bohrers werde ich aufs Beste bestellen.<lb xml:id="p1-l5" facs="#z-p1-l5"/> Wir theilen Ihr Bedauern, die gute 
 					<persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName>
-				 und ich, uns diese Woche nicht<lb xml:id="p1-l6"/> in <placeName key="Bubikon">Bubikon</placeName> gesehen zu haben; Sie erhalten mitkommend ein Stück
-					<hi>Rostbeef</hi>, das die lie<lb xml:id="p1-l7" break="no"/>be <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mutter</persName> Ihnen <hi rend="underline">so gerne
-					selbst überbracht hätte</hi>; so wie auch den <hi>Vinaigre des<lb xml:id="p1-l8"/>
+				 und ich, uns diese Woche nicht<lb xml:id="p1-l6" facs="#z-p1-l6"/> in <placeName key="Bubikon">Bubikon</placeName> gesehen zu haben; Sie erhalten mitkommend ein Stück
+					<hi>Rostbeef</hi>, das die lie<lb xml:id="p1-l7" break="no" facs="#z-p1-l7"/>be <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mutter</persName> Ihnen <hi rend="underline">so gerne
+					selbst überbracht hätte</hi>; so wie auch den <hi>Vinaigre des<lb xml:id="p1-l8" facs="#z-p1-l8"/>
 					quatre voleurs</hi>, der Ihnen vielleicht nöthig ist; hängen Sie an denselben
-					die<lb xml:id="p1-l9"/> Etiquette, die an dem Strohfläschchen war. Die übrigen
-				besprochenen Gegenstän<lb xml:id="p1-l10" break="no"/>de hofft Sie Ihnen nach Ihrem Wunsche selbst nach <placeName key="Bubikon">Bub.</placeName> bringen zu können. <del>Indessen</del> <lb xml:id="p1-l11"/><del>trösten wir uns</del> Bis dahin hoffen wir, <add>Sie</add> im Neuberg zu sehen; 
+					die<lb xml:id="p1-l9" facs="#z-p1-l9"/> Etiquette, die an dem Strohfläschchen war. Die übrigen
+				besprochenen Gegenstän<lb xml:id="p1-l10" break="no" facs="#z-p1-l10"/>de hofft Sie Ihnen nach Ihrem Wunsche selbst nach <placeName key="Bubikon">Bub.</placeName> bringen zu können. <del>Indessen</del> <lb xml:id="p1-l11" facs="#z-p1-l11"/><del>trösten wir uns</del> Bis dahin hoffen wir, <add>Sie</add> im Neuberg zu sehen; 
 					<persName key="Escher-_vom-Glas-Heinrich">Papa</persName>
-				 läßt Ihnen <lb xml:id="p1-l12"/> daher folgende Propositionen machen, Ihnen
-				entweder die Chaise <date when="1831-07-12">Dienstags</date> <lb xml:id="p1-l13"/> Nachmittag nach <del><add type="?">Bu...</add></del> <placeName key="Grüningen">Grüningen</placeName> zu schicken, damit Sie
-					<del>Mittwoch</del><!-- LB, von Montag zu Mittwoch geändert, 25.03.15 --> <add><date when="1831-07-12">Dienstag</date> </add> Abends<lb xml:id="p1-l14"/> in <placeName key="Zürich_Stadt">Zürich</placeName> eintreffen, welches sehr freundlich wäre, oder, das Gefährt <date when="1831-07-12">Dienstag</date> <lb xml:id="p1-l15"/> Abends nach <placeName key="Bubikon">Bubikon</placeName> zu
-				schicken, damit Sie <date when="1831-07-13">Mitwoch</date> Morgen <hi rend="underline">früh</hi> nach <placeName key="Zürich_Stadt">Zürich</placeName> <lb xml:id="p1-l16"/> kommen können. Herr <persName key="Schweizer-Alexander">Schweizer</persName> hat d. Plan, <date when="1831-07-14">Donnerstags</date> mit d.
-				Turnern, die<lb xml:id="p1-l17"/> im Winter im Neuberg waren (<persName key="Pestalozzi-Hans-Jakob">H. Pestaluz</persName> wahrscheinlich ausgenommen) bey
-					schönem<lb xml:id="p1-l18"/> Wetter nach <placeName key="Bubikon">Bubikon</placeName> zu kommen. Wäre dieß Ihnen nicht recht, so bitte ich Sie<lb xml:id="p1-l19"/> es mir zu melden. Wie freut es mich, Sie bald wieder sehen zu
+				 läßt Ihnen <lb xml:id="p1-l12" facs="#z-p1-l12"/> daher folgende Propositionen machen, Ihnen
+				entweder die Chaise <date when="1831-07-12">Dienstags</date> <lb xml:id="p1-l13" facs="#z-p1-l13"/> Nachmittag nach <del><add type="?">Bu...</add></del> <placeName key="Grüningen">Grüningen</placeName> zu schicken, damit Sie
+					<del>Mittwoch</del><!-- LB, von Montag zu Mittwoch geändert, 25.03.15 --> <add><date when="1831-07-12">Dienstag</date> </add> Abends<lb xml:id="p1-l14" facs="#z-p1-l14"/> in <placeName key="Zürich_Stadt">Zürich</placeName> eintreffen, welches sehr freundlich wäre, oder, das Gefährt <date when="1831-07-12">Dienstag</date> <lb xml:id="p1-l15" facs="#z-p1-l15"/> Abends nach <placeName key="Bubikon">Bubikon</placeName> zu
+				schicken, damit Sie <date when="1831-07-13">Mitwoch</date> Morgen <hi rend="underline">früh</hi> nach <placeName key="Zürich_Stadt">Zürich</placeName> <lb xml:id="p1-l16" facs="#z-p1-l16"/> kommen können. Herr <persName key="Schweizer-Alexander">Schweizer</persName> hat d. Plan, <date when="1831-07-14">Donnerstags</date> mit d.
+				Turnern, die<lb xml:id="p1-l17" facs="#z-p1-l17"/> im Winter im Neuberg waren (<persName key="Pestalozzi-Hans-Jakob">H. Pestaluz</persName> wahrscheinlich ausgenommen) bey
+					schönem<lb xml:id="p1-l18" facs="#z-p1-l18"/> Wetter nach <placeName key="Bubikon">Bubikon</placeName> zu kommen. Wäre dieß Ihnen nicht recht, so bitte ich Sie<lb xml:id="p1-l19" facs="#z-p1-l19"/> es mir zu melden. Wie freut es mich, Sie bald wieder sehen zu
 				können!!</p>
-      <p rend="indent" xml:id="K_0096_p4"><lb xml:id="p1-l20"/>Die <persName key="Hayes">Familie <hi>Hayes</hi></persName> ver<del>s</del>reis'te
-					 <date when="1831-07-07">gestern</date> Morgen nach <placeName key="Pfäfers">Pfeffers</placeName>. Die<lb xml:id="p1-l21"/> letzten Worte Jungfer <persName key="Hayes-Eliza"><hi>Eliza</hi>'s</persName> waren: «<hi>Adieu</hi>, mein <choice><abbr>l.</abbr><expan>lieb</expan></choice><!-- korr. von "L." zu "l." (ist wohl kleines l über grosses L korrigiert), BF, 23.04.2015 -->
-				Alfred, vergiß'<lb xml:id="p1-l22"/> nicht, mir den guten Herrn Schweizer zu grüßen.» Es
+      <p rend="indent" xml:id="K_0096_p4"><lb xml:id="p1-l20" facs="#z-p1-l20"/>Die <persName key="Hayes">Familie <hi>Hayes</hi></persName> ver<del>s</del>reis'te
+					 <date when="1831-07-07">gestern</date> Morgen nach <placeName key="Pfäfers">Pfeffers</placeName>. Die<lb xml:id="p1-l21" facs="#z-p1-l21"/> letzten Worte Jungfer <persName key="Hayes-Eliza"><hi>Eliza</hi>'s</persName> waren: «<hi>Adieu</hi>, mein <choice><abbr>l.</abbr><expan>lieb</expan></choice><!-- korr. von "L." zu "l." (ist wohl kleines l über grosses L korrigiert), BF, 23.04.2015 -->
+				Alfred, vergiß'<lb xml:id="p1-l22" facs="#z-p1-l22"/> nicht, mir den guten Herrn Schweizer zu grüßen.» Es
 				that ihr sehr leid, von 
-        <lb xml:id="p1-l23"/><persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> Abschied zu nehmen<metamark>*</metamark> 
+        <lb xml:id="p1-l23" facs="#z-p1-l23"/><persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> Abschied zu nehmen<metamark>*</metamark> 
         <add><metamark>*</metamark><note type="transcript">am linken Seitenrand:</note> da es ungewiß ist, ob sie von <placeName key="Pfäfers">Pfäffers</placeName> wieder über <placeName key="Zürich_Stadt">Zürich</placeName> zurück kehren werden, und sie später 
-          <lb xml:id="p1-l24"/>gedenken, nach <placeName key="England">England</placeName> zu reisen, um sich dort auf eine unbestimmte Zeit aufzuhalten.</add>
+          <lb xml:id="p1-l24" facs="#z-p1-l24"/>gedenken, nach <placeName key="England">England</placeName> zu reisen, um sich dort auf eine unbestimmte Zeit aufzuhalten.</add>
         . Die arme <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName>, die immer noch an der Nase ziemlich 
-        <lb xml:id="p1-l25"/><del>stark</del> geschwollen ist (diese Geschwulst hielt Herr <persName key="Rahn-Escher-Hans-Konrad"><hi>Doctor</hi></persName> für <add>einen Anflug<!--korr. von "Anfan" zu "Anflug", BF, 28.08.2014--> der</add> Überröthe) hatte <date when="1831-07-12">Dienstags</date> 
-        <lb xml:id="p1-l26"/> Nachmitags<metamark>*)</metamark> 
+        <lb xml:id="p1-l25" facs="#z-p1-l25"/><del>stark</del> geschwollen ist (diese Geschwulst hielt Herr <persName key="Rahn-Escher-Hans-Konrad"><hi>Doctor</hi></persName> für <add>einen Anflug<!--korr. von "Anfan" zu "Anflug", BF, 28.08.2014--> der</add> Überröthe) hatte <date when="1831-07-12">Dienstags</date> 
+        <lb xml:id="p1-l26" facs="#z-p1-l26"/> Nachmitags<metamark>*)</metamark> 
         <add><note type="transcript">am Seitenende:</note><metamark>*)</metamark>Sie mußte deßwegen schon beym Gemüse das Mittagessen verlassen und sich in ihr Zimmer 
-          <lb xml:id="p1-l27"/>zurückziehen, wo sie vermittelst warmer Tücher und Thee's ihre Schmerzen zu lindern suchte. <add>)</add> </add> 
+          <lb xml:id="p1-l27" facs="#z-p1-l27"/>zurückziehen, wo sie vermittelst warmer Tücher und Thee's ihre Schmerzen zu lindern suchte. <add>)</add> </add> 
         und Abend bis ½ 5 Uhr <hi rend="underline">sehr heftige</hi> Unterleibsschmerzen. Dessen 
-        <pb n="2"/><lb xml:id="p2-l1"/> ungeachtete begleitete sie d. Familie <hi>Hayes</hi> des Abends ins Landgut, wo<lb xml:id="p2-l2"/> sich ihre Schmerzen so ziemlich verloren. Seither ist sie mehr oder
-				minder angegriffen<lb xml:id="p2-l3"/> und muß immer noch mediciniren. Der gute <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> hat wahrscheinlich in
-				Folge einer Erkäl<lb xml:id="p2-l4" break="no"/>tung im Landgute einen ziemlich starken Husten.</p>
-      <p rend="indent" xml:id="K_0096_p5"><lb xml:id="p2-l5"/>Die freundlichsten Grüße von den Lieben im Neuberg, von meinen
-					lieben<lb xml:id="p2-l6"/> Lehrern und von Ihrem<lb xml:id="p2-l7"/> Sie umarmenden</p>
+        <pb n="2" facs="#s2"/><lb xml:id="p2-l1" facs="#z-p2-l1"/> ungeachtete begleitete sie d. Familie <hi>Hayes</hi> des Abends ins Landgut, wo<lb xml:id="p2-l2" facs="#z-p2-l2"/> sich ihre Schmerzen so ziemlich verloren. Seither ist sie mehr oder
+				minder angegriffen<lb xml:id="p2-l3" facs="#z-p2-l3"/> und muß immer noch mediciniren. Der gute <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> hat wahrscheinlich in
+				Folge einer Erkäl<lb xml:id="p2-l4" break="no" facs="#z-p2-l4"/>tung im Landgute einen ziemlich starken Husten.</p>
+      <p rend="indent" xml:id="K_0096_p5"><lb xml:id="p2-l5" facs="#z-p2-l5"/>Die freundlichsten Grüße von den Lieben im Neuberg, von meinen
+					lieben<lb xml:id="p2-l6" facs="#z-p2-l6"/> Lehrern und von Ihrem<lb xml:id="p2-l7" facs="#z-p2-l7"/> Sie umarmenden</p>
     </body><back>
       <div type="signature">
-        <p rend="right" xml:id="K_0096_p6"><lb xml:id="p2-l8"/>Alfred.</p>
+        <p rend="right" xml:id="K_0096_p6"><lb xml:id="p2-l8" facs="#z-p2-l8"/>Alfred.</p>
       </div>
       <postscript>
-        <p rend="indent" xml:id="K_0096_p7"><lb xml:id="p2-l9"/>
+        <p rend="indent" xml:id="K_0096_p7"><lb xml:id="p2-l9" facs="#z-p2-l9"/>
           <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName>
-					läßt Ihnen sagen, daß sie Ihren Auftrag wegen d. Gemüsesamens<lb xml:id="p2-l10"/>
-					nicht vergessen, die verschiedenen Sorten aber noch nicht beysammen habe,<lb xml:id="p2-l11"/> ihn aber hoffentlich bis künftigen <date when="1831-07-13">Mitwoch</date> erhalten werde. Sie freut sich<lb xml:id="p2-l12"/> recht
-					inniglich, den Heinrichs-Tag mit Ihnen zuzubringen, es scheint ihr auch<lb xml:id="p2-l13"/> gar so lange seitdem sie Sie gesehen.</p>
+					läßt Ihnen sagen, daß sie Ihren Auftrag wegen d. Gemüsesamens<lb xml:id="p2-l10" facs="#z-p2-l10"/>
+					nicht vergessen, die verschiedenen Sorten aber noch nicht beysammen habe,<lb xml:id="p2-l11" facs="#z-p2-l11"/> ihn aber hoffentlich bis künftigen <date when="1831-07-13">Mitwoch</date> erhalten werde. Sie freut sich<lb xml:id="p2-l12" facs="#z-p2-l12"/> recht
+					inniglich, den Heinrichs-Tag mit Ihnen zuzubringen, es scheint ihr auch<lb xml:id="p2-l13" facs="#z-p2-l13"/> gar so lange seitdem sie Sie gesehen.</p>
       </postscript>
     </back></text></TEI>

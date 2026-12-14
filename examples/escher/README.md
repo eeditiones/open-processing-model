@@ -104,27 +104,31 @@ addition is the writer's text.
 
 ## Lines and the facsimile
 
-For each line of the manuscript, the edition records where it sits on the page
-image, in a mapping table per letter (`data/regions/`):
+Each letter describes its page images in a TEI `<facsimile>` section: a
+`<surface>` per page holding its `<graphic>`, and a `<zone>` for each line of the
+manuscript, the rectangle where it sits on the image. The text points into it
+with `@facs`: every `pb` to its surface, every `lb` to its zone.
 
 ```xml
-<doc id="K_0096" n="1" image="K_0096_1r_crop.jpg">
-  <area shape="rect" coords="111,427,1136,504" target="p1-l7"/>
+<facsimile>
+  <surface xml:id="s1" n="1" ulx="0" uly="0" lrx="1183" lry="1440">
+    <graphic url="K_0097_1r_crop.jpg" width="1183px" height="1440px"/>
+    <zone xml:id="z-p1-l1" ulx="563" uly="21" lrx="1135" lry="226"/>
+    …
+</facsimile>
+<text><front>
+  <pb n="1" facs="#s1"/>
+  …<lb xml:id="p1-l1" facs="#z-p1-l1"/>
 ```
 
-The `lb` models look their own line up in that table, through two XPath
-extension functions in `extensions/escher_functions.py`:
-`tp:region_image(letter, line)` and `tp:region_coords(letter, line)`. The page
-comes from the `p<n>-` prefix of `lb/@xml:id`, the rectangle from the `area`
-that targets it. Each `lb` becomes `<br class="lb" data-image data-coords>`.
-The first line of a page also emits a `<pb-facs-link>` that registers the page
-image with `<pb-facsimile>`, unless the letter has no table.
+`pb` marks where a page begins, so the first page has one too; it shows no page
+bar or number. The ODD follows the pointers with plain XPath
+(`id(substring-after(@facs, '#'))`). In the diplomatic reading each `pb` emits a
+`<pb-facs-link>` that registers its page image with `<pb-facsimile>`, and each
+`lb` becomes `<br class="lb" data-image data-coords>`, the line's image and its
+zone as `ulx,uly,lrx,lry`. The `<facsimile>` section itself is not shown.
 
-The functions read a letter's table the first time one of its lines asks, and
-keep it while that letter is processed. The edition has some 5,000 tables:
-declaring them as a `[[transform.collections]]` and searching that from every
-line would parse them all for each letter, and look at each of them for every
-line.
+A few zones (`…-i1`) mark marginal insertions; no `lb` points to them.
 
 On the diplomatic page, `templates/escher.js` then wraps each line in a
 `<span class="line">`. Hovering over a line asks the IIIF server for just that region
@@ -231,10 +235,8 @@ Garamond when it is installed.
 - `templates/escher.js` — lines and hover snippet (diplomatic), register highlighting (edited)
 - `templates/letter.typ.tpl` — a letter in print, with Typst
 - `templates/letter.tex.tpl` — the same with LuaLaTeX
-- `extensions/escher_functions.py` — `tp:region_image`, `tp:region_coords`
-- `opm.toml` — extension module, IIIF base URL, the two chunking runs and their fragments
-- `data/letters/` — five letters
-- `data/regions/` — their facsimile mapping tables
+- `opm.toml` — IIIF base URL, the two chunking runs and their fragments
+- `data/letters/` — five letters, each with its `<facsimile>`
 - `data/events.xml` — the chronology
 
 ## Licence
@@ -250,8 +252,9 @@ GPL-3.0 to the licence of the letters,
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as the ODD's
 `teiHeader` and the script's header state.
 
-The documents under `data/` are not covered by the CC0 dedication. The letters,
-mapping tables and chronology are published by the Alfred Escher-Stiftung, Zürich, under
+The documents under `data/` are not covered by the CC0 dedication. The letters
+(with the line coordinates from the edition's facsimile mapping tables) and the
+chronology are published by the Alfred Escher-Stiftung, Zürich, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); cite them as:
 Jung Joseph (Hrsg.), Digitale Briefedition Alfred Escher, Relaunch Januar 2022,
 Zürich. The facsimiles are served by the edition and are not part of this

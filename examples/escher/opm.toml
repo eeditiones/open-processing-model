@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: CC0-1.0
 
 [project]
-pythonpath = ["."]
 # Previous/next letter links above the text, from correspContext, and the
 # register ("Kontexte") of the people and places a letter names (the ODD's own
 # register mode fills it), and the facsimile beside the diplomatic reading.
@@ -15,12 +14,6 @@ odd = "odd/escher.odd"
 # Extension modules guide for project prefixes and custom behaviours.
 [[transform.extensions]]
 module = "opm.runtime.common_xpath_functions"
-
-# tp:region_image / tp:region_coords: where each line sits in the
-# facsimile, from data/regions/<letter>_mapping.xml. Importable because of
-# [project] pythonpath above.
-[[transform.extensions]]
-module = "extensions.escher_functions"
 
 # The registers, under the name the ODD looks names up by:
 # collection($global:register-root)/id(@key). The letters, under the name a
@@ -100,12 +93,13 @@ next_in_correspondence_label = "Nächster Brief"
 correspondence_label = "Korrespondenz"
 
 # The edition's IIIF image server. pb-facsimile appends the image name from
-# each page's <pb-facs-link facs>; the hover snippet (escher.js) asks it for
-# one region. Only the diplomatic run shows the viewer: the ODD hands it the
+# each page's <pb-facs-link facs>, taken from the <graphic> of the letter's
+# <facsimile> the page's pb points to; the hover snippet (escher.js) asks it
+# for one line's zone. Only the diplomatic run shows the viewer: the ODD hands it the
 # page images in that reading alone, so it is off everywhere else (the
 # edited run, a plain web transform) and turned on in that run's context.
 [context.features.iiif]
-enabled = false
+enabled = true
 viewer = "pb-facsimile"
 base_uri = "https://media.sources-online.org/iiif/2/escher!"
 label = "Faksimile"
