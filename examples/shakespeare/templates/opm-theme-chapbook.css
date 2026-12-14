@@ -406,6 +406,49 @@ body.opm-reader:has(.opm-reader-toc) {
   color: var(--opm-color-muted);
 }
 
+/* Footnote references and the notes the runtime appends after the text.
+   Sizes are ems, so they follow the reader's A−/A+ setting. */
+.opm-reader-page .content a.note {
+  font-family: var(--opm-font-ui);
+  font-size: 0.7em;
+  font-weight: 600;
+  vertical-align: super;
+  line-height: 0;
+  padding: 0 0.1em;
+  text-decoration: none;
+  color: var(--opm-color-accent);
+}
+
+.opm-reader-page .content dl.footnote {
+  display: grid;
+  grid-template-columns: 1.75em 1fr;
+  gap: 0 0.25em;
+  margin: 0 0 0.5em;
+  font-size: 0.85em;
+  color: var(--opm-color-muted);
+}
+
+.opm-reader-page .content :not(dl.footnote) + dl.footnote {
+  margin-top: 2.5em;
+  padding-top: 1em;
+  border-top: 1px solid var(--opm-color-rule);
+}
+
+.opm-reader-page .content .footnote .fn-number {
+  font-family: var(--opm-font-ui);
+  font-weight: 600;
+  color: var(--opm-color-accent);
+}
+
+.opm-reader-page .content .footnote .fn-content {
+  margin: 0;
+}
+
+.opm-reader-page .content .fn-back {
+  margin-left: 0.35em;
+  text-decoration: none;
+}
+
 .opm-reader-page .content .tei-speaker {
   display: block;
   margin-bottom: 0.25em;
