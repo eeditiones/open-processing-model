@@ -1,17 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0095" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Johann Jakob Horner, s.l., Samstag, 18. Juni 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><msDesc><msIdentifier><institution>ZBZ</institution><idno>Ms M 12.9</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Privatunterricht</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Horner-Johann-Jakob" type="sender">Johann Jakob Horner</persName><date when="1831-06-18">18. Juni 1831</date></correspAction><correspContext><ref type="previous" target="B0091"/><ref type="next" target="B0096"/><ref type="next-in-corresp" target="B0100"/></correspContext></correspDesc></profileDesc></teiHeader><text><front>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0095" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Johann Jakob Horner, s.l., Samstag, 18. Juni 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><msDesc><msIdentifier><institution>ZBZ</institution><idno>Ms M 12.9</idno></msIdentifier></msDesc><bibl type="printed"/></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Privatunterricht</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Horner-Johann-Jakob" type="sender">Johann Jakob Horner</persName><date when="1831-06-18">18. Juni 1831</date></correspAction><correspContext><ref type="previous" target="B0091"/><ref type="next" target="B0096"/><ref type="next-in-corresp" target="B0100"/></correspContext></correspDesc></profileDesc></teiHeader>
+<facsimile>
+  <surface xml:id="s1" n="1" ulx="0" uly="0" lrx="1119" lry="1440">
+    <graphic url="K_0095_1a_crop_rs.jpg" width="1119px" height="1440px"/>
+    <zone type="thumbnail" ulx="85" uly="184" lrx="1099" lry="953"/>
+    <zone xml:id="z-p1-l1" ulx="148" uly="184" lrx="703" lry="302"/>
+    <zone xml:id="z-p1-l2" ulx="246" uly="314" lrx="1025" lry="435"/>
+    <zone xml:id="z-p1-l3" ulx="124" uly="406" lrx="1093" lry="520"/>
+    <zone xml:id="z-p1-l4" ulx="96" uly="490" lrx="1099" lry="612"/>
+    <zone xml:id="z-p1-l5" ulx="112" uly="574" lrx="1062" lry="689"/>
+    <zone xml:id="z-p1-l6" ulx="111" uly="660" lrx="859" lry="762"/>
+    <zone xml:id="z-p1-l7" ulx="362" uly="756" lrx="821" lry="867"/>
+    <zone xml:id="z-p1-l8" ulx="648" uly="867" lrx="1001" lry="986"/>
+    <zone xml:id="z-p1-l9" ulx="85" uly="898" lrx="232" lry="953"/>
+  </surface>
+</facsimile>
+<text><front>
+      <pb n="1" facs="#s1"/>
       <div type="opener">
-        <p rend="left" xml:id="K_0095_p1"><lb xml:id="p1-l1"/>Lieber Herr Horner!</p>
+        <p rend="left" xml:id="K_0095_p1"><lb xml:id="p1-l1" facs="#z-p1-l1"/>Lieber Herr Horner!</p>
       </div>
     </front><body>
-      <p rend="indent" xml:id="K_0095_p2"><lb xml:id="p1-l2"/>Da mir <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia"><persName key="Escher-_vom-Glas-Heinrich">meine Eltern</persName></persName>
-          erlaubten,<lb xml:id="p1-l3"/> über den <date when="1831-06-19">Montag</date> <choice><abbr>u.</abbr><expan>und</expan></choice> <date when="1831-06-20">Dienstag</date> nach <placeName key="Bubikon">Bubikon</placeName> <lb xml:id="p1-l4"/> zu gehen, so bitte ich Sie nicht die Mühe zu neh<lb xml:id="p1-l5" break="no"/>men, <date when="1831-06-19">Montag</date> zu kommen. Dagegen auf<lb xml:id="p1-l6"/>  <date when="1831-06-21">Mitwoch</date> um 4 Uhr erwartet Sie<lb xml:id="p1-l7"/> Ihr treuer Schüler</p>
+      <p rend="indent" xml:id="K_0095_p2"><lb xml:id="p1-l2" facs="#z-p1-l2"/>Da mir <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia"><persName key="Escher-_vom-Glas-Heinrich">meine Eltern</persName></persName>
+          erlaubten,<lb xml:id="p1-l3" facs="#z-p1-l3"/> über den <date when="1831-06-19">Montag</date> <choice><abbr>u.</abbr><expan>und</expan></choice> <date when="1831-06-20">Dienstag</date> nach <placeName key="Bubikon">Bubikon</placeName> <lb xml:id="p1-l4" facs="#z-p1-l4"/> zu gehen, so bitte ich Sie nicht die Mühe zu neh<lb xml:id="p1-l5" break="no" facs="#z-p1-l5"/>men, <date when="1831-06-19">Montag</date> zu kommen. Dagegen auf<lb xml:id="p1-l6" facs="#z-p1-l6"/>  <date when="1831-06-21">Mitwoch</date> um 4 Uhr erwartet Sie<lb xml:id="p1-l7" facs="#z-p1-l7"/> Ihr treuer Schüler</p>
     </body><back>
       <div type="signature">
-        <p rend="center" xml:id="K_0095_p3"><lb xml:id="p1-l8"/>Alfred Escher.</p>
+        <p rend="center" xml:id="K_0095_p3"><lb xml:id="p1-l8" facs="#z-p1-l8"/>Alfred Escher.</p>
       </div>
       <div type="dateline">
-        <p rend="left" xml:id="K_0095_p4"><lb xml:id="p1-l9"/>
+        <p rend="left" xml:id="K_0095_p4"><lb xml:id="p1-l9" facs="#z-p1-l9"/>
          <date when="1831-06-18">VI.18.31.</date>
         </p>
       </div>

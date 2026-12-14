@@ -1,180 +1,285 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0099" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Donnerstag / Freitag, 08. / 09. September 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><bibl>Jung, Aufbruch, S. 50–51 (auszugsweise)</bibl><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed">Jung/Fischer, Escher Briefe, Band 2, Nr. 1</bibl></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Haus und Garten (Bewirtschaftung)</term><term>Krankheiten</term><term>Privatunterricht</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-09-08">08. September 1831</date><date when="1831-09-09">09. September 1831</date></correspAction><correspContext><ref type="previous" target="B0098"/><ref type="next" target="B0100"/><ref type="next-in-corresp" target="B0101"/><ref type="previous-in-corresp" target="B0098"/></correspContext></correspDesc></profileDesc></teiHeader><text><front>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="K_0099" type="Brief"><teiHeader><fileDesc><titleStmt><title>Alfred Escher an Heinrich Schweizer, Zürich, Donnerstag / Freitag, 08. / 09. September 1831</title></titleStmt><publicationStmt><p>Digitale Briefedition Alfred Escher, Zürich: Alfred Escher-Stiftung.</p></publicationStmt><sourceDesc><bibl>Jung, Aufbruch, S. 50–51 (auszugsweise)</bibl><msDesc><msIdentifier><institution>ZBZ</institution><idno>FA Escher vG 207.104</idno></msIdentifier></msDesc><bibl type="printed">Jung/Fischer, Escher Briefe, Band 2, Nr. 1</bibl></sourceDesc></fileDesc><profileDesc><textClass><keywords scheme="http://briefedition.alfred-escher.ch/keywords"><term>Haus und Garten (Bewirtschaftung)</term><term>Krankheiten</term><term>Privatunterricht</term></keywords><keywords scheme="http://briefedition.alfred-escher.ch/theme"><term>Jugend- und Studentenzeit</term></keywords></textClass><correspDesc><correspAction type="sent"><persName key="Escher-_vom-Glas-Alfred" type="addressee">Alfred Escher</persName><persName key="Schweizer-Heinrich" type="sender">Heinrich Schweizer</persName><placeName>Zürich</placeName><date when="1831-09-08">08. September 1831</date><date when="1831-09-09">09. September 1831</date></correspAction><correspContext><ref type="previous" target="B0098"/><ref type="next" target="B0100"/><ref type="next-in-corresp" target="B0101"/><ref type="previous-in-corresp" target="B0098"/></correspContext></correspDesc></profileDesc></teiHeader>
+<facsimile>
+  <surface xml:id="s1" n="1" ulx="0" uly="0" lrx="1115" lry="1440">
+    <graphic url="K_0099_1r_crop.jpg" width="1115px" height="1440px"/>
+    <zone type="thumbnail" ulx="65" uly="13" lrx="1114" lry="1312"/>
+    <zone xml:id="z-p1-l1" ulx="771" uly="13" lrx="939" lry="45"/>
+    <zone xml:id="z-p1-l2" ulx="65" uly="67" lrx="1001" lry="251"/>
+    <zone xml:id="z-p1-l3" ulx="413" uly="264" lrx="592" lry="333"/>
+    <zone xml:id="z-p1-l4" ulx="418" uly="345" lrx="583" lry="415"/>
+    <zone xml:id="z-p1-l5" ulx="68" uly="304" lrx="911" lry="604"/>
+    <zone xml:id="z-p1-l6" ulx="188" uly="597" lrx="1042" lry="691"/>
+    <zone xml:id="z-p1-l7" ulx="73" uly="634" lrx="1039" lry="745"/>
+    <zone xml:id="z-p1-l8" ulx="89" uly="696" lrx="1104" lry="794"/>
+    <zone xml:id="z-p1-l9" ulx="86" uly="743" lrx="1107" lry="822"/>
+    <zone xml:id="z-p1-l10" ulx="83" uly="791" lrx="1109" lry="877"/>
+    <zone xml:id="z-p1-l11" ulx="85" uly="837" lrx="1114" lry="932"/>
+    <zone xml:id="z-p1-l12" ulx="69" uly="873" lrx="1114" lry="977"/>
+    <zone xml:id="z-p1-l13" ulx="86" uly="931" lrx="1106" lry="1006"/>
+    <zone xml:id="z-p1-l14" ulx="97" uly="971" lrx="1114" lry="1055"/>
+    <zone xml:id="z-p1-l15" ulx="94" uly="1022" lrx="1098" lry="1106"/>
+    <zone xml:id="z-p1-l16" ulx="83" uly="1066" lrx="1097" lry="1142"/>
+    <zone xml:id="z-p1-l17" ulx="94" uly="1113" lrx="1097" lry="1189"/>
+    <zone xml:id="z-p1-l18" ulx="100" uly="1151" lrx="1074" lry="1216"/>
+    <zone xml:id="z-p1-l19" ulx="94" uly="1197" lrx="1078" lry="1260"/>
+    <zone xml:id="z-p1-l20" ulx="79" uly="1244" lrx="1077" lry="1312"/>
+  </surface>
+  <surface xml:id="s2" n="2" ulx="0" uly="0" lrx="1118" lry="1440">
+    <graphic url="K_0099_1v_crop.jpg" width="1118px" height="1440px"/>
+    <zone type="thumbnail" ulx="1" uly="7" lrx="1111" lry="1327"/>
+    <zone xml:id="z-p2-l1" ulx="138" uly="70" lrx="1085" lry="183"/>
+    <zone xml:id="z-p2-l2" ulx="120" uly="151" lrx="1053" lry="237"/>
+    <zone xml:id="z-p2-l3" ulx="50" uly="193" lrx="1077" lry="278"/>
+    <zone xml:id="z-p2-l4" ulx="125" uly="245" lrx="1106" lry="337"/>
+    <zone xml:id="z-p2-l5" ulx="85" uly="284" lrx="1099" lry="372"/>
+    <zone xml:id="z-p2-l5-i1" ulx="89" uly="7" lrx="161" lry="870"/>
+    <zone xml:id="z-p2-l6" ulx="61" uly="22" lrx="120" lry="864"/>
+    <zone xml:id="z-p2-l7" ulx="33" uly="42" lrx="93" lry="878"/>
+    <zone xml:id="z-p2-l8" ulx="18" uly="46" lrx="61" lry="891"/>
+    <zone xml:id="z-p2-l9" ulx="1" uly="50" lrx="43" lry="968"/>
+    <zone xml:id="z-p2-l10" ulx="180" uly="351" lrx="1111" lry="477"/>
+    <zone xml:id="z-p2-l11" ulx="126" uly="398" lrx="1106" lry="495"/>
+    <zone xml:id="z-p2-l12" ulx="127" uly="456" lrx="1103" lry="535"/>
+    <zone xml:id="z-p2-l13" ulx="123" uly="506" lrx="1093" lry="590"/>
+    <zone xml:id="z-p2-l14" ulx="110" uly="543" lrx="1085" lry="626"/>
+    <zone xml:id="z-p2-l15" ulx="109" uly="602" lrx="1089" lry="675"/>
+    <zone xml:id="z-p2-l16" ulx="107" uly="643" lrx="1088" lry="719"/>
+    <zone xml:id="z-p2-l17" ulx="109" uly="687" lrx="1092" lry="761"/>
+    <zone xml:id="z-p2-l18" ulx="97" uly="736" lrx="1099" lry="797"/>
+    <zone xml:id="z-p2-l19" ulx="102" uly="779" lrx="558" lry="843"/>
+    <zone xml:id="z-p2-l20" ulx="689" uly="801" lrx="1067" lry="922"/>
+    <zone xml:id="z-p2-l21" ulx="159" uly="888" lrx="1102" lry="975"/>
+    <zone xml:id="z-p2-l22" ulx="76" uly="924" lrx="1097" lry="1019"/>
+    <zone xml:id="z-p2-l23" ulx="80" uly="982" lrx="1094" lry="1055"/>
+    <zone xml:id="z-p2-l24" ulx="82" uly="1021" lrx="1106" lry="1105"/>
+    <zone xml:id="z-p2-l25" ulx="75" uly="1063" lrx="1106" lry="1144"/>
+    <zone xml:id="z-p2-l26" ulx="89" uly="1105" lrx="1075" lry="1193"/>
+    <zone xml:id="z-p2-l27" ulx="77" uly="1150" lrx="1094" lry="1237"/>
+    <zone xml:id="z-p2-l28" ulx="45" uly="1191" lrx="1089" lry="1291"/>
+    <zone xml:id="z-p2-l29" ulx="73" uly="1249" lrx="1100" lry="1327"/>
+  </surface>
+  <surface xml:id="s3" n="3" ulx="0" uly="0" lrx="1116" lry="1440">
+    <graphic url="K_0099_2r_crop.jpg" width="1116px" height="1440px"/>
+    <zone type="thumbnail" ulx="93" uly="61" lrx="1115" lry="1346"/>
+    <zone xml:id="z-p3-l1" ulx="93" uly="61" lrx="1061" lry="159"/>
+    <zone xml:id="z-p3-l2" ulx="149" uly="141" lrx="1076" lry="216"/>
+    <zone xml:id="z-p3-l3" ulx="162" uly="186" lrx="597" lry="251"/>
+    <zone xml:id="z-p3-l4" ulx="294" uly="240" lrx="1109" lry="339"/>
+    <zone xml:id="z-p3-l5" ulx="157" uly="294" lrx="1114" lry="383"/>
+    <zone xml:id="z-p3-l6" ulx="163" uly="333" lrx="1115" lry="426"/>
+    <zone xml:id="z-p3-l7" ulx="154" uly="390" lrx="1104" lry="469"/>
+    <zone xml:id="z-p3-l8" ulx="165" uly="433" lrx="1065" lry="509"/>
+    <zone xml:id="z-p3-l9" ulx="164" uly="476" lrx="1113" lry="558"/>
+    <zone xml:id="z-p3-l10" ulx="164" uly="515" lrx="1083" lry="603"/>
+    <zone xml:id="z-p3-l11" ulx="163" uly="558" lrx="1104" lry="660"/>
+    <zone xml:id="z-p3-l12" ulx="171" uly="615" lrx="1108" lry="701"/>
+    <zone xml:id="z-p3-l13" ulx="244" uly="661" lrx="1087" lry="755"/>
+    <zone xml:id="z-p3-l14" ulx="139" uly="694" lrx="1075" lry="797"/>
+    <zone xml:id="z-p3-l15" ulx="159" uly="752" lrx="1069" lry="861"/>
+    <zone xml:id="z-p3-l16" ulx="158" uly="809" lrx="1058" lry="895"/>
+    <zone xml:id="z-p3-l17" ulx="161" uly="858" lrx="1080" lry="948"/>
+    <zone xml:id="z-p3-l18" ulx="162" uly="913" lrx="1081" lry="1002"/>
+    <zone xml:id="z-p3-l19" ulx="159" uly="954" lrx="1090" lry="1045"/>
+    <zone xml:id="z-p3-l20" ulx="163" uly="996" lrx="593" lry="1050"/>
+    <zone xml:id="z-p3-l21" ulx="285" uly="1042" lrx="1094" lry="1134"/>
+    <zone xml:id="z-p3-l22" ulx="124" uly="1055" lrx="1112" lry="1181"/>
+    <zone xml:id="z-p3-l23" ulx="156" uly="1112" lrx="1106" lry="1219"/>
+    <zone xml:id="z-p3-l24" ulx="160" uly="1154" lrx="1058" lry="1254"/>
+    <zone xml:id="z-p3-l25" ulx="161" uly="1203" lrx="1090" lry="1307"/>
+    <zone xml:id="z-p3-l26" ulx="163" uly="1246" lrx="1099" lry="1346"/>
+  </surface>
+  <surface xml:id="s4" n="4" ulx="0" uly="0" lrx="1124" lry="1440">
+    <graphic url="K_0099_2v_crop.jpg" width="1124px" height="1440px"/>
+    <zone type="thumbnail" ulx="176" uly="102" lrx="1086" lry="694"/>
+    <zone xml:id="z-p4-l1" ulx="176" uly="102" lrx="1086" lry="166"/>
+    <zone xml:id="z-p4-l2" ulx="187" uly="156" lrx="364" lry="206"/>
+    <zone xml:id="z-p4-l3" ulx="282" uly="201" lrx="888" lry="274"/>
+    <zone xml:id="z-p4-l4" ulx="190" uly="261" lrx="345" lry="318"/>
+    <zone xml:id="z-p4-l5" ulx="362" uly="276" lrx="704" lry="354"/>
+    <zone xml:id="z-p4-l6" ulx="370" uly="332" lrx="751" lry="393"/>
+    <zone xml:id="z-p4-l7" ulx="370" uly="371" lrx="778" lry="423"/>
+    <zone xml:id="z-p4-l8" ulx="378" uly="411" lrx="797" lry="466"/>
+    <zone xml:id="z-p4-l9" ulx="510" uly="457" lrx="989" lry="694"/>
+  </surface>
+</facsimile>
+<text><front>
+      <pb n="1" facs="#s1"/>
       <div type="dateline">
         <p rend="center" xml:id="K_0099_p1">
-                    <lb xml:id="p1-l1"/>
+                    <lb xml:id="p1-l1" facs="#z-p1-l1"/>
                     <date when="1831-09-08">8, IX, 31.</date>   </p> </div>
-      <div type="dateline"> <p rend="center" xml:id="K_0099_p2"> <lb xml:id="p1-l2"/>am <date when="1831-09-08">8<hi rend="sup">ten</hi> <placeName key="Zürich_Stadt">Zürich</placeName> September.</date>
-          <lb xml:id="p1-l3"/> Neuberg<note xml:id="K_0099_c1">Alfred Eschers Vater <persName key="Escher-_vom-Glas-Heinrich">Heinrich</persName> war 1814, nach langjährigem Aufenthalt in den <placeName key="Vereinigte_Staaten_von_Amerika">Vereinigten Staaten</placeName>, in seine Heimatstadt <placeName key="Zürich_Stadt">Zürich</placeName> zurückgekehrt. Nach <persName key="Escher-_vom-Glas-Heinrich">Heinrichs</persName> Heirat mit <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Lydia Zollikofer von Altenklingen</persName> und der Geburt der Tochter <persName key="Stockar-Escher-_vom-Glas-Clementine">Clementine</persName> wohnte die Familie 1816–1818 auf <placeName key="Hard_Ermatingen">Schloss Hard</placeName> im <placeName key="Thurgau">Thurgau</placeName>, dem Sitz der Familie Zollikofer. 1818 zog die Familie Escher in das Haus «Neuberg» am Hirschengraben in der Stadt <placeName key="Zürich_Stadt">Zürich</placeName>. Hier wurde am <date when="1819-02-20">20. Februar 1819</date> Alfred Escher geboren. 1825 erwarb <persName key="Escher-_vom-Glas-Heinrich">Heinrich Escher</persName> in <placeName key="Enge_Zürich">Enge</placeName>, ausserhalb der Stadt <placeName key="Zürich_Stadt">Zürich</placeName>, ein Gut am <placeName key="Zürichsee">Zürichsee</placeName>. In den folgenden Jahren wurde das Landgut, das den Namen <placeName key="Belvoir_Enge_Zürich">Belvoir</placeName> erhielt, baulich grundlegend verändert. Anfang September 1831 erfolgte der Umzug vom «Neuberg» ins <placeName key="Belvoir_Enge_Zürich">Belvoir</placeName>. <choice><abbr>Vgl.</abbr><expan>Vergleiche</expan></choice> <ref type="lit">Jung, Aufbruch</ref>, <choice><abbr>S.</abbr><expan>Seite(n)</expan></choice> 42–59.</note>
+      <div type="dateline"> <p rend="center" xml:id="K_0099_p2"> <lb xml:id="p1-l2" facs="#z-p1-l2"/>am <date when="1831-09-08">8<hi rend="sup">ten</hi> <placeName key="Zürich_Stadt">Zürich</placeName> September.</date>
+          <lb xml:id="p1-l3" facs="#z-p1-l3"/> Neuberg<note xml:id="K_0099_c1">Alfred Eschers Vater <persName key="Escher-_vom-Glas-Heinrich">Heinrich</persName> war 1814, nach langjährigem Aufenthalt in den <placeName key="Vereinigte_Staaten_von_Amerika">Vereinigten Staaten</placeName>, in seine Heimatstadt <placeName key="Zürich_Stadt">Zürich</placeName> zurückgekehrt. Nach <persName key="Escher-_vom-Glas-Heinrich">Heinrichs</persName> Heirat mit <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Lydia Zollikofer von Altenklingen</persName> und der Geburt der Tochter <persName key="Stockar-Escher-_vom-Glas-Clementine">Clementine</persName> wohnte die Familie 1816–1818 auf <placeName key="Hard_Ermatingen">Schloss Hard</placeName> im <placeName key="Thurgau">Thurgau</placeName>, dem Sitz der Familie Zollikofer. 1818 zog die Familie Escher in das Haus «Neuberg» am Hirschengraben in der Stadt <placeName key="Zürich_Stadt">Zürich</placeName>. Hier wurde am <date when="1819-02-20">20. Februar 1819</date> Alfred Escher geboren. 1825 erwarb <persName key="Escher-_vom-Glas-Heinrich">Heinrich Escher</persName> in <placeName key="Enge_Zürich">Enge</placeName>, ausserhalb der Stadt <placeName key="Zürich_Stadt">Zürich</placeName>, ein Gut am <placeName key="Zürichsee">Zürichsee</placeName>. In den folgenden Jahren wurde das Landgut, das den Namen <placeName key="Belvoir_Enge_Zürich">Belvoir</placeName> erhielt, baulich grundlegend verändert. Anfang September 1831 erfolgte der Umzug vom «Neuberg» ins <placeName key="Belvoir_Enge_Zürich">Belvoir</placeName>. <choice><abbr>Vgl.</abbr><expan>Vergleiche</expan></choice> <ref type="lit">Jung, Aufbruch</ref>, <choice><abbr>S.</abbr><expan>Seite(n)</expan></choice> 42–59.</note>
                      
-          <lb xml:id="p1-l4"/>1831.<note type="transcript">Datumszeile in Zierschrift, mit Vignetten als Briefkopf gestaltet:</note> </p>
+          <lb xml:id="p1-l4" facs="#z-p1-l4"/>1831.<note type="transcript">Datumszeile in Zierschrift, mit Vignetten als Briefkopf gestaltet:</note> </p>
       </div>
       <div type="opener"/>
       <div type="opener">
         <p rend="indent" xml:id="K_0099_p3">
-                    <lb xml:id="p1-l5"/>
+                    <lb xml:id="p1-l5" facs="#z-p1-l5"/>
           <hi>Theuerster, bester Lehrer!</hi>
         </p>
       </div>
     </front><body>
       <p rend="indent" xml:id="K_0099_p4">
-        <lb xml:id="p1-l6"/>
+        <lb xml:id="p1-l6" facs="#z-p1-l6"/>
        <date when="1831-09-07">Gestern</date> trugen vom Morgen um 6 Uhr bis Nachmittag um
-        <lb xml:id="p1-l7"/>
+        <lb xml:id="p1-l7" facs="#z-p1-l7"/>
         ½ 4 Uhr 6 Gesellen <del>v.</del> Meublen ins Schiff. <choice><abbr>z. B.</abbr><expan>zum Beispiel</expan></choice> <rs>
                     <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma's</persName>
                     
                 </rs> Bett, <hi>Chiffonier</hi>,
-        <lb xml:id="p1-l8"/>
+        <lb xml:id="p1-l8" facs="#z-p1-l8"/>
 das Silber-<hi>Buffet</hi> im großen Speisezimmer, Ihr Bett<del>,</del> und Waschtisch, <rs>
                     <persName key="Escher-_vom-Glas-Heinrich">Pap<del>p</del>a's</persName>
                     
                 </rs> 
-        <lb xml:id="p1-l9"/>
+        <lb xml:id="p1-l9" facs="#z-p1-l9"/>
 Bett und sein Insecten-Kasten im Ofenzimmer, <rs>
                     <persName key="Stockar-Escher-_vom-Glas-Clementine">Clementinens</persName>
                     
-                </rs> Commode,<lb xml:id="p1-l10"/>
+                </rs> Commode,<lb xml:id="p1-l10" facs="#z-p1-l10"/>
 2 <del>Wiegen,</del> kleine Bettchen<note xml:id="K_0099_c2">Sofortige Korrektur, zuvor: <orig>Wiegen</orig>.</note>
-                , Commode und Schreibtisch im kleinen Cabinete<note type="transcript">sic!</note>,<lb xml:id="p1-l11"/>
+                , Commode und Schreibtisch im kleinen Cabinete<note type="transcript">sic!</note>,<lb xml:id="p1-l11" facs="#z-p1-l11"/>
 viele Stühle, den Tisch auf der Laube, das Clavier, das <del>
                     gesch
-                </del> gestickte <hi>Canape</hi> <lb xml:id="p1-l12"/>
-und die dazu gehörenden Stühle, die ehemahls im Zimmerchen, neben Ihrem<lb xml:id="p1-l13"/>
-standen und mehrere Nachttischchen, <persName key="Escher-_vom-Glas-Heinrich">Papa's</persName> Waschtisch in der Kastenkammer,<lb xml:id="p1-l14"/>
-                <persName key="Escher-_vom-Glas-Heinrich">Papa's</persName> Schreibtisch, <add>früher</add> im grünen Cabinete im großen Hause, <del>die</del> 2 Spieltischchen,<lb xml:id="p1-l15"/>
+                </del> gestickte <hi>Canape</hi> <lb xml:id="p1-l12" facs="#z-p1-l12"/>
+und die dazu gehörenden Stühle, die ehemahls im Zimmerchen, neben Ihrem<lb xml:id="p1-l13" facs="#z-p1-l13"/>
+standen und mehrere Nachttischchen, <persName key="Escher-_vom-Glas-Heinrich">Papa's</persName> Waschtisch in der Kastenkammer,<lb xml:id="p1-l14" facs="#z-p1-l14"/>
+                <persName key="Escher-_vom-Glas-Heinrich">Papa's</persName> Schreibtisch, <add>früher</add> im grünen Cabinete im großen Hause, <del>die</del> 2 Spieltischchen,<lb xml:id="p1-l15" facs="#z-p1-l15"/>
                 <choice><abbr>
                     <hi>et. c.</hi>
                 </abbr><expan>et cetera (und anderes)</expan></choice> <choice><abbr>
                     <hi>e. t. c.</hi>
-                </abbr><expan>et cetera (und anderes)</expan></choice> <del>Pap</del> <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> trug <del>M</del><persName key="Escher-_vom-Glas-Heinrich"><add>P</add>apa</persName> an, vor dem Abfahren zu Mittag<lb xml:id="p1-l16"/>
-zu essen und das Schiff abwechselnd zu bewachen. Ein an dem Himmel<lb xml:id="p1-l17"/>
+                </abbr><expan>et cetera (und anderes)</expan></choice> <del>Pap</del> <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> trug <del>M</del><persName key="Escher-_vom-Glas-Heinrich"><add>P</add>apa</persName> an, vor dem Abfahren zu Mittag<lb xml:id="p1-l16" facs="#z-p1-l16"/>
+zu essen und das Schiff abwechselnd zu bewachen. Ein an dem Himmel<lb xml:id="p1-l17" facs="#z-p1-l17"/>
 stehendes Gewitter befahl, abzufahren. Man fuhr ab. Bis das Schiff abge
-                <lb xml:id="p1-l18"/>laden 
-und die Meublen an Ort und Stelle getragen worden waren, bis<lb xml:id="p1-l19"/>
+                <lb xml:id="p1-l18" facs="#z-p1-l18"/>laden 
+und die Meublen an Ort und Stelle getragen worden waren, bis<lb xml:id="p1-l19" facs="#z-p1-l19"/>
                 <persName key="Escher-_vom-Glas-Heinrich">Papa</persName>, dem man die Kutsche<del>n</del> nach <placeName key="Belvoir_Enge_Zürich">
                     <hi>Belvoir</hi>
-                </placeName> geschickt hatte, da war, wurde es<lb xml:id="p1-l20"/>
-½ 7 Uhr! <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> hatte <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> mit dem Mittagessen gewartet, denn sie <pb n="2"/>
-                <lb xml:id="p2-l1"/>
-hatte gar keinen Ap<add>p</add>etit. Sie ließ auch wegen Halsbeschwerden, die<lb xml:id="p2-l2"/>
+                </placeName> geschickt hatte, da war, wurde es<lb xml:id="p1-l20" facs="#z-p1-l20"/>
+½ 7 Uhr! <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> hatte <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> mit dem Mittagessen gewartet, denn sie <pb n="2" facs="#s2"/>
+                <lb xml:id="p2-l1" facs="#z-p2-l1"/>
+hatte gar keinen Ap<add>p</add>etit. Sie ließ auch wegen Halsbeschwerden, die<lb xml:id="p2-l2" facs="#z-p2-l2"/>
 sie ja so sehr fürchtet, den 
                     <persName key="Rahn-Escher-Hans-Konrad">Arzt</persName>
                     <note xml:id="K_0099_c3">Vermutlich <persName key="Rahn-Escher-Hans-Konrad">Hans Konrad Rahn-Escher</persName> (1802–1881), Arzt in <placeName key="Zürich_Stadt">Zürich</placeName>.</note>
-                 rufen, der, nachdem er den Hals<lb xml:id="p2-l3"/>
+                 rufen, der, nachdem er den Hals<lb xml:id="p2-l3" facs="#z-p2-l3"/>
 untersucht hatte, fand, daß sich einige kleine Geschwüre darin befin
-                <lb xml:id="p2-l4"/>den, 
-und uns sagte, es sey ein Anfall von Scorbut, der mit Wallungen<lb xml:id="p2-l5"/>
+                <lb xml:id="p2-l4" facs="#z-p2-l4"/>den, 
+und uns sagte, es sey ein Anfall von Scorbut, der mit Wallungen<lb xml:id="p2-l5" facs="#z-p2-l5"/>
 und Hitzen, welche er aus ihrem Pulse schloß, sehr zusammenhange<del>n</del>. <metamark>x</metamark> <note type="transcript">Zeichen für Einschub entlang des linken Seitenrandes:</note>
                 <add>
-                    <metamark>x</metamark>Nach einer unruhigen Nacht ist <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> <date when="1831-09-08">heute</date> ganz besonders angegriffen.<lb xml:id="p2-l6"/>
-Ihre Halsbeschwerden dauern fort, und eine große Mattigkeit erlaubt<lb xml:id="p2-l7"/>
-ihr kaum, sich im Hause herum zu schleppen; dennoch sollte sie, Geschäfte halber<lb xml:id="p2-l8"/>
+                    <metamark>x</metamark>Nach einer unruhigen Nacht ist <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> <date when="1831-09-08">heute</date> ganz besonders angegriffen.<lb xml:id="p2-l6" facs="#z-p2-l6"/>
+Ihre Halsbeschwerden dauern fort, und eine große Mattigkeit erlaubt<lb xml:id="p2-l7" facs="#z-p2-l7"/>
+ihr kaum, sich im Hause herum zu schleppen; dennoch sollte sie, Geschäfte halber<lb xml:id="p2-l8" facs="#z-p2-l8"/>
 diesen Nachmittag nach <placeName key="Belvoir_Enge_Zürich">
                         <hi>Belvoir</hi>
-                    </placeName> fahren; ob es ihr die Kräfte erlauben werden,<lb xml:id="p2-l9"/>
+                    </placeName> fahren; ob es ihr die Kräfte erlauben werden,<lb xml:id="p2-l9" facs="#z-p2-l9"/>
 scheint ihr und mir zweifelhaft. Wie leid, daß sie sich unter diesen Umständen so unwohl fühlt!</add> </p>
       <p rend="indent" xml:id="K_0099_p5">
-                <lb xml:id="p2-l10"/>Ich muß Ihnen eine neue Widerwärtigkeit erzählen.<lb xml:id="p2-l11"/>  <date when="1831-09-06">
+                <lb xml:id="p2-l10" facs="#z-p2-l10"/>Ich muß Ihnen eine neue Widerwärtigkeit erzählen.<lb xml:id="p2-l11" facs="#z-p2-l11"/>  <date when="1831-09-06">
                     <del>Mittwochs erhie</del> Dienstags</date> Nachmittag erhielt 
                     <persName key="Frick-Johannes-Heinrich">Frick</persName>
                     <note xml:id="K_0099_c4">
                         <persName key="Frick-Johannes-Heinrich">Johannes Heinrich Frick</persName> (1800–1855), Kutscher der Familie Escher.</note>
-                 den Befehl,<lb xml:id="p2-l12"/>  <date when="1831-09-07">Mittwoch</date> Nachmittags um 1 Uhr unfehlbar in die Caserne zu gehen, um<lb xml:id="p2-l13"/>
-mit jedem Augenblicke zum Zuge nach <placeName key="Basel-Stadt">Basel</placeName> bereit zu seyn. Alle<lb xml:id="p2-l14"/>
+                 den Befehl,<lb xml:id="p2-l12" facs="#z-p2-l12"/>  <date when="1831-09-07">Mittwoch</date> Nachmittags um 1 Uhr unfehlbar in die Caserne zu gehen, um<lb xml:id="p2-l13" facs="#z-p2-l13"/>
+mit jedem Augenblicke zum Zuge nach <placeName key="Basel-Stadt">Basel</placeName> bereit zu seyn. Alle<lb xml:id="p2-l14" facs="#z-p2-l14"/>
 Leute glaubten, ein Fall, wie dieser würde eine Ausnahme ma
-                <lb xml:id="p2-l15"/>chen; <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> ging zu Herrn Oberst <persName key="Bürkli-Johann-Georg">Bürkli</persName>
+                <lb xml:id="p2-l15" facs="#z-p2-l15"/>chen; <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> ging zu Herrn Oberst <persName key="Bürkli-Johann-Georg">Bürkli</persName>
                     <note xml:id="K_0099_c5">
                         <persName key="Bürkli-Johann-Georg">Johann Georg Bürkli</persName> (1793–1851), Grossrat (<placeName key="Zürich">ZH</placeName>), Oberstleutnant. – In den bürgerkriegsähnlichen Wirren, die der Abspaltung von <placeName key="Basel-Landschaft">Basel-Landschaft</placeName> von <placeName key="Basel-Stadt">Basel-Stadt</placeName> vorangingen, besetzten <choice><abbr>eidg.</abbr><expan>eidgenössisch</expan></choice> Interventionstruppen im September 1831 den Kanton <placeName key="Basel">Basel</placeName>. <persName key="Bürkli-Johann-Georg">Bürkli</persName> war Kommandant der in <placeName key="Liestal">Liestal</placeName> stationierten Truppen. <choice><abbr>Vgl.</abbr><expan>Vergleiche</expan></choice> <ref target="http://www.hls-dhs-dss.ch/textes/d/D32392.php">
                             <ref type="lit">HLS online</ref>, Bürkli Johann Georg</ref>; <ref type="letter" target="K_0167_c7"><!--→ Nr. 26 (Kommentar)--></ref>.</note>
                 , um ihn um <persName key="Frick-Johannes-Heinrich">Frick's</persName> Ent
-                <lb xml:id="p2-l16"/>lassung 
-zu bitten. Er konnte es aber nicht erlauben. <persName key="Frick-Johannes-Heinrich">Frick</persName> ist also<lb xml:id="p2-l17"/>
-in der Caserne und ist seit <date when="1831-09-07">gestern</date> um 1 Uhr bis jetzt um 11 Uhr<lb xml:id="p2-l18"/>
-nur <date when="1831-09-07">gestern</date> Abend für einen Augenblick gekommen. Denken<lb xml:id="p2-l19"/>
+                <lb xml:id="p2-l16" facs="#z-p2-l16"/>lassung 
+zu bitten. Er konnte es aber nicht erlauben. <persName key="Frick-Johannes-Heinrich">Frick</persName> ist also<lb xml:id="p2-l17" facs="#z-p2-l17"/>
+in der Caserne und ist seit <date when="1831-09-07">gestern</date> um 1 Uhr bis jetzt um 11 Uhr<lb xml:id="p2-l18" facs="#z-p2-l18"/>
+nur <date when="1831-09-07">gestern</date> Abend für einen Augenblick gekommen. Denken<lb xml:id="p2-l19" facs="#z-p2-l19"/>
 Sie sich unsre Verlegenheit!</p>
       <p rend="right" xml:id="K_0099_p6">
-                <lb xml:id="p2-l20"/>
+                <lb xml:id="p2-l20" facs="#z-p2-l20"/>
 				d. <date when="1831-09-09">9<hi rend="sup">ten</hi> September.</date> <note type="transcript">Datumsangabe in Zierschrift</note> </p>
       <p rend="indent" xml:id="K_0099_p7">
-                <lb xml:id="p2-l21"/>Ich erhielt Ihren lieben Brief<note xml:id="K_0099_c6">Brief nicht ermittelt.</note>
-                 diesen Morgen, theuerster Lehrer! und<lb xml:id="p2-l22"/>
-danke Ihnen herzlichst dafür. Wegen des <del>O</del> freundlichen Besuches <del>zu</del> <del>uns</del> <lb xml:id="p2-l23"/>
+                <lb xml:id="p2-l21" facs="#z-p2-l21"/>Ich erhielt Ihren lieben Brief<note xml:id="K_0099_c6">Brief nicht ermittelt.</note>
+                 diesen Morgen, theuerster Lehrer! und<lb xml:id="p2-l22" facs="#z-p2-l22"/>
+danke Ihnen herzlichst dafür. Wegen des <del>O</del> freundlichen Besuches <del>zu</del> <del>uns</del> <lb xml:id="p2-l23" facs="#z-p2-l23"/>
 von Ihnen, tragen mir meine <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">
                     <persName key="Escher-_vom-Glas-Heinrich">Eltern</persName>
                 </persName>
-				 auf, Ihnen zu schreiben: <hi rend="underline">So bald</hi> <lb xml:id="p2-l24"/>
-                <hi rend="underline">als möglich</hi>; denn, sagten Sie, Sie nehmen ja mit allem vorlieb; und seyen<lb xml:id="p2-l25"/>
-ja kein Gast, sondern ein theurer Hausgenosse. Ach! wann wird dieß sich<lb xml:id="p2-l26"/>
-in der wahren Bedeutung des Wortes erwahren? Es thut <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> <lb xml:id="p2-l27"/>
-sehr leid, Ihnen das Gefährt nicht schicken zu können; aber sobald der<lb xml:id="p2-l28"/>
+				 auf, Ihnen zu schreiben: <hi rend="underline">So bald</hi> <lb xml:id="p2-l24" facs="#z-p2-l24"/>
+                <hi rend="underline">als möglich</hi>; denn, sagten Sie, Sie nehmen ja mit allem vorlieb; und seyen<lb xml:id="p2-l25" facs="#z-p2-l25"/>
+ja kein Gast, sondern ein theurer Hausgenosse. Ach! wann wird dieß sich<lb xml:id="p2-l26" facs="#z-p2-l26"/>
+in der wahren Bedeutung des Wortes erwahren? Es thut <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> <lb xml:id="p2-l27" facs="#z-p2-l27"/>
+sehr leid, Ihnen das Gefährt nicht schicken zu können; aber sobald der<lb xml:id="p2-l28" facs="#z-p2-l28"/>
         Zug vom Neuberg nach <placeName key="Belvoir_Enge_Zürich">
                     <hi>Belvoir</hi>
-                </placeName> fertig ist, beginnt der <hi>Meubles</hi>-Zug<lb xml:id="p2-l29"/>
-vom Magazinhof in den Neuberg, und dazu sind unsere Braunen <pb n="3"/>
-                <lb xml:id="p3-l1"/>
-unumgänglich nothwendig. <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> hofft, es werde keinen solchen<lb xml:id="p3-l2"/>
+                </placeName> fertig ist, beginnt der <hi>Meubles</hi>-Zug<lb xml:id="p2-l29" facs="#z-p2-l29"/>
+vom Magazinhof in den Neuberg, und dazu sind unsere Braunen <pb n="3" facs="#s3"/>
+                <lb xml:id="p3-l1" facs="#z-p3-l1"/>
+unumgänglich nothwendig. <persName key="Escher-_vom-Glas-Heinrich">Papa</persName> hofft, es werde keinen solchen<lb xml:id="p3-l2" facs="#z-p3-l2"/>
 Fall mehr geben und sie werden später nur mit <hi rend="underline">unsern</hi> Pfer
-                <lb xml:id="p3-l3"/>den 
+                <lb xml:id="p3-l3" facs="#z-p3-l3"/>den 
 nach <placeName key="Belvoir_Enge_Zürich">
                     <hi>Belvoir</hi>
                 </placeName> kommen.</p>
       <p rend="indent" xml:id="K_0099_p8">
-                <lb xml:id="p3-l4"/>Von Neuem ein trüber Himmel! Diesen Morgen<lb xml:id="p3-l5"/>
-        regnete es unaufhörlich. Jetzt schon<add>et</add> es zwar. Ob dieses fortdauern<lb xml:id="p3-l6"/>
+                <lb xml:id="p3-l4" facs="#z-p3-l4"/>Von Neuem ein trüber Himmel! Diesen Morgen<lb xml:id="p3-l5" facs="#z-p3-l5"/>
+        regnete es unaufhörlich. Jetzt schon<add>et</add> es zwar. Ob dieses fortdauern<lb xml:id="p3-l6" facs="#z-p3-l6"/>
 werde, ist zweife<del>h</del>lhaft. Und doch sollten diesen Nachmittag die Bett
-                <lb xml:id="p3-l7"/>stücke 
+                <lb xml:id="p3-l7" facs="#z-p3-l7"/>stücke 
 zu den, sich schon dort befindenden Bettstellen nach <placeName key="Belvoir_Enge_Zürich">
                     <hi>Belvoir</hi>
-                </placeName> <lb xml:id="p3-l8"/>
-transportirt werden, und dazu ist schönes Wetter durchaus<lb xml:id="p3-l9"/>
-nothwendig! Wir haben im Plan in der Nacht vom <date when="1831-09-09">Samstag</date> auf<lb xml:id="p3-l10"/>
-den <date when="1831-09-10">Sontag</date> <note type="transcript">sic!</note> im Gut zu schlafen. Also müssen Morgens die <del>D</del> 4<lb xml:id="p3-l11"/>
-Dienstenbetten und Alles sonst <add>noch</add> im Hause befindliche dorthin<lb xml:id="p3-l12"/>
+                </placeName> <lb xml:id="p3-l8" facs="#z-p3-l8"/>
+transportirt werden, und dazu ist schönes Wetter durchaus<lb xml:id="p3-l9" facs="#z-p3-l9"/>
+nothwendig! Wir haben im Plan in der Nacht vom <date when="1831-09-09">Samstag</date> auf<lb xml:id="p3-l10" facs="#z-p3-l10"/>
+den <date when="1831-09-10">Sontag</date> <note type="transcript">sic!</note> im Gut zu schlafen. Also müssen Morgens die <del>D</del> 4<lb xml:id="p3-l11" facs="#z-p3-l11"/>
+Dienstenbetten und Alles sonst <add>noch</add> im Hause befindliche dorthin<lb xml:id="p3-l12" facs="#z-p3-l12"/>
 im Schiffe gebracht werden. Möge der Himmel sich aufheitern!!</p>
       <p rend="indent" xml:id="K_0099_p9">
-                <lb xml:id="p3-l13"/>
-        <persName key="Frick-Johannes-Heinrich">Frick</persName> ist zwar noch nicht nach <placeName key="Basel-Stadt">Basel</placeName> gezogen; aber er<lb xml:id="p3-l14"/>
-muß den ganzen Tag in der Caserne seyn. Ob er dort oder in<lb xml:id="p3-l15"/>
-                <placeName key="Basel-Stadt">Basel</placeName> sey, ist uns Geschäfte halber ganz gleichgültig. Als ich<lb xml:id="p3-l16"/>
-        ihm ankündigt<note type="transcript">sic!</note>, daß er in die Caserne gehen <del>müsse</del> und des<lb xml:id="p3-l17"/>
-Befehles, nach <placeName key="Basel-Stadt">Basel</placeName> zu ziehen, gewärtig seyn müsse, kamen<lb xml:id="p3-l18"/>
+                <lb xml:id="p3-l13" facs="#z-p3-l13"/>
+        <persName key="Frick-Johannes-Heinrich">Frick</persName> ist zwar noch nicht nach <placeName key="Basel-Stadt">Basel</placeName> gezogen; aber er<lb xml:id="p3-l14" facs="#z-p3-l14"/>
+muß den ganzen Tag in der Caserne seyn. Ob er dort oder in<lb xml:id="p3-l15" facs="#z-p3-l15"/>
+                <placeName key="Basel-Stadt">Basel</placeName> sey, ist uns Geschäfte halber ganz gleichgültig. Als ich<lb xml:id="p3-l16" facs="#z-p3-l16"/>
+        ihm ankündigt<note type="transcript">sic!</note>, daß er in die Caserne gehen <del>müsse</del> und des<lb xml:id="p3-l17" facs="#z-p3-l17"/>
+Befehles, nach <placeName key="Basel-Stadt">Basel</placeName> zu ziehen, gewärtig seyn müsse, kamen<lb xml:id="p3-l18" facs="#z-p3-l18"/>
 ihm im Gedanken <del>kamen ihm im Gedanken</del> an die <add>bey uns</add> zu verrichten
-                <lb xml:id="p3-l19"/>den 
+                <lb xml:id="p3-l19" facs="#z-p3-l19"/>den 
 Geschäften Thränen in die Augen. 
                     <persName key="Jacob">Jacob</persName>
                     <note xml:id="K_0099_c7">Person nicht ermittelt.</note>
                  kann uns nun zum Glü
-                <lb xml:id="p3-l20"/>cke 
+                <lb xml:id="p3-l20" facs="#z-p3-l20"/>cke 
 seine Stelle vertreten!</p>
       <p rend="indent" xml:id="K_0099_p10">
-                <lb xml:id="p3-l21"/>
-        <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> hatte <add>an</add> dieser Nacht eine noch unruhigere als die letzte. Sie<lb xml:id="p3-l22"/>
-wurde von einer solchen Schlaflosigkeit geplagt, daß sie um 2 Uhr schwankte,<lb xml:id="p3-l23"/>
+                <lb xml:id="p3-l21" facs="#z-p3-l21"/>
+        <persName key="Escher-Zollikofer-_von-Altenklingen-Lydia">Mamma</persName> hatte <add>an</add> dieser Nacht eine noch unruhigere als die letzte. Sie<lb xml:id="p3-l22" facs="#z-p3-l22"/>
+wurde von einer solchen Schlaflosigkeit geplagt, daß sie um 2 Uhr schwankte,<lb xml:id="p3-l23" facs="#z-p3-l23"/>
 ob sie aufstehen wolle oder nicht. Viel mag<del>en</del> <del>die vielen</del> hiezu das Nach
-                <lb xml:id="p3-l24"/>sinnen
+                <lb xml:id="p3-l24" facs="#z-p3-l24"/>sinnen
  nach den Einrichtungen in <placeName key="Belvoir_Enge_Zürich">
                     <hi>Belvoir</hi>
-                </placeName> beygetragen haben.<lb xml:id="p3-l25"/>
-Wir werden die erste Zeit eigentlich nur campirt seyn, denn <add>so Vieles ist unbeendiget</add>, <hi rend="underline">nicht Ein</hi> <lb xml:id="p3-l26"/>
+                </placeName> beygetragen haben.<lb xml:id="p3-l25" facs="#z-p3-l25"/>
+Wir werden die erste Zeit eigentlich nur campirt seyn, denn <add>so Vieles ist unbeendiget</add>, <hi rend="underline">nicht Ein</hi> <lb xml:id="p3-l26" facs="#z-p3-l26"/>
 Vorhang <add>
-                    <choice><abbr>z. B.</abbr><expan>zum Beispiel</expan></choice> </add> ist aufgemacht! Ihr Kopfweh <del>ist</del> hat sich wieder eingestellt, aber <pb n="4"/>
-                <lb xml:id="p4-l1"/>
-die Halsbeschwerden weichen den angewandten Mitteln! Ihre Mattigkeit<lb xml:id="p4-l2"/>
+                    <choice><abbr>z. B.</abbr><expan>zum Beispiel</expan></choice> </add> ist aufgemacht! Ihr Kopfweh <del>ist</del> hat sich wieder eingestellt, aber <pb n="4" facs="#s4"/>
+                <lb xml:id="p4-l1" facs="#z-p4-l1"/>
+die Halsbeschwerden weichen den angewandten Mitteln! Ihre Mattigkeit<lb xml:id="p4-l2" facs="#z-p4-l2"/>
 ist sehr groß!</p>
     </body><back>
       <div type="closer">
         <p rend="center" xml:id="K_0099_p11">
-                    <lb xml:id="p4-l3"/>Mit den herzlichsten Grüßen beauftragt<lb xml:id="p4-l4"/>
-küßt Sie<lb xml:id="p4-l5"/>
-Ihr Sie umarmender<lb xml:id="p4-l6"/>
-sich sehr nach Ihrer Ankunft<lb xml:id="p4-l7"/>
-sehnenden und dieselbe bald<lb xml:id="p4-l8"/>
+                    <lb xml:id="p4-l3" facs="#z-p4-l3"/>Mit den herzlichsten Grüßen beauftragt<lb xml:id="p4-l4" facs="#z-p4-l4"/>
+küßt Sie<lb xml:id="p4-l5" facs="#z-p4-l5"/>
+Ihr Sie umarmender<lb xml:id="p4-l6" facs="#z-p4-l6"/>
+sich sehr nach Ihrer Ankunft<lb xml:id="p4-l7" facs="#z-p4-l7"/>
+sehnenden und dieselbe bald<lb xml:id="p4-l8" facs="#z-p4-l8"/>
 geschehen zu sehen hoffender</p>
       </div>
       <div type="signature">
         <p rend="center" xml:id="K_0099_p12">
-                    <lb xml:id="p4-l9"/>
+                    <lb xml:id="p4-l9" facs="#z-p4-l9"/>
       Alfred. <note type="transcript">Vorname als Unterschrift in lateinischer Schrift mit verschnörkelter Initiale</note> </p>
       </div>
     </back></text></TEI>

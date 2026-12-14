@@ -139,32 +139,34 @@
                 </elementSpec>
 
                 <!-- ==============================================================
-                     Lines and the facsimile. In the diplomatic reading, pointing
-                     at a line highlights it in the facsimile. For that, each lb
-                     carries the line's region on the page image: which image,
-                     and where on it. The edition's mapping table for the letter
-                     (data/regions/<id>_mapping.xml) records both;
-                     tp:region_image and tp:region_coords
-                     (extensions/escher_functions.py) look them up by the lb's
-                     @xml:id (p<n>-l<m>: page n, line m) and give '' for a line
-                     without a region. The first line of each page also hands
-                     the page's image to <pb-facsimile>. The edited reading runs
-                     the lines on, as print does.
+                     Pages, lines and the facsimile. Each letter describes its
+                     page images in <facsimile>: a <surface> per page with its
+                     <graphic>, a <zone> per manuscript line. Every pb points to
+                     its surface and every lb to its zone with @facs.
+
+                     In the diplomatic reading the pb of each page hands that
+                     page's image to <pb-facsimile>, and each lb carries its
+                     line's region on the image (data-image, data-coords), so
+                     pointing at a line highlights it there (templates/escher.js).
+                     The edited reading runs the lines on, as print does.
+
+                     pb marks where a page begins, so the first page has one too;
+                     it shows no page bar or page number.
                      ============================================================== -->
+                <elementSpec ident="facsimile" mode="change">
+                    <model behaviour="omit">
+                        <desc>Read through the @facs pointers of pb and lb, never shown itself.</desc>
+                    </model>
+                </elementSpec>
+
                 <elementSpec ident="lb" mode="change">
                     <modelSequence output="web" predicate="$parameters?view='diplomatic'">
-                        <model predicate="matches(@xml:id, '^p\d+-l1$') and tp:region_image(string(ancestor::TEI/@xml:id), string(@xml:id))" behaviour="pass-through">
-                            <desc>Register the page image with pb-facsimile, in page order.</desc>
-                            <param name="page" value="replace(@xml:id, '^p(\d+)-.*$', '$1')"/>
-                            <param name="image" value="tp:region_image(string(ancestor::TEI/@xml:id), string(@xml:id))"/>
-                            <pb:template xmlns="" xml:space="preserve"><pb-facs-link class="facs-page" facs="[[image]]" order="[[page]]" emit="transcription" subscribe="transcription"></pb-facs-link></pb:template>
-                        </model>
                         <model predicate="@break='no'" behaviour="inline" cssClass="hyphen">
                             <param name="content" value="'-'"/>
                         </model>
                         <model behaviour="pass-through">
-                            <param name="image" value="tp:region_image(string(ancestor::TEI/@xml:id), string(@xml:id))"/>
-                            <param name="coords" value="tp:region_coords(string(ancestor::TEI/@xml:id), string(@xml:id))"/>
+                            <param name="image" value="string(id(substring-after(@facs, '#'))/../graphic/@url)"/>
+                            <param name="coords" value="string-join(id(substring-after(@facs, '#'))/(@ulx, @uly, @lrx, @lry), ',')"/>
                             <pb:template xmlns="" xml:space="preserve"><br class="lb" data-image="[[image]]" data-coords="[[coords]]"/></pb:template>
                         </model>
                         <model predicate="not(@break='no')" behaviour="text">
@@ -182,8 +184,22 @@
                 </elementSpec>
 
                 <elementSpec ident="pb" mode="change">
-                    <desc>A bar where the page turns, as in the edition. Not the class "pb", which
+                    <desc>A bar where a new page begins, as in the edition. Not the class "pb", which
                         the base stylesheet floats into the margin as a page label.</desc>
+                    <modelSequence output="web" predicate="$parameters?view='diplomatic' and @facs">
+                        <model behaviour="pass-through">
+                            <desc>Register the page image with pb-facsimile, in page order.</desc>
+                            <param name="image" value="string(id(substring-after(@facs, '#'))/graphic/@url)"/>
+                            <param name="page" value="string(@n)"/>
+                            <pb:template xmlns="" xml:space="preserve"><pb-facs-link class="facs-page" facs="[[image]]" order="[[page]]" emit="transcription" subscribe="transcription"></pb-facs-link></pb:template>
+                        </model>
+                        <model predicate="exists(preceding::pb)" behaviour="inline" cssClass="page-break">
+                            <param name="content" value="' | '"/>
+                        </model>
+                    </modelSequence>
+                    <model predicate="empty(preceding::pb)" behaviour="omit">
+                        <desc>The first page begins with the letter: no bar, no page number.</desc>
+                    </model>
                     <model output="typst" behaviour="inline">
                         <desc>Print: the bar in the text, the page of the letter in the margin</desc>
                         <param name="n" value="'[' || @n || ']'"/>
