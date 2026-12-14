@@ -596,41 +596,33 @@
                         <param name="page" value="head((@n, @facs))"/>
                         <pb:template xml:space="preserve" xmlns=""><span class="title">[[content]] – [[page]]</span></pb:template>
                     </model>
-                    <model predicate="$parameters?iiif-viewer='pb-facsimile'" behaviour="webcomponent">
+                    <model predicate="$parameters?iiif-viewer='pb-facsimile'" behaviour="pass-through">
                         <desc>If iiif-viewer parameter passed is set to pb-facsimile prepare pb-facs-link accordingly;
                             assumes that facs attribute starts with 'iiif' prefix, use the trailing part as a
                             link to the IIIF image; fits pb-facsimile viewer</desc>
-                        <param name="name" value="'pb-facs-link'"/>
                         <param name="facs" value="replace(@facs, '^iiif:(.*)$', '$1')"/>
-                        <param name="subscribe" value="'transcription'"/>
                         <param name="content" value="'Page ' || @n"/>
-                        <param name="emit" value="'transcription'"/>
+                        <pb:template xmlns="" xml:space="preserve"><pb-facs-link facs="[[facs]]" emit="transcription" subscribe="transcription">[[content]]</pb-facs-link></pb:template>
                     </model>
-                    <model predicate="$parameters?static" behaviour="webcomponent" cssClass="facs pb">
+                    <model predicate="$parameters?static" behaviour="pass-through">
                         <desc>Use the url from the facs attribute to link with IIIF image;
                             assumes pb-tify viewer; passes document's path or xml:id
                             (depending on the app's addressing configuration) to the api/iiif endpoint
                             to generate relevant manifest</desc>
-                        <param name="name" value="'pb-facs-link'"/>
                         <param name="content" value="@n"/>
-                        <param name="emit" value="'transcription'"/>
-                        <param name="subscribe" value="'transcription'"/>
                         <param name="order" value="count($get(.)/preceding::pb) + 1"/>
-                        <param name="emit-on-load" value="'emit-on-load'"/>
                         <param name="facs" value="$parameters?context-path || &#34;/&#34; || substring-after(document-uri(root($parameters?root)), $global:data-root || '/') || '/manifest.json'"/>
+                        <pb:template xmlns="" xml:space="preserve"><pb-facs-link class="facs pb" facs="[[facs]]" order="[[order]]" emit="transcription" subscribe="transcription" emit-on-load="emit-on-load">[[content]]</pb-facs-link></pb:template>
                     </model>
-                    <model predicate="@facs" behaviour="webcomponent" cssClass="facs pb">
+                    <model predicate="@facs" behaviour="pass-through">
                         <desc>Use the url from the facs attribute to link with IIIF image;
                             assumes pb-tify viewer; passes document's path or xml:id
                             (depending on the app's addressing configuration) to the api/iiif endpoint
                             to generate relevant manifest</desc>
-                        <param name="name" value="'pb-facs-link'"/>
                         <param name="content" value="@n"/>
-                        <param name="emit" value="'transcription'"/>
-                        <param name="subscribe" value="'transcription'"/>
                         <param name="order" value="count($get(.)/preceding::pb) + 1"/>
-                        <param name="emit-on-load" value="'emit-on-load'"/>
                         <param name="facs" value="let $ref := if ($global:address-by-id)                          then                              root($parameters?root)/descendant-or-self::TEI/@xml:id                          else                              substring-after(document-uri(root($parameters?root)), $global:data-root || '/')                         return 'api/iiif/' || $ref"/>
+                        <pb:template xmlns="" xml:space="preserve"><pb-facs-link class="facs pb" facs="[[facs]]" order="[[order]]" emit="transcription" subscribe="transcription" emit-on-load="emit-on-load">[[content]]</pb-facs-link></pb:template>
                     </model>
                     <model behaviour="break" cssClass="pb" useSourceRendition="true">
                         <desc>Output Page label when no facsimile information is available</desc>
