@@ -95,7 +95,7 @@ correspondence_label = "Korrespondenz"
 # page images in that reading alone, so it is off everywhere else (the
 # edited run, a plain web transform) and turned on in that run's context.
 [context.features.iiif]
-enabled = true
+enabled = false
 viewer = "pb-facsimile"
 base_uri = "https://media.sources-online.org/iiif/2/escher!"
 label = "Faksimile"
