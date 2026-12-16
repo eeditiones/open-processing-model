@@ -15,10 +15,16 @@ All notable changes to this project are documented here. The format follows
 
 - `opm.schema.json`, a JSON Schema for `opm.toml`, shipped in the package so editors can check and complete the configuration
 
+### Changed
+
+- Escher example: line positions on the facsimile come from each letter's own `<facsimile>`, replacing the Python extension and the separate mapping files
+
 ### Fixed
 
 - Escher example: a plain web transform no longer shows an empty facsimile viewer; the viewer is on in the diplomatic chunking run only
 - `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
+- `teipublisher.odd`: `<facsimile>` is left out of the output, and `pb-facs-link` no longer gets a garbled `facs` attribute
+- Chapbook theme: footnote references are styled properly
 
 ## [0.11.0] - 2026-12-04
 
