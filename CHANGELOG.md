@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `opm.schema.json`, a JSON Schema for `opm.toml`, shipped in the package so editors can check and complete the configuration
+- `iiif` profile: `type = "image"` lets `pb-facsimile` show plain image files (PNG, JPEG) instead of images from a IIIF server; a relative or empty `base_uri` then points to the output's `assets/` folder
 
 ### Changed
 
