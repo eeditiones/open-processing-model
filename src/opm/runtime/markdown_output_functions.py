@@ -11,6 +11,7 @@ from functools import lru_cache
 from lxml import etree
 
 from opm.runtime.output_functions import (
+    InterElementSpace,
     PMResult,
     TemplateOutput,
     XLINK_HREF,
@@ -146,6 +147,36 @@ def normalize_markdown_xml_text(s: str) -> str:
     return t
 
 
+# Stands for whitespace between two sibling elements until `finish` knows
+# whether it separates two words or two blocks (see `mark_inter_element_space`).
+_INTER_ELEMENT_SPACE = '\ue000'
+_SPACE_AT_LINE_EDGE_RE = re.compile('(?:(?<=\n)|^)\ue000+|\ue000+(?=\n|$)')
+
+
+def mark_inter_element_space(s: str) -> str:
+    """``normalize_text`` of the Markdown and Typst outputs.
+
+    Like [`normalize_markdown_xml_text`][opm.runtime.markdown_output_functions.normalize_markdown_xml_text],
+    but whitespace between two elements may separate two words
+    (``<hi>Collegen</hi>⏎   <persName>``), so it is kept as a placeholder that
+    [`resolve_inter_element_space`][opm.runtime.markdown_output_functions.resolve_inter_element_space]
+    turns into a space, or drops at a line boundary, where a leading space
+    would change the block (nest a list item under the one before).
+    """
+    if isinstance(s, InterElementSpace):
+        return _INTER_ELEMENT_SPACE
+    return normalize_markdown_xml_text(s)
+
+
+def resolve_inter_element_space(text: str) -> str:
+    """Turn the placeholders of [`mark_inter_element_space`][opm.runtime.markdown_output_functions.mark_inter_element_space] into spaces.
+
+    A placeholder at the start or end of a line lies between two blocks and is dropped.
+    """
+    text = _SPACE_AT_LINE_EDGE_RE.sub('', text)
+    return re.sub('\ue000+', ' ', text)
+
+
 def _join_buf(buf: list) -> str:
     return ''.join(x if isinstance(x, str) else '' for x in buf)
 
@@ -235,7 +266,7 @@ class MarkdownOutputFunctions(ProcessingModelFunctions):
 
     def finish(self, config, nodes: list) -> list:
         """Run ``pmf:finish``-style cleanup: collapse blank lines, tighten ``_`` / ``**`` spans."""
-        text = apply_markdown_finish_regexes(_serialize_pm_result(nodes))
+        text = apply_markdown_finish_regexes(resolve_inter_element_space(_serialize_pm_result(nodes)))
         return [text]
 
     def block(self, config, node, cls, content) -> PMResult:

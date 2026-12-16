@@ -57,12 +57,15 @@ def test_compile_typst_mode_imports_typst_output_functions(tmp_path: Path) -> No
     py_compile.compile(str(out), doraise=True)
     assert r'\[' in src or '\\[' in src  # backslashes escaped for Python source
 
-    from opm.runtime.markdown_output_functions import normalize_markdown_xml_text
-    from opm.runtime.typst_output_functions import TypstOutputFunctions, escape_typst_text_node
+    from opm.runtime.typst_output_functions import (
+        TypstOutputFunctions,
+        escape_typst_text_node,
+    )
 
     config = _load_generated(out).new_context(etree.fromstring('<TEI/>'))
     assert isinstance(config.pmf, TypstOutputFunctions)
-    assert config.normalize_text is normalize_markdown_xml_text
+    from opm.runtime.markdown_output_functions import mark_inter_element_space
+    assert config.normalize_text is mark_inter_element_space
     assert config.text_escape is escape_typst_text_node
     assert config.odd_css == ''
 
@@ -79,7 +82,7 @@ def test_compile_markdown_mode_renders_with_markdown_output_functions(tmp_path: 
     from opm.odd_compiler import compile_odd
     from opm.runtime.markdown_output_functions import (
         MarkdownOutputFunctions,
-        normalize_markdown_xml_text,
+        mark_inter_element_space,
     )
 
     src = compile_odd(str(ODD), output_mode='markdown')
@@ -89,7 +92,7 @@ def test_compile_markdown_mode_renders_with_markdown_output_functions(tmp_path: 
 
     config = _load_generated(out).new_context(etree.fromstring('<TEI/>'))
     assert isinstance(config.pmf, MarkdownOutputFunctions)
-    assert config.normalize_text is normalize_markdown_xml_text
+    assert config.normalize_text is mark_inter_element_space
     assert config.output == 'markdown'
 
 

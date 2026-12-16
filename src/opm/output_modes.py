@@ -32,6 +32,8 @@ JSON = 'json'
 DEFAULT_MODE = 'web'
 
 _NORMALIZE_TEXT = 'opm.runtime.markdown_output_functions.normalize_markdown_xml_text'
+# Keeps whitespace between two elements for finish to resolve (Markdown, Typst).
+_MARK_SPACE = 'opm.runtime.markdown_output_functions.mark_inter_element_space'
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,7 +179,7 @@ RENDER_MODES: dict[str, OutputMode] = {
             name='markdown',
             accepts=('markdown', 'plain'),
             functions='opm.runtime.markdown_output_functions.MarkdownOutputFunctions',
-            settings=(('normalize_text', _NORMALIZE_TEXT),),
+            settings=(('normalize_text', _MARK_SPACE),),
             extension='.md',
             preview='markdown',
             collects_footnotes=True,
@@ -189,7 +191,7 @@ RENDER_MODES: dict[str, OutputMode] = {
             functions='opm.runtime.docx_output_functions.DocxOutputFunctions',
             settings=(
                 ('apply_children', 'opm.runtime.docx_output_functions.docx_apply_children'),
-                ('normalize_text', _NORMALIZE_TEXT),
+                ('normalize_text', 'opm.runtime.docx_output_functions.normalize_docx_xml_text'),
             ),
             # The packaged default is opm.resources.packaged_default_docx().
             template='docx',
@@ -204,7 +206,7 @@ RENDER_MODES: dict[str, OutputMode] = {
             accepts=('typst', 'plain'),
             functions='opm.runtime.typst_output_functions.TypstOutputFunctions',
             settings=(
-                ('normalize_text', _NORMALIZE_TEXT),
+                ('normalize_text', _MARK_SPACE),
                 ('text_escape', 'opm.runtime.typst_output_functions.escape_typst_text_node'),
             ),
             stylesheet='typst',

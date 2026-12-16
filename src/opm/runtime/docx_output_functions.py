@@ -15,8 +15,9 @@ from xml.sax.saxutils import quoteattr
 
 from lxml import etree
 
-from opm.runtime.markdown_output_functions import _get_css_map
+from opm.runtime.markdown_output_functions import _get_css_map, normalize_markdown_xml_text
 from opm.runtime.output_functions import (
+    InterElementSpace,
     PMResult,
     ProcessingModelFunctions,
     apply_pb_template,
@@ -40,6 +41,19 @@ FOOTNOTES_CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml.f
 HYPERLINK_RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink'
 IMAGE_RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
 R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+
+
+def normalize_docx_xml_text(s: str) -> str:
+    """``normalize_text`` of the DOCX output.
+
+    Like [`normalize_markdown_xml_text`][opm.runtime.markdown_output_functions.normalize_markdown_xml_text],
+    but whitespace between two elements stays a space: it may separate two
+    words (``<hi>Collegen</hi>⏎   <persName>``), and between two paragraphs
+    a whitespace-only string never becomes a run.
+    """
+    if isinstance(s, InterElementSpace):
+        return ' '
+    return normalize_markdown_xml_text(s)
 
 
 def docx_apply_children(config, source_node, content, parent_el) -> None:
@@ -71,6 +85,49 @@ def docx_apply_children(config, source_node, content, parent_el) -> None:
             else:
                 for r in sub:
                     append_to(parent_el, r)
+
+
+def _trim_blank_edges(items: list) -> list:
+    """*items* without the whitespace-only strings before the first and after the last other item.
+
+    Whitespace between two items stays: it may separate two words
+    (``<hi>Collegen</hi>⏎   <persName>``).
+    """
+    def blank(item) -> bool:
+        return isinstance(item, str) and not item.strip()
+
+    start, end = 0, len(items)
+    while start < end and blank(items[start]):
+        start += 1
+    while end > start and blank(items[end - 1]):
+        end -= 1
+    return items[start:end]
+
+
+def _collapse_spaces(p: etree._Element) -> etree._Element:
+    """Collapse the spaces where two runs of paragraph *p* meet, as a browser would.
+
+    Word shows every space, so ``Ihr<lb/> schätzbares``, with ``<lb/>`` made a
+    space, would get two. A run's leading spaces go when the text before it ends
+    in a space, and a run left empty goes with them.
+    """
+    after_space = False
+    for t in list(p.iter(f'{{{W}}}t')):
+        text = t.text or ''
+        if after_space:
+            text = text.lstrip(' ')
+            if not text:
+                r = t.getparent()
+                if len(r) == 1 or all(etree.QName(c).localname == 'rPr' for c in r if c is not t):
+                    r.getparent().remove(r)
+                else:
+                    r.remove(t)
+                continue
+            t.text = text
+            if text[-1] != ' ' and text[0] != ' ':
+                t.attrib.pop(XML_SPACE, None)
+        after_space = text.endswith(' ')
+    return p
 
 
 # ── Low-level OOXML helpers ────────────────────────────────────────────────────
@@ -382,26 +439,32 @@ class DocxOutputFunctions(ProcessingModelFunctions):
                     result.append(item)
         return result
 
-    def _wrap_in_para(self, items: list, style_id: str = 'Normal') -> etree._Element | None:
+    def _wrap_in_para(
+        self, items: list, style_id: str = 'Normal', *, collapse: bool = True,
+    ) -> etree._Element | None:
         """Build a ``<w:p>`` from a flat list of strings and inline elements.
 
-        Whitespace-only strings are skipped; a paragraph is returned only when
-        it contains at least one non-empty run or inline element.
+        Whitespace-only strings are skipped at the start and end; a paragraph
+        is returned only when it contains at least one non-empty run or inline
+        element. With *collapse*, spaces where two runs meet are collapsed
+        (see [`_collapse_spaces`][opm.runtime.docx_output_functions._collapse_spaces]).
         """
         p = self._make_para(style_id)
         has_content = False
-        for item in items:
+        for item in _trim_blank_edges(items):
             if isinstance(item, str):
-                if item.strip():
+                if item:
                     p.append(self._make_run(item))
                     has_content = True
             elif isinstance(item, etree._Element) and not callable(item.tag):
                 if etree.QName(item.tag).namespace in self._ALLOWED_NS:
                     p.append(item)
                     has_content = True
-        return p if has_content else None
+        if not has_content:
+            return None
+        return _collapse_spaces(p) if collapse else p
 
-    def _blockify(self, items: list, para_style: str = 'Normal') -> list:
+    def _blockify(self, items: list, para_style: str = 'Normal', *, collapse: bool = True) -> list:
         """Separate structural blocks from inline content; wrap inlines in ``<w:p>``."""
         result: list = []
         pending: list = []
@@ -409,7 +472,7 @@ class DocxOutputFunctions(ProcessingModelFunctions):
         def flush() -> None:
             if not pending:
                 return
-            p = self._wrap_in_para(pending, para_style)
+            p = self._wrap_in_para(pending, para_style, collapse=collapse)
             if p is not None:
                 result.append(p)
             pending.clear()
@@ -538,7 +601,7 @@ class DocxOutputFunctions(ProcessingModelFunctions):
         )
         if preserve:
             items = self._split_newlines(items)
-        result = self._blockify(items, style)
+        result = self._blockify(items, style, collapse=not preserve)
         # Propagate the block style to child paragraphs that carry only the document
         # default — covers <note>/<para> → Alert, <programlisting> → Code, etc.
         # Paragraphs with any explicit style (headings, list items, …) are left alone.
@@ -573,9 +636,9 @@ class DocxOutputFunctions(ProcessingModelFunctions):
         style_id = self._resolve_para_style(cls)
         p = self._make_para(style_id)
         has_content = False
-        for item in items:
+        for item in _trim_blank_edges(items):
             if isinstance(item, str):
-                if item.strip():
+                if item:
                     p.append(self._make_run(item))
                     has_content = True
             elif isinstance(item, etree._Element):
@@ -588,7 +651,7 @@ class DocxOutputFunctions(ProcessingModelFunctions):
                 elif local != 'tbl':
                     p.append(item)
                     has_content = True
-        return [p] if has_content else []
+        return [_collapse_spaces(p)] if has_content else []
 
     def heading(self, config, node, cls, content, level=None) -> PMResult:
         self._ensure_styles(config)
@@ -1487,9 +1550,9 @@ class DocxOutputFunctions(ProcessingModelFunctions):
             space_t = _wsub(space_r, 't')
             space_t.text = ' '  # non-breaking space after marker
 
-            for item in fn_items:
+            for item in _trim_blank_edges(fn_items):
                 if isinstance(item, str):
-                    if item.strip():
+                    if item:
                         r = _wsub(para, 'r')
                         t = _wsub(r, 't')
                         t.text = item
