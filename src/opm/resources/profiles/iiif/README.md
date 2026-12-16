@@ -23,14 +23,26 @@ the transcription, so the facsimile turns with the text.
 | Setting (`[context.features.iiif]`) | Default | Meaning |
 |---|---|---|
 | `viewer` | `"pb-tify"` | `"pb-tify"` for IIIF manifests, `"pb-facsimile"` for single images from a IIIF image server |
-| `base_uri` | `""` | For `pb-facsimile`: the image server address each image name is added to |
+| `base_uri` | `""` | For `pb-facsimile`: the address each image name is added to; with `type = "image"`, a relative one counts from `assets/` |
 | `type` | `"iiif"` | For `pb-facsimile`: `"iiif"` for images from a IIIF image server, `"image"` for plain image files (PNG, JPEG) |
 | `label` | `"Facsimile"` | Read out by screen readers |
 
 The Shakespeare example uses `pb-tify` with manifests it ships itself, the
 Escher example `pb-facsimile` with the edition's image server.
 
-For plain image files, set `type = "image"` and let `base_uri` point from the
-generated page to the folder holding them. Copy the images into the output with
-the `assets` setting of `[transform.web]`. Pages split into chunks sit one
-folder deeper than the output folder, so `base_uri` for them starts with `../`.
+For plain image files, set `type = "image"` and list the images under
+`assets` in `[transform.web]`, so opm copies them into the output's
+`assets/` folder:
+
+```toml
+[transform.web]
+assets = ["data/*.png"]
+
+[context.features.iiif]
+viewer = "pb-facsimile"
+type = "image"
+```
+
+With `type = "image"`, a `base_uri` that is not a full web address counts
+from the `assets/` folder, so leave it empty when the images sit directly in
+it. This works for `opm chunk` and `opm transform` alike.

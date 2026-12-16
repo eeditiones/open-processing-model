@@ -22,7 +22,9 @@ enabled = true
 viewer = "pb-tify"
 base_uri = ""
 # For pb-facsimile: "iiif" for images from a IIIF image server, "image" for
-# plain image files (PNG, JPEG, …) served as they are.
+# plain image files (PNG, JPEG, …) served as they are. With "image", a
+# base_uri that is not a full address (or none) counts from the output's
+# assets/ folder, where the images listed under assets are copied.
 type = "iiif"
 # aria-label of the column
 label = "Facsimile"

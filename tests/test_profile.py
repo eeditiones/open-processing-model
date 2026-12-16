@@ -497,12 +497,26 @@ def test_iiif_profile_can_use_pb_facsimile(tmp_path: Path) -> None:
     assert 'pb-tify' not in page
 
 
-def test_iiif_profile_shows_plain_images(tmp_path: Path) -> None:
+def test_iiif_profile_finds_plain_images_among_the_assets(tmp_path: Path) -> None:
+    (tmp_path / 'p1.png').write_bytes(b'png')
+    project = _iiif_project(tmp_path, (
+        '[transform.web]\nassets = ["*.png"]\n\n'
+        '[context.features.iiif]\nviewer = "pb-facsimile"\ntype = "image"\n'
+    ))
+    run = project.chunk(tmp_path / 'doc.xml', template=_layout_page(tmp_path), webcomponents=True)
+    page = (run.output_dir / 'doc.xml' / '001.html').read_text(encoding='utf-8')
+    assert '<pb-facsimile type="image" base-uri="../assets/"' in _after_column(page)
+    assert (run.output_dir / 'assets' / 'p1.png').is_file()
+
+
+def test_iiif_profile_leaves_a_full_address_alone(tmp_path: Path) -> None:
     run = _iiif_project(tmp_path, (
-        '[context.features.iiif]\nviewer = "pb-facsimile"\ntype = "image"\nbase_uri = "../images/"\n'
+        '[transform.web]\nassets = ["doc.xml"]\n\n'
+        '[context.features.iiif]\nviewer = "pb-facsimile"\ntype = "image"\n'
+        'base_uri = "https://images.test/"\n'
     )).chunk(tmp_path / 'doc.xml', template=_layout_page(tmp_path), webcomponents=True)
     page = (run.output_dir / 'doc.xml' / '001.html').read_text(encoding='utf-8')
-    assert '<pb-facsimile type="image" base-uri="../images/"' in _after_column(page)
+    assert 'base-uri="https://images.test/"' in _after_column(page)
 
 
 def test_iiif_profile_needs_web_components(tmp_path: Path) -> None:
