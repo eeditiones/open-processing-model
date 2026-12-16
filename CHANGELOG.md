@@ -25,6 +25,7 @@ All notable changes to this project are documented here. The format follows
 - `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
 - `teipublisher.odd`: `<facsimile>` is left out of the output, and `pb-facs-link` no longer gets a garbled `facs` attribute
 - Chapbook theme: footnote references are styled properly
+- Markdown, Typst and DOCX keep the space between two inline elements on separate lines (`<hi>Collegen</hi>⏎  <persName>…`), which they used to drop, running the words together
 
 ## [0.11.0] - 2026-12-04
 

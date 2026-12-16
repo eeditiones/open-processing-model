@@ -13,7 +13,7 @@ from opm.runtime.markdown_output_functions import (
     _get_css_map,
     _join_buf,
     apply_markdown_finish_regexes,
-    normalize_markdown_xml_text,
+    resolve_inter_element_space,
 )
 from opm.runtime.output_functions import (
     PMResult,
@@ -34,6 +34,7 @@ from opm.runtime.output_functions import (
 )
 
 TYPST_INDENT = '  '
+
 
 
 _HTML_COMMENT_RE = re.compile(r'<!--.*?-->', re.DOTALL)
@@ -374,6 +375,7 @@ def apply_typst_finish_cleanup(text: str) -> str:
     so missing handlers fall through in Typst; no identity ``#let`` stubs are
     injected here.
     """
+    text = resolve_inter_element_space(text)
     text, fenced = _protect_fenced_code_blocks(text)
     text = strip_html_markup(text)
     text = apply_markdown_finish_regexes(text)
@@ -733,7 +735,7 @@ class TypstOutputFunctions(ProcessingModelFunctions):
         if key:
             buf: list = []
             config.apply_children(config, node, content, buf)
-            text = _join_buf(buf).strip()
+            text = resolve_inter_element_space(_join_buf(buf)).strip()
             config.state.metadata.setdefault(str(key), []).append(text)
         return []
 
