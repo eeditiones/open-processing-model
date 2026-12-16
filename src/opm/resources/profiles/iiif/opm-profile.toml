@@ -21,6 +21,9 @@ enabled = true
 # <pb-facs-link> names an image, appended to base_uri.
 viewer = "pb-tify"
 base_uri = ""
+# For pb-facsimile: "iiif" for images from a IIIF image server, "image" for
+# plain image files (PNG, JPEG, …) served as they are.
+type = "iiif"
 # aria-label of the column
 label = "Facsimile"
 

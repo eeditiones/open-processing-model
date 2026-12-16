@@ -490,11 +490,19 @@ def test_iiif_profile_can_use_pb_facsimile(tmp_path: Path) -> None:
     )).chunk(tmp_path / 'doc.xml', template=_layout_page(tmp_path), webcomponents=True)
     page = (run.output_dir / 'doc.xml' / '001.html').read_text(encoding='utf-8')
     viewer = _after_column(page)
-    assert '<pb-facsimile base-uri="https://images.test/iiif/"' in viewer
+    assert '<pb-facsimile type="iiif" base-uri="https://images.test/iiif/"' in viewer
     # A <pb-facs-link subscribe="transcription"> only waits for a viewer that
     # emits on "transcription"; without it the link announces its image first.
     assert 'subscribe="transcription" emit="transcription"></pb-facsimile>' in viewer
     assert 'pb-tify' not in page
+
+
+def test_iiif_profile_shows_plain_images(tmp_path: Path) -> None:
+    run = _iiif_project(tmp_path, (
+        '[context.features.iiif]\nviewer = "pb-facsimile"\ntype = "image"\nbase_uri = "../images/"\n'
+    )).chunk(tmp_path / 'doc.xml', template=_layout_page(tmp_path), webcomponents=True)
+    page = (run.output_dir / 'doc.xml' / '001.html').read_text(encoding='utf-8')
+    assert '<pb-facsimile type="image" base-uri="../images/"' in _after_column(page)
 
 
 def test_iiif_profile_needs_web_components(tmp_path: Path) -> None:
