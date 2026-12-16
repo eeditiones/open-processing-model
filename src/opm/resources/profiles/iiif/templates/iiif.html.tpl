@@ -6,7 +6,8 @@
   webcomponents_url. Settings: [context.features.iiif].
 
   pb-facsimile prefixes the image each <pb-facs-link facs> names with
-  base-uri. Like pb-tify it emits on "transcription" as well: a link that
+  base-uri, and reads it as a IIIF image (type "iiif") or a plain image file
+  such as a PNG or JPEG (type "image"). Like pb-tify it emits on "transcription" as well: a link that
   subscribes to that channel (teipublisher.odd's pb-facsimile model does)
   only waits for viewers emitting on it (wait() in pb-mixin.js), and would
   otherwise announce its image before the viewer, later on the page, listens. Tiles from another origin need cors="Anonymous", or
@@ -27,7 +28,7 @@
     [% if $settings?enabled and $context?webcomponents_url and exists($context?content_html) %]
     <aside class="iiif-facs" aria-label="[[ $settings?label ]]">
       [% if $settings?viewer = 'pb-facsimile' %]
-      <pb-facsimile base-uri="[[ $settings?base_uri ]]" cors="Anonymous" default-zoom-level="0"
+      <pb-facsimile type="[[ ($settings?type, 'iiif')[1] ]]" base-uri="[[ $settings?base_uri ]]" cors="Anonymous" default-zoom-level="0"
         show-sequence-control show-navigator show-navigation-control subscribe="transcription" emit="transcription"></pb-facsimile>
       [% else %]
       <pb-tify subscribe="transcription" emit="transcription"></pb-tify>

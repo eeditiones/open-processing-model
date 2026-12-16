@@ -15,8 +15,8 @@ the transcription, so the facsimile turns with the text.
 2. Give your page breaks a facsimile: `<pb facs="…"/>`. For each one,
    `teipublisher.odd` writes the `<pb-facs-link>` element the viewer follows.
 3. Choose the viewer below: `pb-tify` if you have IIIF manifests,
-   `pb-facsimile` with `base_uri` if you have single images on a IIIF image
-   server.
+   `pb-facsimile` with `base_uri` if you have single images, either on a IIIF
+   image server or as plain image files such as PNGs.
 
 #### Settings
 
@@ -24,7 +24,13 @@ the transcription, so the facsimile turns with the text.
 |---|---|---|
 | `viewer` | `"pb-tify"` | `"pb-tify"` for IIIF manifests, `"pb-facsimile"` for single images from a IIIF image server |
 | `base_uri` | `""` | For `pb-facsimile`: the image server address each image name is added to |
+| `type` | `"iiif"` | For `pb-facsimile`: `"iiif"` for images from a IIIF image server, `"image"` for plain image files (PNG, JPEG) |
 | `label` | `"Facsimile"` | Read out by screen readers |
 
 The Shakespeare example uses `pb-tify` with manifests it ships itself, the
 Escher example `pb-facsimile` with the edition's image server.
+
+For plain image files, set `type = "image"` and let `base_uri` point from the
+generated page to the folder holding them. Copy the images into the output with
+the `assets` setting of `[transform.web]`. Pages split into chunks sit one
+folder deeper than the output folder, so `base_uri` for them starts with `../`.
