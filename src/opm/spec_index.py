@@ -264,8 +264,14 @@ class SpecIndex:
         return sorted(owners.items(), key=lambda kv: kv[0].lower())
 
     def members_of(self, key: str) -> list[SpecRef]:
-        """Specs whose ``memberOf`` names *key* directly, A–Z."""
-        return unique_refs([self.ref(ident) for ident in self._members_of.get(key, ())])
+        """Specs whose ``memberOf`` names *key* directly, in declaration order.
+
+        Not A–Z: a ``classRef/@expand`` of ``sequence…`` turns the members into
+        a sequence, and the TEI Stylesheets expand them in the order the specs
+        are declared (``objectDesc`` before ``decoDesc`` in ``physDesc``, not
+        alphabetical).
+        """
+        return unique_refs([self.ref(ident) for ident in self._members_of.get(key, ())], sort=False)
 
     def referrers(self, kind: str, key: str) -> list[SpecRef]:
         """Specs whose content model refers to *key* directly.
@@ -281,7 +287,8 @@ class SpecIndex:
         return list(self._content_refs.get(ident, ()))
 
     def class_members_transitive(self, ident: str) -> list[SpecRef]:
-        """Elements in *ident* or any subclass, walking ``memberOf`` downward."""
+        """Elements in *ident* or any subclass, walking ``memberOf`` downward,
+        in declaration order (see [`members_of`][opm.spec_index.SpecIndex.members_of])."""
         out: list[SpecRef] = []
         seen: set[str] = set()
         stack = [ident]
@@ -298,7 +305,7 @@ class SpecIndex:
                     out.append(self.ref(spec.ident))
                 elif spec.kind == 'class':
                     stack.append(spec.ident)
-        return unique_refs(out)
+        return unique_refs(out, sort=False)
 
     def expand_model_ancestors(self, keys: list[str]) -> list[str]:
         """Walk *up* model-class membership (``p`` → ``model.pLike`` → …)."""
@@ -318,8 +325,10 @@ class SpecIndex:
         return out
 
 
-def unique_refs(refs: list[SpecRef]) -> list[SpecRef]:
-    """*refs* without repeats, character data first, then A–Z."""
+def unique_refs(refs: list[SpecRef], *, sort: bool = True) -> list[SpecRef]:
+    """*refs* without repeats: character data first, then A–Z, unless ``sort=False``
+    keeps the given order (used where the order carries meaning, as in class
+    membership expanded to a sequence)."""
     seen: set[tuple[str, str]] = set()
     out: list[SpecRef] = []
     for ref in refs:
@@ -328,7 +337,8 @@ def unique_refs(refs: list[SpecRef]) -> list[SpecRef]:
             continue
         seen.add(key)
         out.append(ref)
-    out.sort(key=lambda r: (r.kind != 'text', (r.ident or '').lower()))
+    if sort:
+        out.sort(key=lambda r: (r.kind != 'text', (r.ident or '').lower()))
     return out
 
 
@@ -392,14 +402,19 @@ def _spec_from_element(el: etree._Element, kind: str) -> Spec | None:
 
 
 def iter_canonical_specs(root: etree._Element):
-    """Yield schema specs, skipping examples embedded in ``egXML``."""
-    for tag, kind in SPEC_TAGS.items():
-        for el in root.iter(qn(tag)):
-            if _inside_egxml(el):
-                continue
-            if el.get('mode') == 'delete':
-                continue
-            yield el, kind
+    """Yield schema specs in document order, skipping examples embedded in ``egXML``.
+
+    Document order, not grouped by spec kind: it is the order class members are
+    expanded in when a ``classRef/@expand`` makes a sequence of them.
+    """
+    for el in root.iter():
+        if not isinstance(el.tag, str):
+            continue
+        q = etree.QName(el)
+        kind = SPEC_TAGS.get(q.localname) if q.namespace == TEI_NS else None
+        if kind is None or _inside_egxml(el) or el.get('mode') == 'delete':
+            continue
+        yield el, kind
 
 
 def _collect_specs(root: etree._Element) -> dict[str, Spec]:

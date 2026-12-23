@@ -136,8 +136,26 @@ def test_class_ref_expanded_to_a_sequence_of_members() -> None:
       <elementSpec ident="doc" module="core"><content><classRef key="model.phrase" expand="sequence"/></content></elementSpec>
     """
     g = _grammar(specs)
-    assert _valid(g, _doc('<b/><hi/>'))
+    # Members expand in declaration order (hi in BASE, then b), not A–Z.
+    assert _valid(g, _doc('<hi/><b/>'))
+    assert not _valid(g, _doc('<b/><hi/>'))
     assert not _valid(g, _doc('<hi/>'))
+
+
+def test_sequence_optional_expands_members_in_declaration_order() -> None:
+    """As in TEI's physDesc: ``classRef expand="sequenceOptional"`` must list the
+    members in the order they are declared (objectDesc before decoDesc), not
+    alphabetically."""
+    specs = BASE + """
+      <elementSpec ident="zebra" module="core"><classes><memberOf key="model.phrase"/></classes><content><empty/></content></elementSpec>
+      <elementSpec ident="doc" module="core"><content><classRef key="model.phrase" expand="sequenceOptional"/></content></elementSpec>
+    """
+    g = _grammar(specs)
+    element = _define(g, 'doc').find(f'{{{RNG_NS}}}element')
+    refs = [r.get('name') for r in element.iter(f'{{{RNG_NS}}}ref')]
+    assert refs == ['hi', 'zebra']
+    assert _valid(g, _doc('<hi/><zebra/>'))
+    assert not _valid(g, _doc('<zebra/><hi/>'))
 
 
 def test_an_empty_model_class_allows_nothing() -> None:
