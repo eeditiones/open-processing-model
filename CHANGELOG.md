@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- ODD class members are expanded in declaration order, not A–Z: a `classRef/@expand` of `sequence…` in a compiled schema now lists members as declared (as the TEI Stylesheets do), so e.g. `decoDesc` after `objectDesc` in `physDesc` validates instead of being rejected
+
 ## [0.11.1] - 2026-12-16
 
 ### Added

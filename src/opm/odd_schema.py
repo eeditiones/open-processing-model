@@ -846,7 +846,9 @@ def _merge_specs_into_document(
     if remaining:
         body = _ensure_body_element(doc)
         schema = etree.SubElement(body, qn('schemaSpec'), ident=ident or 'compiled')
-        for spec in sorted(remaining.values(), key=lambda el: el.get('ident') or ''):
+        # Declaration order, not A–Z: a classRef/@expand of sequence… expands
+        # members in the order their specs stand here.
+        for spec in remaining.values():
             schema.append(_copy(spec))
     return doc
 
@@ -1214,6 +1216,9 @@ def _wrap_specs(
     text = etree.SubElement(tei, qn('text'))
     body = etree.SubElement(text, qn('body'))
     schema = etree.SubElement(body, qn('schemaSpec'), ident=ident or 'compiled')
-    for spec in sorted(specs.values(), key=lambda el: el.get('ident') or ''):
+    # Declaration order, not A–Z: the specs stand in *specs* in the order they
+    # are declared in the source, and a classRef/@expand of sequence… expands
+    # members in that order (as the TEI Stylesheets do).
+    for spec in specs.values():
         schema.append(_copy(spec) if spec.getroottree() is not None else spec)
     return tei

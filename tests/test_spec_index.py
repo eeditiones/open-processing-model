@@ -9,7 +9,7 @@ import pytest
 from lxml import etree
 
 from opm import odd_expand
-from opm.spec_index import SpecIndex, TEXT_IDENT, qn, strip_comments
+from opm.spec_index import SpecIndex, TEI_NS, TEXT_IDENT, qn, strip_comments
 from opm.runtime.common_xpath_functions import normalize_egxml, serialize_egxml
 
 FIXTURES = Path(__file__).resolve().parent / 'fixtures'
@@ -59,6 +59,22 @@ def test_may_contain_expands_macro_and_class(index: SpecIndex) -> None:
 def test_contained_by_via_model_class(index: SpecIndex) -> None:
     assert {c.ident for c in odd_expand._contained_by(index, index.element('p'))} == {'div'}
     assert 'p' in {c.ident for c in odd_expand._contained_by(index, index.element('hi'))}
+
+
+def test_members_of_keeps_declaration_order() -> None:
+    """Class members come in the order the specs are declared, not A–Z: a
+    ``classRef/@expand`` of ``sequence…`` turns them into a sequence, and the
+    TEI Stylesheets expand members in declaration order."""
+    odd = etree.fromstring(f'''<TEI xmlns="{TEI_NS}"><text><body>
+      <schemaSpec ident="t" start="doc">
+        <classSpec ident="model.x" type="model" module="tei"/>
+        <elementSpec ident="zebra" module="core"><classes><memberOf key="model.x"/></classes><content><empty/></content></elementSpec>
+        <elementSpec ident="apple" module="core"><classes><memberOf key="model.x"/></classes><content><empty/></content></elementSpec>
+      </schemaSpec>
+    </body></text></TEI>''')
+    index = SpecIndex.from_tree(odd)
+    assert [m.ident for m in index.members_of('model.x')] == ['zebra', 'apple']
+    assert [m.ident for m in index.class_members_transitive('model.x')] == ['zebra', 'apple']
 
 
 def test_members_and_used_by(index: SpecIndex) -> None:
