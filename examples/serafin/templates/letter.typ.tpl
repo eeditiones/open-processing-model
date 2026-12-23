@@ -13,7 +13,9 @@
 
 [% include "opm_css_fns_default.typ" %]
 
-#let doc-title = "[[ replace(string(($context?metadata?title?*)[1]), '"', '\"', 'q') ]]"
+// The title the ODD's metadata behaviour collected is Typst markup already
+// (brackets escaped, say), so it goes into a content block, not a string.
+#let doc-title = [[[ ($context?metadata?title?*)[1] ]]]
 #let source-label = "[[ replace(($context?source_label[. != ''], 'Transcription')[1], '"', '\"', 'q') ]]"
 #let translation-label = "[[ replace(($context?translation_label[. != ''], 'Translation')[1], '"', '\"', 'q') ]]"
 

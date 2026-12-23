@@ -314,6 +314,12 @@
                         <desc>SERAFIN</desc>
                         <param name="content" value="(.//titleStmt/title[not(@level)], .//fileDesc/sourceDesc/msDesc, .//profileDesc/correspDesc/correspAction[@type='sent']/date, .//text[@type='source'], .//text[@type='translation'])"/>
                     </model>
+                    <model output="typst" behaviour="document">
+                        <desc>Typst accepts "plain" models too, so without this one the plain
+                            sequence below would print the translation a second time after the
+                            parallel rows. The header and both texts go through their own
+                            models, which pair the translation with the source.</desc>
+                    </model>
                     <modelSequence output="plain">
                         <desc>SERAFIN</desc>
                         <model behaviour="heading">
