@@ -49,6 +49,7 @@
   #specs li:hover { background: var(--bg); }
   #specs li.current { background: var(--local-bg); font-weight: 600; }
   #specs li.inherited { color: var(--muted); }
+  #specs li.unreached { opacity: .55; font-style: italic; }
   .badges { display: flex; gap: 4px; align-items: center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .dot.dead { background: var(--dead); } .dot.unfired { background: var(--unfired); }
@@ -92,6 +93,7 @@
   <button id="back" disabled title="Back to the previous view">← Back</button>
   <button id="overview" title="Show all element specs">Overview</button>
   <label title="Show element specs inherited from ancestor ODDs (shown in grey). Off by default, so only the specs declared in your own ODD are shown."><input type="checkbox" id="t-inherited"> inherited specs</label>
+  <label id="t-unreached-box" title="Show elements that occur in the documents but are never processed (shown faded), e.g. because an ancestor omits its content."><input type="checkbox" id="t-unreached" checked> unreached elements</label>
 </header>
 <aside id="side">
   <input id="search" type="search" placeholder="Find element spec…" autocomplete="off">
@@ -113,7 +115,7 @@
     <div><span class="box model"></span>a model of the element</div>
     <div id="lg-unfired"><span class="box model unfired"></span>never fired on the documents, although the element occurs</div>
     <div><span class="box model dead"></span>can never fire: an earlier model without a predicate always wins</div>
-    <div class="note">A <span class="dot unfired"></span> or <span class="dot dead"></span> in the list marks specs with such models.</div>
+    <div class="note">A <span class="dot unfired"></span> or <span class="dot dead"></span> in the list marks specs with such models.<span id="lg-unreached"> Faded, italic entries occur in the documents but are never processed.</span></div>
     <h3>Arrows</h3>
     <div id="lg-selects"><span class="swatch" style="border-color: var(--selects); border-top-style: dashed"></span>a parameter of the model selects that element</div>
     <div id="lg-calls"><span class="swatch" style="border-color: var(--calls)"></span>how often does a model's output contain another element</div>
@@ -146,6 +148,11 @@ for (const s of DATA.specs) {
   s.dead = ms.some(m => m.unreachable);
   s.unfired = DATA.corpus && s.seen > 0 && ms.some(m => m.hits === 0 && !m.unreachable && (m.behaviour || m.template));
   s.hits = ms.reduce((n, m) => n + (m.hits || 0), 0);
+  // Occurs in the documents, but processing never got there (e.g. an ancestor
+  // was omitted or does not process its content); falling through all of its
+  // predicates still counts as reached, and lists it under "without a rule".
+  s.unreached = DATA.corpus && s.seen > 0 && s.hits === 0 && !(DATA.unmatched || {})[s.ident];
+  if (s.unreached) s.unfired = false;
 }
 // Edge endpoints, resolved to specs. ``to`` of a selects edge is a spec ident;
 // of a calls edge a model key or "unmatched:<element>".
@@ -164,7 +171,7 @@ document.getElementById('h-meta').textContent =
   `channel ${DATA.channel} · ${DATA.specs.length} specs · ` +
   (DATA.corpus ? `${DATA.documents.length} document${DATA.documents.length === 1 ? '' : 's'}` : 'ODD only, no documents');
 if (!DATA.corpus) {
-  for (const id of ['lg-calls', 'lg-unfired', 'lg-unseen']) document.getElementById(id).hidden = true;
+  for (const id of ['lg-calls', 'lg-unfired', 'lg-unseen', 'lg-unreached', 't-unreached-box']) document.getElementById(id).hidden = true;
 } else {
   document.getElementById('lg-selects').hidden = true;
 }
@@ -176,8 +183,11 @@ function renderList() {
   for (const s of [...DATA.specs].sort((a, b) => a.ident.localeCompare(b.ident))) {
     if (q && !s.ident.toLowerCase().includes(q)) continue;
     if (!showInherited && !s.local) continue;
+    if (s.unreached && !document.getElementById('t-unreached').checked) continue;
     const li = document.createElement('li');
-    li.className = (s.local ? '' : 'inherited') + (state.focus === s.ident ? ' current' : '');
+    li.className = (s.local ? '' : 'inherited') + (s.unreached ? ' unreached' : '') +
+      (state.focus === s.ident ? ' current' : '');
+    if (s.unreached) li.title = 'Occurs in the documents, but is never processed: no model reaches it';
     li.innerHTML = `<span>${esc(s.ident)}</span><span class="badges">` +
       (s.dead ? '<span class="dot dead" title="Has a model that can never fire: an earlier model without a predicate always wins"></span>' : '') +
       (s.unfired ? '<span class="dot unfired" title="Has a model that never fired on these documents, although the element occurs"></span>' : '') +
@@ -237,7 +247,8 @@ const trail = [];
 
 function visible(ident) {
   const s = specs.get(ident);
-  return s && (s.local || document.getElementById('t-inherited').checked);
+  return s && (s.local || document.getElementById('t-inherited').checked) &&
+    !(s.unreached && !document.getElementById('t-unreached').checked);
 }
 // With documents, arrows show what actually ran; the param paths read from the
 // ODD are only a guess at that, so they are drawn only when there are none.
@@ -434,6 +445,7 @@ function go(next) {
 document.getElementById('back').onclick = () => { if (trail.length) { Object.assign(state, trail.pop()); render(); } };
 document.getElementById('overview').onclick = () => { if (state.focus) go({focus: null}); };
 document.getElementById('t-inherited').onchange = render;
+document.getElementById('t-unreached').onchange = render;
 document.getElementById('search').oninput = renderList;
 document.getElementById('search').onkeydown = ev => {
   if (ev.key !== 'Enter') return;
@@ -475,11 +487,16 @@ function showOverview() {
     `Arrows lead from a spec to the specs its models hand content to. Click a box to see its models.</p>`;
   html += `<dl><dt>local specs</dt><dd>${local}</dd><dt>inherited</dt><dd>${DATA.specs.length - local}</dd>` +
           `<dt>models</dt><dd>${models.size}</dd>` +
-          `<dt>never fire</dt><dd>${dead ? `<span class="warn">${dead}</span>` : 0}</dd>`;
+          `<dt title="An earlier model without a predicate always wins, whatever the documents">models that can never fire</dt>` +
+          `<dd>${dead ? `<span class="warn">${dead}</span>` : 0}</dd>`;
   if (DATA.corpus) {
     const unfired = DATA.specs.filter(s => s.unfired).length;
+    const unreached = DATA.specs.filter(s => s.unreached).length;
+    const idle = [...models.values()].filter(m => m.hits === 0 && !m.unreachable && (m.behaviour || m.template)).length;
     html += `<dt>documents</dt><dd>${DATA.documents.length}</dd>` +
-            `<dt>specs with unfired models</dt><dd>${unfired}</dd>` +
+            `<dt title="Models that did not fire on these documents">models that never fired</dt><dd>${idle}</dd>` +
+            `<dt title="The element occurs, but one of its models never fired">specs with unfired models</dt><dd>${unfired}</dd>` +
+            `<dt title="The element occurs in the documents, but no model ever processes it">unreached elements</dt><dd>${unreached}</dd>` +
             `<dt>elements without a rule</dt><dd>${unmatchedEntries.length}</dd>`;
   }
   html += '</dl>';

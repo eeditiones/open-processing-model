@@ -64,6 +64,8 @@ def _spec_odd(tmp_path: Path) -> Path:
         '</elementSpec>'
         '<elementSpec ident="head"><model behaviour="heading"/></elementSpec>'
         '<elementSpec ident="note"><model behaviour="omit"/></elementSpec>'
+        '<elementSpec ident="list" mode="change"><desc>No rules.</desc></elementSpec>'
+        '<elementSpec ident="item"><model output="print" behaviour="listItem"/></elementSpec>'
     ))
 
 

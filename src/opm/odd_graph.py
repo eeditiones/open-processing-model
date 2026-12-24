@@ -6,8 +6,8 @@
 ``opm odd graph`` draws what [`opm.coverage`][opm.coverage] reports as tables.
 The graph has two layers:
 
-* **Static**, from the ODD alone: every ``elementSpec`` with its models in
-  document order, nested in their ``modelGrp``/``modelSequence``, with
+* **Static**, from the ODD alone: every ``elementSpec`` that has models for
+  the output, with them in document order, nested in their ``modelGrp``/``modelSequence``, with
   predicate, behaviour, locality and the reason a model can never fire. A
   model's ``param`` whose XPath is a plain path (``tei:head``,
   ``.//tei:note``) gives a *selects* edge to the spec of the element it ends
@@ -219,11 +219,14 @@ def build_static(parsed, channel: str, models: dict | None = None,
         ident = spec.get('ident')
         if not ident or ident in ('*', 'text()') or ident in graph.specs:
             continue
+        top = _top_level_models(spec, channel)
+        if not top:
+            continue  # a schema-only spec: no rules, nothing to draw
         origin = spec_origin(spec)
         local = origin is None or Path(origin).resolve() == primary
         items = [
             _item(el, ident, spec, channel, graph, dead, table, problems)
-            for el in _top_level_models(spec, channel)
+            for el in top
         ]
         graph.specs[ident] = {
             'ident': ident,
