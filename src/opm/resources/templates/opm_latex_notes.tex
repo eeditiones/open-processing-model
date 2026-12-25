@@ -1,8 +1,64 @@
-% Footnotes and margin notes of opm's LaTeX output, built on bigfoot.
-% Leave this file out when the template uses another footnote package
-% (reledmac, say) and define \labellednote and \marginnote there.
+% Footnotes and margin notes of opm's LaTeX output. Leave this file out when
+% the template uses another footnote package (reledmac, say) and define
+% \labellednote and \marginnote there.
 
-\usepackage{bigfoot}             % footnote series that break across pages
+% Footnote series: \DeclareNewFootnote{X} gives \footnoteX, \FootnoteX{mark}{text}
+% and \FootnotetextX{mark}{text}, each series in an area of its own at the
+% foot of the page. Without tagging this is bigfoot, whose long notes break
+% across pages. bigfoot cannot be tagged (it stops the build), so a tagged PDF
+% (opm_latex_metadata.tex) gets manyfoot instead, with the same commands, and
+% the notes of every series go through LaTeX's own tagged footnote code, so
+% screen readers find each note's text at its marker. Only the insertion box
+% differs per series.
+
+\makeatletter
+\ifcsname fnote_footnotetext:n\endcsname
+  \usepackage{manyfoot}
+  \ExplSyntaxOn
+  % #1 series, #2 marker, #3 text.
+  \cs_new_protected:Npn \__opm_series_text:nnn #1#2#3
+    {
+      \group_begin:
+        \protected@xdef \@thefnmark {#2}
+        \AssignSocketPlug {fntext/process} {opm-#1}
+        \fnote_footnotetext:n {#3}
+      \group_end:
+    }
+  \cs_new_protected:Npn \__opm_series_mark:nn #1#2
+    {
+      \protected@xdef \@thefnmark {#2}
+      \@footnotemark
+    }
+  \cs_set_eq:NN \__opm_manyfoot_declare:w \DeclareNewFootnote
+  \RenewDocumentCommand \DeclareNewFootnote { o m o }
+    {
+      \use:e
+        {
+          \exp_not:N \__opm_manyfoot_declare:w
+          \IfValueT {#1} { [#1] } {#2} \IfValueT {#3} { [#3] }
+        }
+      \use:e
+        {
+          \exp_not:N \NewSocketPlug {fntext/process} {opm-#2}
+            { \exp_not:N \insert \exp_not:c {footins#2} { \exp_not:n {##1} } }
+        }
+      \cs_set_protected:cpn {Footnote#2} ##1##2
+        { \__opm_series_mark:nn {#2} {##1} \__opm_series_text:nnn {#2} {##1} {##2} }
+      \cs_set_protected:cpn {Footnotetext#2} ##1##2
+        { \__opm_series_text:nnn {#2} {##1} {##2} }
+      \cs_set_protected:cpn {footnote#2} ##1
+        {
+          \stepcounter {footnote#2}
+          \use:c {Footnote#2} { \use:c {thefootnote#2} } {##1}
+        }
+      \cs_set_protected:cpn {footnotetext#2} ##1
+        { \use:c {Footnotetext#2} { \use:c {thefootnote#2} } {##1} }
+    }
+  \ExplSyntaxOff
+\else
+  \usepackage{bigfoot}
+\fi
+\makeatother
 
 % A note that carries its own marker in the source (TEI @n): a, b, c for
 % text-critical notes next to numbered commentary, say. It goes into a series

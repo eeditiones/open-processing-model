@@ -1,5 +1,6 @@
 % opm default LaTeX document, for LuaLaTeX.
 % Use your own with [transform.latex] template in opm.toml, or --template.
+[% include "opm_latex_metadata.tex" %]
 \documentclass[11pt]{[[ ($parameters?class, 'scrartcl')[1] ]]}
 
 [% include "opm_latex_defaults.tex" %]

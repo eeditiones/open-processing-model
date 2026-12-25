@@ -183,6 +183,44 @@ def test_tei_test_compiles_to_pdf(tmp_path: Path) -> None:
     assert compile_pdf(str(source), root=REPO / 'examples').startswith(b'%PDF')
 
 
+@pytest.mark.skipif(shutil.which('lualatex') is None, reason='lualatex is not installed')
+def test_tei_test_compiles_to_tagged_pdf(tmp_path: Path) -> None:
+    project = Project.load(None, root=tmp_path)
+    source = project.transform(REPO / 'examples' / 'tei-test.xml', mode='latex')
+    assert r'\labellednote' in source  # a note series, set with manyfoot when tagged
+    pdf = compile_pdf(str(source), root=REPO / 'examples')
+    if not pdf.startswith(b'%PDF-2.0'):  # tagging asks for PDF 2.0
+        pytest.skip('this LaTeX is older than 2025-06 and does not tag')
+
+
+def _tagging_preamble(tmp_path: Path, toml: str) -> str:
+    (tmp_path / 'opm.toml').write_text(toml, encoding='utf-8')
+    source = Project.load(tmp_path / 'opm.toml').transform(REPO / 'examples' / 'tei-test.xml', mode='latex')
+    return source.split('\n\\documentclass', 1)[0]
+
+
+def test_tagging_is_on_by_default(tmp_path: Path) -> None:
+    preamble = _tagging_preamble(tmp_path, '')
+    assert 'lang=en,' in preamble
+    assert 'pdfversion=2.0,' in preamble
+    assert 'pdfstandard=ua-2,' in preamble
+
+
+def test_tagging_follows_the_context(tmp_path: Path) -> None:
+    preamble = _tagging_preamble(
+        tmp_path, '[context]\nlang = "de"\n[transform.latex.context.pdf]\nstandard = "ua-1"\n',
+    )
+    assert 'lang=de,' in preamble
+    assert 'pdfversion=1.7,' in preamble
+    assert 'pdfstandard=ua-1,' in preamble
+
+
+@pytest.mark.parametrize('standard', ['"none"', '""', 'false'])
+def test_tagging_can_be_turned_off(tmp_path: Path, standard: str) -> None:
+    preamble = _tagging_preamble(tmp_path, f'[transform.latex.context.pdf]\nstandard = {standard}\n')
+    assert r'\DocumentMetadata{' not in preamble
+
+
 @pytest.mark.skipif(shutil.which('tectonic') is None, reason='tectonic is not installed')
 def test_tei_test_compiles_with_tectonic(tmp_path: Path) -> None:
     project = Project.load(None, root=tmp_path)

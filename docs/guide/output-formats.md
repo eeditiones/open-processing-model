@@ -328,17 +328,33 @@ and notes come out right. Tectonic decides by itself how often to run. Images ar
 the build fails, opm shows the end of the LaTeX log, where the error is
 reported.
 
-### What the output looks like
+### Accessible PDF
 
-Notes become `\footnote{…}`. A note that carries its own marker in the source
-(`<note n="a">`) becomes `\labellednote{a}{…}` and goes into a series of its
-own. It is printed above the numbered notes, as critical editions usually
-print text-critical notes first and the commentary below them. A note with `place="margin"` becomes
-`\marginnote{…}`, and a page break of the source (`<pb n="12"/>`) puts the page
-number in the margin with `\sourcepage{12}`.
+Accessible PDFs require tagging, which not all LaTeX variants or packages support. Tagging marks headings, paragraphs, notes, links and the language of the text, so screen readers can follow it. The resulting PDF will comply with PDF/UA-2. Generating a tagged PDF is only possible if the following conditions are met:
 
-An ODD model can send notes to a series of its own with the `series`
-parameter. This parameter is understood by opm only:
+1. you're using LuaLaTeX installed from TeX Live 2025 or later. Tectonic, XeLaTeX and older LaTeX installations cannot tag. 
+2. your documents do not require the popular `reledmac` for footnote rendering. The only package that currently works with multiple footnote series and accessibility is `manyfoot` (see below).
+
+To enable accessible PDFs with LaTeX, enable it via the `transform.latex.context.pdf.standard` setting
+in your `opm.toml`:
+
+```toml
+[context]
+lang = "de" # a language needs to be set
+
+[transform.latex.context.pdf]
+standard = "ua-2"    # the default is "none"; "ua-1" enables the older standard
+```
+
+By default, OPM uses `bigfoot` for footnotes, but it will automatically fall back to `manyfoot` if you enable the accessible PDF feature. The notes look similar to those rendered by the default `bigfoot`, but a long note is not split across two pages, so it may move to the next page.
+
+### Generated LaTeX output
+
+#### Footnote rendering
+
+Notes are translated into `\footnote{…}`. If a note specifies a custom footnote label or number, it is output as `\labellednote{a}{…}` and goes into a series of its own. It is printed above the automatically numbered notes, as critical editions usually print text-critical notes first and the commentary below them. A note with `place="margin"` becomes `\marginnote{…}`, and a page break of the source (`<pb n="12"/>`) puts the page number in the margin with `\sourcepage{12}`.
+
+The `note` behaviour supports an additional parameter, `series`: it adds the footnote to the footnote series identified by the given label. This parameter is understood by opm only:
 
 ```xml
 <model output="latex" predicate="@type='editorial'" behaviour="note">
@@ -346,11 +362,11 @@ parameter. This parameter is understood by opm only:
 </model>
 ```
 
-Declare the series in your template with `\DeclareNewFootnote{C}`; the note
-then comes out as `\footnoteC{…}`.
+The note from above example is serialized as `\footnoteC{…}`. However, you must declare the series in your template with `\DeclareNewFootnote{C}`.
 
-The styling in the ODD's `outputRendition`s becomes one LaTeX command per
-styled element, named after the element, at the end of the preamble:
+#### Support rendition styles
+
+OPM creates a LaTeX macro for each model using the element's name:
 
 ```latex
 % Styles from the ODD: one macro per styled element.
@@ -358,11 +374,28 @@ styled element, named after the element, at the end of the preamble:
 \newcommand{\persName}[1]{\textsc{#1}} % <persName>
 ```
 
-Bold, italic, small capitals, underline, strike-through, superscript,
-subscript, colour, font size and text added `before` or `after` carry over.
-Other CSS, such as margins or borders, has no LaTeX counterpart and is
-left out. Where an element's name is already a LaTeX command, the macro gets
-a `tei` prefix: `<title>` becomes `\teiTitle`.
+Where an element's name would collide with a LaTeX command name, the macro gets a `tei` prefix: `<title>` becomes `\teiTitle`.
+
+The following CSS properties will be mapped to the corresponding LaTeX counterparts:
+
+| CSS | LaTeX |
+|---|---|
+| `font-weight: bold` (or 600 and above) | `\textbf{…}` |
+| `font-style: italic` or `oblique` | `\textit{…}` |
+| `font-variant: small-caps` | `\textsc{…}` |
+| `text-decoration: underline` | `\uline{…}` |
+| `text-decoration: line-through` | `\sout{…}` |
+| `vertical-align: super` | `\textsuperscript{…}` |
+| `vertical-align: sub` | `\textsubscript{…}` |
+| `color: red` | `\textcolor{red}{…}` |
+| `color: #a0b1c2` | `\textcolor[HTML]{A0B1C2}{…}` |
+| `font-size: small`, `large`, `x-large` … | `\small`, `\large`, `\Large` … |
+| `font-size: 1.2em`, `120%` or `11pt` | `\fontsize{1.2em}{1.44em}\selectfont` |
+
+Colours can be hex values or names the `xcolor` package knows, such as
+`red`, `blue`, `gray` or `teal`.
+
+Text content provided in the scopes `before` or `after` will be output as well.
 
 To write LaTeX directly, use a `pb:template` in a model with `@output="latex"`.
 Its text goes into the output as it is, without escaping:
@@ -384,30 +417,18 @@ class and the language:
 opm transform letter.xml -t latex -p class=scrbook -p language=german -o letter.pdf
 ```
 
-For anything more, such as other fonts, page size or headers, copy the template
-into your project and point to it in `opm.toml`:
+For anything more, such as other fonts, page size or headers, copy the template into your project and point to it in `opm.toml`:
 
 ```toml
 [transform.latex]
 template = "templates/edition.tex.tpl"
 ```
 
-The template includes `opm_latex_defaults.tex`, which loads the packages opm's
-output needs and defines `\labellednote`, `\marginnote`, `\sourcepage` and
-`\xref`, as well as a plain `callout` environment for notes with a heading,
-which a template can restyle with `\renewenvironment`. Keep that include, or copy its definitions into your template. The
-ODD's macros are inserted with `[[ $context?odd_latex ]]` and the text with
-`[[ $context?content_latex ]]`. A title and authors collected by the ODD's
-`metadata` behaviour are available as `$context?metadata?title` and
-`$context?metadata?authors`.
+The template starts with `[% include "opm_latex_metadata.tex" %]`, before `\documentclass`, which turns on the tagging described above. Keep it first in your own template. It then includes `opm_latex_defaults.tex`, which loads the packages opm's output needs and defines `\labellednote`, `\marginnote`, `\sourcepage` and `\xref`, as well as a plain `callout` environment for notes with a heading, which a template can restyle with `\renewenvironment`. Keep that include, or copy its definitions into your template. The ODD's macros are inserted with `[[ $context?odd_latex ]]` and the text with `[[ $context?content_latex ]]`. A title and authors collected by the ODD's `metadata` behaviour are available as `$context?metadata?title` and `$context?metadata?authors`.
 
 ### Critical editions with reledmac
 
-`opm_latex_defaults.tex` is made of two parts: `opm_latex_notes.tex` sets up
-the notes with `bigfoot`, and `opm_latex_base.tex` holds everything else. A
-template that wants another footnote package, such as `reledmac` for an
-apparatus with line numbers, includes only `opm_latex_base.tex`, after that
-package, and defines `\labellednote` and `\marginnote` itself:
+`opm_latex_defaults.tex` is made of two parts: `opm_latex_notes.tex` sets up the notes with `bigfoot`, and `opm_latex_base.tex` holds everything else. A template that wants another footnote package, such as `reledmac` for an apparatus with line numbers, includes only `opm_latex_base.tex`, after that package, and defines `\labellednote` and `\marginnote` itself:
 
 ```latex
 \usepackage{reledmac}
@@ -419,16 +440,11 @@ package, and defines `\labellednote` and `\marginnote` itself:
 \newcommand{\marginnote}[1]{\ledsidenote{#1}}
 ```
 
-reledmac's own markup (`\beginnumbering`, `\pstart … \pend`, `\edtext`) is
-written by the ODD, with `output="latex"` models and `pb:template`. Such an ODD
-then needs its template; opm's default one does not load reledmac.
+reledmac does not work with tagging, so such a template should leave out the `opm_latex_metadata.tex` include that opm's templates start with. The PDF is then not tagged.
 
-The Serafin example (`examples/serafin`) shows the whole setup: each `seg`
-becomes one `\pstart … \pend`, the Latin transcription and the Polish
-translation are set side by side with reledpar, aligned seg by seg, the
-lettered text-critical notes go into the apparatus and the commentary into
-numbered footnotes. See `templates/letter.tex.tpl` and the `latex` models in
-`odd/serafin.odd`.
+reledmac's own markup (`\beginnumbering`, `\pstart … \pend`, `\edtext`) is written by the ODD, with `output="latex"` models and `pb:template`. Such an ODD then needs its template; opm's default one does not load reledmac.
+
+The Serafin example (`examples/serafin`) shows the whole setup: each `seg` becomes one `\pstart … \pend`, the Latin transcription and the Polish translation are set side by side with reledpar, aligned seg by seg, the lettered text-critical notes go into the apparatus and the commentary into numbered footnotes. See `templates/letter.tex.tpl` and the `latex` models in `odd/serafin.odd`.
 
 ## JSON
 

@@ -6,6 +6,7 @@
 %
 % Needs only what TeX Live basic has: KOMA-Script, geometry, microtype,
 % listings.
+[% include "opm_latex_metadata.tex" %]
 \documentclass[11pt,a4paper,titlepage,parskip=half-]{scrartcl}
 \usepackage[a4paper,inner=2.5cm,outer=2.5cm,top=2.8cm,bottom=2.8cm]{geometry}
 

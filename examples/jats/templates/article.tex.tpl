@@ -8,6 +8,7 @@
 % The front matter does not print in the flow: the ODD's output="latex"
 % metadata models collect it, already escaped for LaTeX, into
 % $context?metadata, and the title block below sets it.
+[% include "opm_latex_metadata.tex" %]
 \documentclass[11pt,a4paper]{scrartcl}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 
@@ -24,7 +25,8 @@
 % Links in a muted blue instead of hidden: in a preprint they are part of
 % the reading.
 \definecolor{opmlink}{HTML}{1F4E9C}
-\hypersetup{colorlinks, linkcolor=opmlink, urlcolor=opmlink, citecolor=opmlink}
+\hypersetup{colorlinks, linkcolor=opmlink, urlcolor=opmlink, citecolor=opmlink,
+  pdftitle={[[ ($context?metadata?title?*, '')[1] ]]}}
 
 % Headings: bold serif, unnumbered, as in the Typst output.
 \setkomafont{disposition}{\normalfont\bfseries}

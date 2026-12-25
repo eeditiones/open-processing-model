@@ -14,6 +14,7 @@
 % \letterpage. This template defines them.
 % Set in EB Garamond when it is installed, else in Latin Modern.
 
+[% include "opm_latex_metadata.tex" %]
 \documentclass[11pt,a4paper,parskip=false]{scrartcl}
 \usepackage[a4paper,left=2.4cm,right=5.4cm,top=2.6cm,bottom=2.6cm,
   marginparwidth=3.4cm,marginparsep=0.9em]{geometry}

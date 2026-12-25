@@ -92,3 +92,10 @@ filter_min = 2
 position = "center"
 # "light" text on a darkened picture, or "dark" text on a lightened one.
 text = "light"
+
+# PDF from LaTeX (opm_latex_metadata.tex): tag the PDF for screen readers and
+# declare it accessible to this PDF/UA standard: "ua-2" (with PDF 2.0) or
+# "ua-1". "none" turns tagging off. Needs LuaLaTeX from TeX Live 2025 on;
+# other engines ignore it.
+[pdf]
+standard = "none"

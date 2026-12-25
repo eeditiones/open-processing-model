@@ -1,0 +1,25 @@
+% Tagged, accessible PDF (PDF/UA): include this file first in a LaTeX template,
+% before \documentclass. LaTeX then records the structure of the document
+% (headings, paragraphs, notes, links) so screen readers can follow it.
+%
+% Only LuaLaTeX from TeX Live 2025 and later tags reliably. With another engine
+% (xelatex, tectonic) or an older LaTeX this does nothing and the PDF comes
+% out as before. context.pdf.standard names the standard the PDF declares,
+% "ua-2" (with PDF 2.0) or "ua-1". The default, "none", or any other value
+% turns tagging off:
+%
+%   [transform.latex.context.pdf]
+%   standard = "ua-2"
+%
+% The document language comes from context.lang ("en" when unset).
+[% let $standard = string(($context?pdf?standard, 'ua-2')[1]) %][% if $standard = ('ua-1', 'ua-2') %]\ifdefined\directlua\ifdefined\IfFormatAtLeastTF
+  \IfFormatAtLeastTF{2025-06-01}{%
+    \DocumentMetadata{
+      lang=[[ ($context?lang[. != ''], 'en')[1] ]],
+      pdfversion=[[ if ($standard = 'ua-1') then '1.7' else '2.0' ]],
+      pdfstandard=[[ $standard ]],
+      tagging=on,
+    }%
+  }{}
+\fi\fi
+[% endif %][% endlet %]

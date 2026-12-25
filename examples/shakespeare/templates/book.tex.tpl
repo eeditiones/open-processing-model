@@ -11,6 +11,7 @@
 % own scene heading arrive as the ODD's rendition macros (\speaker, \stage …),
 % which this template restyles after they are defined.
 
+[% include "opm_latex_metadata.tex" %]
 \documentclass[fontsize=10.5pt, parskip=false]{scrartcl}
 
 \usepackage[

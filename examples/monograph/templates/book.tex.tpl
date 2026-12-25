@@ -18,6 +18,7 @@
 % Needs EB Garamond (https://github.com/octaviopardo/EBGaramond12, fonts/otf)
 % for the book's look; without it, it falls back to Latin Modern.
 
+[% include "opm_latex_metadata.tex" %]
 \documentclass[
   fontsize=11pt,
   paper=150mm:225mm,
@@ -69,8 +70,10 @@
 
 % ── Notes ──────────────────────────────────────────────────────────────────
 
-\usepackage{bigfoot}
-% Order of declaration is the order on the page.
+% opm's notes: the footnote series (bigfoot, or manyfoot when the PDF is
+% tagged), \labellednote and \marginnote. Its series B stays empty, as
+% \labellednote is redefined below. Order of declaration is the order on the page.
+[% include "opm_latex_notes.tex" %]
 \DeclareNewFootnote{T}   % text-critical apparatus: a, b …
 \DeclareNewFootnote{C}   % editors' commentary: 1, 2 …
 
@@ -136,10 +139,8 @@
   \fi}
 \makeatother
 
-% What opm's own LaTeX output may use besides (opm_latex_notes.tex is left
-% out: its bigfoot series would be a third apparatus).
-\newcommand{\labellednote}[2]{\FootnoteC{#1}{#2}}
-\providecommand{\marginnote}[1]{\marginpar{\footnotesize\raggedright #1}}
+% A note with its own marker that opm's output writes goes to the commentary.
+\renewcommand{\labellednote}[2]{\FootnoteC{#1}{#2}}
 
 % ── Page breaks of the Gesamtausgabe: | in the text, 45 in the margin ──────
 

@@ -12,7 +12,9 @@ loads the preamble of ``default_document.tex.tpl`` with each KOMA-Script class
 the template can use (``scrartcl`` is the default, ``scrbook`` for books; their
 defined commands differ, e.g. only ``scrartcl`` has ``abstract``) and writes
 the union of every defined command whose name is letters only to
-``src/opm/resources/latex_names.txt``.
+``src/opm/resources/latex_names.txt``. Each class is loaded twice, without and
+with a tagged PDF (``opm_latex_metadata.tex``), since tagging loads packages of
+its own (amsmath, so ``\\tag``) and swaps bigfoot for manyfoot.
 
 Run it again after changing the packages ``opm_latex_notes.tex`` or
 ``opm_latex_base.tex`` load::
@@ -34,6 +36,9 @@ OUTPUT = ROOT / 'src' / 'opm' / 'resources' / 'latex_names.txt'
 
 _CLASSES = ('scrartcl', 'scrbook')
 
+#: What ``opm_latex_metadata.tex`` writes for a tagged PDF.
+_TAGGING = r'\DocumentMetadata{lang=en, pdfversion=2.0, pdfstandard=ua-2, tagging=on}'
+
 _DOCUMENT = r"""\documentclass[11pt]{scrartcl}
 \input{opm_latex_notes.tex}
 \input{opm_latex_base.tex}
@@ -52,6 +57,8 @@ _DOCUMENT = r"""\documentclass[11pt]{scrartcl}
   f:write(table.concat(names, '\string\n'), '\string\n')
   f:close()
 }
+% A page: a tagged PDF without one stops the build.
+x
 \end{document}
 """
 
@@ -66,8 +73,10 @@ def main() -> int:
         for name in ('opm_latex_notes.tex', 'opm_latex_base.tex'):
             shutil.copy(TEMPLATES / name, work)
         (work / 'names.txt').write_text('', encoding='utf-8')
-        for class_ in _CLASSES:
+        for class_, tagged in [(c, t) for c in _CLASSES for t in (False, True)]:
             document = _DOCUMENT.replace('scrartcl', class_, 1)
+            if tagged:
+                document = f'{_TAGGING}\n{document}'
             (work / 'names.tex').write_text(document, encoding='utf-8')
             result = subprocess.run(
                 [lualatex, '-interaction=nonstopmode', '-halt-on-error', 'names.tex'],
