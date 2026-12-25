@@ -12,7 +12,7 @@
 %   standard = "ua-2"
 %
 % The document language comes from context.lang ("en" when unset).
-[% let $standard = string(($context?pdf?standard, 'ua-2')[1]) %][% if $standard = ('ua-1', 'ua-2') %]\ifdefined\directlua\ifdefined\IfFormatAtLeastTF
+[% let $standard = string(($context?pdf?standard, 'none')[1]) %][% if $standard = ('ua-1', 'ua-2') %]\ifdefined\directlua\ifdefined\IfFormatAtLeastTF
   \IfFormatAtLeastTF{2025-06-01}{%
     \DocumentMetadata{
       lang=[[ ($context?lang[. != ''], 'en')[1] ]],

@@ -4,26 +4,16 @@
 % before \documentclass. LaTeX then records the structure of the document
 % (headings, paragraphs, notes, links) so screen readers can follow it.
 %
-% Only LuaLaTeX from TeX Live 2025 on tags reliably. With another engine
+% Only LuaLaTeX from TeX Live 2025 and later tags reliably. With another engine
 % (xelatex, tectonic) or an older LaTeX this does nothing and the PDF comes
 % out as before. context.pdf.standard names the standard the PDF declares,
-% "ua-2" (the default, with PDF 2.0) or "ua-1"; any other value, such as
-% "none", turns tagging off:
+% "ua-2" (with PDF 2.0) or "ua-1". The default, "none", or any other value
+% turns tagging off:
 %
 %   [transform.latex.context.pdf]
-%   standard = "none"
+%   standard = "ua-2"
 %
 % The document language comes from context.lang ("en" when unset).
-\ifdefined\directlua\ifdefined\IfFormatAtLeastTF
-  \IfFormatAtLeastTF{2025-06-01}{%
-    \DocumentMetadata{
-      lang=en,
-      pdfversion=2.0,
-      pdfstandard=ua-2,
-      tagging=on,
-    }%
-  }{}
-\fi\fi
 
 \documentclass[11pt]{scrartcl}
 

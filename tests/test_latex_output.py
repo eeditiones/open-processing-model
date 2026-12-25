@@ -185,7 +185,9 @@ def test_tei_test_compiles_to_pdf(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(shutil.which('lualatex') is None, reason='lualatex is not installed')
 def test_tei_test_compiles_to_tagged_pdf(tmp_path: Path) -> None:
-    project = Project.load(None, root=tmp_path)
+    toml = tmp_path / 'opm.toml'
+    toml.write_text('[transform.latex.context.pdf]\nstandard = "ua-2"\n', encoding='utf-8')
+    project = Project.load(toml)
     source = project.transform(REPO / 'examples' / 'tei-test.xml', mode='latex')
     assert r'\labellednote' in source  # a note series, set with manyfoot when tagged
     pdf = compile_pdf(str(source), root=REPO / 'examples')
@@ -199,8 +201,12 @@ def _tagging_preamble(tmp_path: Path, toml: str) -> str:
     return source.split('\n\\documentclass', 1)[0]
 
 
-def test_tagging_is_on_by_default(tmp_path: Path) -> None:
-    preamble = _tagging_preamble(tmp_path, '')
+def test_tagging_is_off_by_default(tmp_path: Path) -> None:
+    assert r'\DocumentMetadata{' not in _tagging_preamble(tmp_path, '')
+
+
+def test_tagging_can_be_turned_on(tmp_path: Path) -> None:
+    preamble = _tagging_preamble(tmp_path, '[transform.latex.context.pdf]\nstandard = "ua-2"\n')
     assert 'lang=en,' in preamble
     assert 'pdfversion=2.0,' in preamble
     assert 'pdfstandard=ua-2,' in preamble
