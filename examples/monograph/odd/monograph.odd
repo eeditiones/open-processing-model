@@ -95,6 +95,30 @@
                             <param name="label" value="let $t := replace(@target, '^#', '') return if ($t and root($parameters?root)//anchor[@xml:id = $t]) then @n || '‑' || @n else string(@n)"/>
                         </model>
                     </modelSequence>
+                    <model output="typst" predicate="not(@place = 'margin') and @n and (let $t := replace(@target, '^#', '') return $t and root($parameters?root)//anchor[@xml:id = $t])" behaviour="note">
+                        <desc>Typst: a note on a range of text is labelled a-a. The template
+                            (templates/book.typ.tpl) lists it so and shortens the callout at
+                            the end of the range to -a.</desc>
+                        <param name="place" value="@place"/>
+                        <param name="label" value="string(@n) || '-' || @n"/>
+                    </model>
+                    <model output="web" predicate="not(@place = 'margin') and @n and (let $t := replace(@target, '^#', '') return $t and root($parameters?root)//anchor[@xml:id = $t])" behaviour="note" cssClass="note-range-end">
+                        <desc>Web and EPUB: at the end of a lemma range the callout reads -a. In
+                            the notes the stylesheet shows the label a-a from the empty span
+                            instead; without the stylesheet the note is listed as -a.</desc>
+                        <param name="place" value="@place"/>
+                        <param name="label" value="'-' || @n"/>
+                        <param name="range" value="string(@n) || '-' || @n"/>
+                        <param name="content" value="node()"/>
+                        <pb:template xml:space="preserve" xmlns=""><span class="note-range-label" data-label="[[range]]"></span>[[content]]</pb:template>
+                    </model>
+                    <model output="docx" predicate="not(@place = 'margin') and @n and (let $t := replace(@target, '^#', '') return $t and root($parameters?root)//anchor[@xml:id = $t])" behaviour="note">
+                        <desc>Word: at the end of a lemma range the callout reads -a; the note
+                            is listed as a-a.</desc>
+                        <param name="place" value="@place"/>
+                        <param name="label" value="'-' || @n"/>
+                        <param name="entry-label" value="string(@n) || '-' || @n"/>
+                    </model>
                     <model behaviour="note">
                         <desc>At the end of a lemma range (@target on an anchor) the callout
                             reads -a; the anchor shows a-.</desc>

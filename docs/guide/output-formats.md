@@ -171,6 +171,18 @@ the output. If none is given, the packaged `default.docx` is used. Missing built
 opm transform examples/tei-test.xml -t docx -o report.docx
 ```
 
+A note with its own label (the `label` parameter of the `note` behaviour, usually taken from `@n`)
+keeps it in Word; all other notes are numbered 1, 2, 3 … by Word. If a note should be listed under a
+different label than the one shown in the text, add the parameter `entry-label`. The monograph example
+uses it for notes on a range of text, which read `-a` in the text and `a-a` at the foot of the page:
+
+```xml
+<model output="docx" behaviour="note">
+    <param name="label" value="'-' || @n"/>
+    <param name="entry-label" value="string(@n) || '-' || @n"/>
+</model>
+```
+
 ## Typst
 
 Typst output uses a `.typ.tpl` template configured under `[transform.typst]`

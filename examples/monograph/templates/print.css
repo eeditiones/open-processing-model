@@ -12,8 +12,8 @@
    stylesheet. Heads are told apart by the classes the ODD gives them for
    print (rb-title, rb-chapter, rb-section), not by :has().
 
-   What CSS cannot do that Typst does: list the apparatus after the commentary
-   on each page. Notes are listed in the order of their callouts. */
+   What CSS cannot do that Typst does: list the apparatus before the
+   commentary on each page. Notes are listed in the order of their callouts. */
 
 :root {
   --ink: #211c16;
@@ -268,8 +268,8 @@ body.print > title {
 
 /* ── Notes ────────────────────────────────────────────────── */
 
-/* Numbered: commentary (sans, rubric). Lettered, from the source's @n: the
-   text-critical apparatus (upright serif, blue). For print the ODD writes
+/* Numbered: commentary (rubric). Lettered, from the source's @n: the
+   text-critical apparatus (blue). Both markers share one sans. For print the ODD writes
    each callout into the text (.rb-call) and gives every note its label as
    data-n, commentary included, so nothing here depends on CSS counters:
    Prince never advances footnote-marker, Paged.js counts every note and
@@ -342,9 +342,6 @@ a[data-footnote-call] {
 
 .print .rb-call.rb-apparatus {
   margin-left: 0;
-  font-family: var(--font-serif);
-  font-size: 0.65em;
-  font-weight: 400;
   color: var(--entity);
 }
 
@@ -363,17 +360,15 @@ a[data-footnote-call] {
 }
 
 .footnote.rb-apparatus[data-n]::footnote-marker {
-  font-family: var(--font-serif);
-  font-weight: 400;
   color: var(--entity);
 }
 
 /* The a- at the start of the passage. */
 .print .note-range-start {
-  font-family: var(--font-serif);
-  font-size: 0.65em;
+  font-family: var(--font-sans);
+  font-size: 0.6em;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   font-variant-numeric: lining-nums;
   line-height: 0;
   vertical-align: super;

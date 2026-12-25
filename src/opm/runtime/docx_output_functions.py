@@ -22,6 +22,7 @@ from opm.runtime.output_functions import (
     ProcessingModelFunctions,
     apply_pb_template,
     normalize,
+    param_str,
     child_nodes,
 )
 
@@ -199,6 +200,8 @@ class DocxOutputFunctions(ProcessingModelFunctions):
         self._current_template: str | None = None  # Store template path globally
         # Per-run package state; a run creates its own instance.
         self._footnotes: dict[int, list] = {}
+        # Labels of the notes that bring their own, as listed at the foot of the page.
+        self._footnote_labels: dict[int, str] = {}
         self._num_instances: list[tuple[int, str]] = []
         self._image_counter = 0
         self._image_rid_map: dict[str, str] = {}
@@ -865,12 +868,24 @@ class DocxOutputFunctions(ProcessingModelFunctions):
         
         return [sentinel]
 
-    def note(self, config, node, cls, content, place=None, label=None) -> PMResult:
+    def note(self, config, node, cls, content, place=None, label=None, entry_label=None) -> PMResult:
+        """Emit a Word footnote.
+
+        A note with a *label* shows it as a custom mark, exactly as the ODD
+        passes it; Word leaves such notes out of its automatic numbering.
+        *entry_label* (``entry-label`` in the ODD) replaces the label at the
+        foot of the page only, for a note called ``-a`` in the text but listed
+        as ``a-a``. The other output modes ignore it.
+        """
         self._ensure_styles(config)
         fn_id = len(self._footnotes) + 1
         self._footnotes[fn_id] = self._collect(config, node, content)
         sentinel = etree.Element(FOOTNOTE_SENTINEL_TAG)
         sentinel.set('id', str(fn_id))
+        label_s = param_str(label)
+        if label_s:
+            sentinel.set('label', label_s)
+            self._footnote_labels[fn_id] = param_str(entry_label) or label_s
         return [sentinel]
 
     def cit(self, config, node, cls, content, source=None) -> PMResult:
@@ -1481,6 +1496,11 @@ class DocxOutputFunctions(ProcessingModelFunctions):
             rStyle = etree.SubElement(rPr, f'{{{W}}}rStyle')
             _wset(rStyle, 'val', 'footnote reference')
             fn_ref = etree.SubElement(ref_run, f'{{{W}}}footnoteReference')
+            label = sentinel.get('label')
+            if label:
+                # The mark is the text that follows the reference in the same run.
+                _wset(fn_ref, 'customMarkFollows', '1')
+                etree.SubElement(ref_run, f'{{{W}}}t').text = label
             _wset(fn_ref, 'id', str(fn_id))
             el.remove(sentinel)  # type: ignore
             el.insert(orig_idx + offset, ref_run)
@@ -1544,7 +1564,10 @@ class DocxOutputFunctions(ProcessingModelFunctions):
             marker_rStyle = _wsub(marker_rPr, 'rStyle')
             _wset(marker_rStyle, 'val',
                   self._char_styles.get('footnote reference', 'footnote reference'))
-            _wsub(marker_r, 'footnoteRef')
+            if fn_id in self._footnote_labels:
+                _wsub(marker_r, 't').text = self._footnote_labels[fn_id]
+            else:
+                _wsub(marker_r, 'footnoteRef')
 
             space_r = _wsub(para, 'r')
             space_t = _wsub(space_r, 't')

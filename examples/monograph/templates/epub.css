@@ -213,10 +213,6 @@ a.noteref {
 
 /* Lettered: text-critical apparatus, with lemma ranges (a- … -a). */
 a.noteref[data-n] {
-  font-family: var(--font-serif);
-  font-size: 0.65em;
-  font-weight: 400;
-  font-style: normal;
   color: var(--entity);
 }
 
@@ -224,9 +220,9 @@ a.noteref[data-n] {
    passage, in the voice of the lettered callouts. */
 .note-range-start {
   padding: 0 0.1em;
-  font-family: var(--font-serif);
-  font-size: 0.65em;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 500;
   font-style: normal;
   line-height: 0;
   vertical-align: super;
@@ -281,7 +277,8 @@ aside.note .fn-body .tei-q.block {
   font-size: 1em;
 }
 
-.fn-number {
+.fn-number,
+.note-range-label {
   display: inline-block;
   width: 2em;
   margin-right: 0.4em;
@@ -294,13 +291,34 @@ aside.note .fn-body .tei-q.block {
   color: var(--rubric);
 }
 
-aside.note[data-n] .fn-number {
-  width: 1.6em;
-  font-family: var(--font-serif);
-  font-size: 1em;
-  font-weight: 400;
-  font-style: normal;
+/* The number is a link back to the text: it keeps its series' colour. */
+.fn-number a {
+  color: inherit;
+}
+
+aside.note[data-n] .fn-number,
+.note-range-label {
   color: var(--entity);
+}
+
+/* A note on a range of text is called -a in the text but listed as a-a: the
+   ODD supplies that label in an empty span. The number itself holds the link
+   back to the text, so it is not removed but lies unseen over the label. */
+aside.note.note-range-end .fn-number {
+  float: left;
+  position: relative;
+  z-index: 1;
+  margin: 0 -2em 0 -3em;
+  opacity: 0;
+}
+
+/* The space that follows a number in the other notes. */
+.note-range-label {
+  margin-right: calc(0.4em + 0.25em / 0.8);
+}
+
+.note-range-label::before {
+  content: attr(data-label);
 }
 
 /* ── Title page ───────────────────────────────────────────── */

@@ -109,7 +109,7 @@
     #body
   ],
   // Lemma range start (a-): a lettered apparatus marker.
-  note_range_start: (body) => super(text(font: font-serif, style: "normal", fill: entity, body)),
+  note_range_start: (body) => super(text(font: font-sans, weight: 500, style: "normal", fill: entity, body)),
 )
 
 [[ $context?odd_typst ]]
@@ -148,10 +148,10 @@
 }
 
 // ── Notes ──────────────────────────────────────────────────────────────────
-// Numbered: commentary (sans, rubric). Lettered: text-critical apparatus
-// (upright serif, blue), from the source's @n. The apparatus does not advance
+// Numbered: commentary (rubric). Lettered: text-critical apparatus (blue),
+// from the source's @n. Both markers are set in the same sans. The apparatus does not advance
 // the commentary's count, so the numbers run 1, 2, 3 as on the web.
-#let apparatus(marker) = text(font: font-serif, style: "normal", fill: entity, marker)
+#let apparatus(marker) = text(font: font-sans, weight: 500, style: "normal", fill: entity, marker)
 #let footnote(numbering: none, body) = {
   if numbering == none {
     std.footnote(numbering: (n, ..) => text(font: font-sans, weight: 500, fill: rubric, number-type: "lining", str(n)), body)
@@ -180,7 +180,7 @@
   gap: 0.35em,
   indent: 0em,
 )
-// The apparatus comes last on each page, after the commentary. Typst lists
+// The apparatus comes first on each page, before the commentary. Typst lists
 // entries in the order of their callouts, so every entry keeps its own room
 // (undrawn) and the page's last entry draws all of the page's notes over that
 // room in the new order. The space taken never depends on the order, so page
@@ -214,7 +214,7 @@
     let own = rb-entry(it.note)
   let end = rb-end(it.note)
   let on-page = query(std.footnote).filter(n => n.location().page() == loc.page())
-  let ordered = on-page.filter(n => not is-apparatus(n)) + on-page.filter(is-apparatus)
+  let ordered = on-page.filter(is-apparatus) + on-page.filter(n => not is-apparatus(n))
   if on-page.len() == 0 or ordered == on-page or rb-ends-on(on-page.last()) != loc.page() {
     own + end
   } else if on-page.last().location() != loc {

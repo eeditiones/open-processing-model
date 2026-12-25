@@ -133,10 +133,6 @@
    data-n by the note behaviour; the commentary is numbered by the running
    counter and has none. */
 .opm-reader-page .content .tei-note[data-n] > a.note {
-  font-family: var(--font-serif);
-  font-size: 0.65em;
-  font-weight: 400;
-  font-style: normal;
   color: var(--entity);
 }
 
@@ -147,9 +143,9 @@
 .opm-reader-page .content .note-range-start {
   margin-left: 0;
   padding: 0 0.1em;
-  font-family: var(--font-serif);
-  font-size: 0.65em;
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 500;
   font-style: normal;
   line-height: 0;
   vertical-align: super;
@@ -283,11 +279,34 @@
 }
 
 .opm-reader-page .content .footnote[data-n] .fn-number {
-  padding-top: 0;
-  font-family: var(--font-serif);
-  font-size: 1em;
-  font-weight: 400;
-  font-style: normal;
+  color: var(--entity);
+}
+
+/* A note on a range of text is called -a in the text but listed as a-a: the
+   ODD supplies that label in an empty span, shown in place of the number. */
+.opm-reader-page .content .footnote:has(.note-range-label) {
+  position: relative;
+}
+
+.opm-reader-page .content .footnote:has(.note-range-label) .fn-number {
+  visibility: hidden;
+}
+
+.opm-reader-page .content .note-range-label::before {
+  content: attr(data-label);
+  position: absolute;
+  /* The number's column and padding, in this label's smaller em. */
+  top: calc(0.25em / 0.8 + 0.25em);
+  left: 0;
+  width: calc(2em / 0.8);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.opm-reader-page .content .note-range-label {
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: 500;
   color: var(--entity);
 }
 

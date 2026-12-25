@@ -48,7 +48,7 @@ prince print.html -o print.pdf
 `templates/print.html.tpl` and `templates/print.css` set the text as a book
 page in the design of the Typst output: A5, running head and folio, the
 original page numbers in the right margin, footnotes at the foot of the page.
-Unlike Typst, CSS cannot move the apparatus behind the commentary, so each
+Unlike Typst, CSS cannot move the apparatus in front of the commentary, so each
 page lists its notes in the order of their callouts.
 
 ## LaTeX
@@ -89,8 +89,8 @@ The template needs EB Garamond (https://github.com/octaviopardo/EBGaramond12,
 - **Lemma ranges.** A text-critical note sits at the end of the passage it
   comments on; `<anchor type="note"/>` marks where that passage begins. The
   ODD writes the markers: the `anchor` model shows `a-` at the start, the
-  `note` model passes `-a` as the label at the end, and in print the
-  footnote is listed as `a-a`.
+  `note` model shows `-a` at the end, and on the web and in EPUB, Typst, print
+  and Word the footnote is listed as `a-a`.
 - **Headings.** `<head type="sub">` (the Bible passage under a section title)
   is set smaller and closer to the heading above.
 - **Breadcrumbs.** Each page shows the work, chapter, and current section.

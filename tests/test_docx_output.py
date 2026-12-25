@@ -452,6 +452,40 @@ def test_footnote_hyperlinks_become_relationships_not_sentinels(tmp_path) -> Non
     assert 'TargetMode="External"' in rels
 
 
+def test_footnote_labels_become_custom_marks(tmp_path) -> None:
+    """A note with ``@n`` keeps its letter; the others stay numbered by Word."""
+    z = _docx_zip(
+        f'<TEI xmlns="{TEI}"><text><body>'
+        '<p>One<note>first</note> two<note n="a">second</note>.</p>'
+        '</body></text></TEI>',
+        tmp_path,
+    )
+    document = etree.fromstring(z.read('word/document.xml'))
+    footnotes = etree.fromstring(z.read('word/footnotes.xml'))
+    ns = {'w': W}
+
+    numbered, labelled = document.xpath('//w:footnoteReference', namespaces=ns)
+    assert numbered.get(f'{{{W}}}customMarkFollows') is None
+    assert labelled.get(f'{{{W}}}customMarkFollows') == '1'
+    assert labelled.getnext().text == 'a'
+
+    first, second = footnotes.xpath('w:footnote[not(@w:type)]', namespaces=ns)
+    assert first.xpath('count(.//w:footnoteRef)', namespaces=ns) == 1
+    assert second.xpath('count(.//w:footnoteRef)', namespaces=ns) == 0
+    assert second.xpath('string(.//w:r[1]/w:t)', namespaces=ns) == 'a'
+
+
+def test_footnote_entry_label_replaces_the_label_in_the_list_only() -> None:
+    from opm.runtime.context import RenderContext
+    from opm.runtime.docx_output_functions import DocxOutputFunctions
+
+    pmf = DocxOutputFunctions()
+    node = etree.fromstring(f'<note xmlns="{TEI}"/>')
+    [sentinel] = pmf.note(RenderContext(), node, [], [], label='-a', entry_label='a-a')
+    assert sentinel.get('label') == '-a'
+    assert b'>a-a</w:t>' in pmf._build_footnotes_xml(pmf._footnotes)
+
+
 def test_no_part_keeps_an_internal_sentinel_namespace(tmp_path) -> None:
     """Sentinels are an internal device; any that survive make the package invalid."""
     z = _docx_zip(_FOOTNOTE_LINK_TEI, tmp_path)
