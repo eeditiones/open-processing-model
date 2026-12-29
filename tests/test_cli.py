@@ -1697,6 +1697,31 @@ def test_init_jats_wires_journal_shell(tmp_path: Path) -> None:
     assert cfg.chunking.assets == cfg.web_assets
 
 
+def test_init_tei_sample_has_inline_markup(tmp_path: Path, monkeypatch) -> None:
+    """The TEI sample shows names, a revision and an abbreviation in every output."""
+    dest = tmp_path / 'tei'
+    assert main(['init', str(dest), '--vocabulary', 'tei']) == 0
+    monkeypatch.chdir(dest)
+    source = (dest / 'data' / 'sample.xml').read_text(encoding='utf-8')
+    # OPM Studio's tutorial has the reader mark up this name.
+    assert 'belonged to Helene Moser,' in source
+    outputs = {}
+    for mode in ('web', 'print', 'epub', 'markdown', 'typst', 'docx'):
+        out = dest / f'out.{mode}'
+        assert main(['transform', 'data/sample.xml', '-t', mode, '-o', str(out)]) == 0
+        assert out.stat().st_size > 0
+        if mode not in ('epub', 'docx'):  # both are zip archives
+            outputs[mode] = out.read_text(encoding='utf-8')
+    assert re.search(r'<span class="tei-persName[^"]*">Emil Brandt</span>', outputs['web'])
+    assert re.search(r'<span class="tei-placeName[^"]*">Trieste</span>', outputs['web'])
+    assert re.search(r'<span class="tei-del[^"]*">damp</span>', outputs['web'])
+    # The expansion stands in the text, and the revision keeps its spaces.
+    assert 'Doctor Emil Brandt awaited me' in outputs['markdown']
+    assert '~~damp~~ still wet.' in outputs['markdown']
+    assert main(['chunk', 'data/sample.xml', '--force']) == 0
+    assert len(sorted(next((dest / 'chunks').glob('*.xml')).glob('[0-9]*.html'))) == 2
+
+
 def test_init_jats_transform_and_chunk(tmp_path: Path, monkeypatch) -> None:
     dest = tmp_path / 'jats'
     assert main(['init', str(dest), '--vocabulary', 'jats']) == 0
