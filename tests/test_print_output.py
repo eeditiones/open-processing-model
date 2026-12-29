@@ -311,6 +311,31 @@ def test_print_transform_injects_footnote_float_baseline(tmp_path: Path) -> None
     assert html.index('float: footnote') < html.index('/* Generated stylesheet')
 
 
+def test_print_css_baseline_footnote_numbering() -> None:
+    """The packaged baseline must keep footnote numbers in step in both
+    renderers.
+
+    Paged.js (opm studio's preview) parses every `counter-increment` in the
+    user CSS itself: the keyword `none` is read as a counter *name*, and the
+    `counter-reset` rule it then generates for the page container becomes
+    invalid, which destroys the shared counter scope and misnumbers every
+    footnote (markers rendered "0."). Labelled notes must therefore increment
+    by zero, not by `none`. Paged.js also splits each note into a separate
+    call anchor and marker element with its own `footnote-marker` counter, so
+    the baseline needs a polyfill branch reading that counter — native
+    renderers keep the single-element `counter(footnote)` design.
+    """
+    from opm.resources import packaged_print_css
+
+    path = packaged_print_css()
+    assert path is not None
+    css = path.read_text(encoding='utf-8')
+    assert 'counter-increment: none' not in css
+    assert 'counter-increment: footnote 0' in css
+    assert 'counter(footnote-marker)' in css
+    assert '@supports not (float: footnote)' in css
+
+
 def test_docbook_print_uses_print_template_not_handbook(tmp_path: Path, monkeypatch) -> None:
     """DocBook example: -t print wraps with print.html.tpl, not handbook chrome."""
     from opm.cli import main
