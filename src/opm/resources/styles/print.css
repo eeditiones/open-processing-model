@@ -56,8 +56,7 @@
     /* The footnote span itself: `float: footnote` moves it out of the
        running text to the page-bottom footnote area; `::footnote-call` /
        `::footnote-marker` are the reference number in the text and the
-       matching number in the footnote area, both auto-numbered via the
-       `footnote` counter. */
+       matching number in the footnote area. */
     .footnote {
         float: footnote;
         counter-increment: footnote;
@@ -72,14 +71,14 @@
     }
 
     ::footnote-marker {
-        /* Not `counter(footnote-marker, …)`: that's the UA-auto-incremented
-           counter CSS Generated Content for Paged Media specifies for this
-           pseudo-element, but Prince 16.2 never advances it past 0 — every
-           marker rendered "0." regardless of position. `footnote` is the
-           counter we increment ourselves on `.footnote` above (already
-           proven correct: it's what `::footnote-call` uses for the in-text
-           reference number), so reusing it here keeps call and marker
-           numbers in step. */
+        /* Native paged-media renderers (Prince): `float: footnote` keeps
+           the note as a single element that carries both pseudo-elements,
+           and the `counter-increment` above runs on that element — so call
+           and marker read the same `footnote` value and stay in step.
+           (Not `counter(footnote-marker, …)`: that is the counter CSS
+           Generated Content for Paged Media has the UA auto-increment for
+           this pseudo-element, but Prince 16.2 never advances it past 0 —
+           every marker rendered "0." regardless of position.) */
         content: counter(footnote, decimal) ".";
         font-size: var(--opm-footnote-font-size);
         vertical-align: super;
@@ -91,9 +90,13 @@
     /* A note with its own label (TEI @n, passed as the ODD `label` param)
        shows that label instead of the running number, so text-critical
        notes can read a, b, … next to commentary notes 1, 2, …. It does not
-       advance the counter, so unlabelled footnotes keep counting from 1. */
+       advance the counter — incremented by zero rather than set to `none`:
+       Paged.js's counter parser reads the keyword `none` as a counter name
+       and generates an invalid `counter-reset` for the page container,
+       which destroys the shared counter scope and misnumbers every
+       footnote in the preview. */
     .footnote[data-n] {
-        counter-increment: none;
+        counter-increment: footnote 0;
     }
 
     .footnote[data-n]::footnote-call {
@@ -117,6 +120,29 @@
 
     .note-range-start {
         font-size: var(--opm-footnote-font-size);
+    }
+
+    /* Paged.js, the polyfill behind opm studio's print preview, splits each
+       note into two elements — a call anchor left in the running text and
+       a marker element moved to the footnote area — and increments its own
+       `footnote` / `footnote-marker` counters on each of them. The marker
+       must read `footnote-marker` here, not `footnote`: in document order
+       every call on the page precedes the footnote area, so `footnote` has
+       already reached the page total by the time any marker renders.
+       Browsers reject `float: footnote`, so this branch applies only under
+       the polyfill; native renderers drop it. Browsers also ignore margins
+       on `::marker`, so the gap comes from a trailing space in `content`.
+       Kept last so these rules win over the labelled rules above once
+       Paged.js has rewritten their pseudo-elements. */
+    @supports not (float: footnote) {
+        [data-footnote-marker]::marker {
+            content: counter(footnote-marker) ". ";
+            font-size: var(--opm-footnote-font-size);
+        }
+
+        .footnote[data-n][data-footnote-marker]::marker {
+            content: attr(data-n) ". ";
+        }
     }
 
     /* Margin notes (behaviour="note" place="margin") are not footnotes —
