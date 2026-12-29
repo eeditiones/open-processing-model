@@ -334,6 +334,11 @@ def test_print_css_baseline_footnote_numbering() -> None:
     assert 'counter-increment: footnote 0' in css
     assert 'counter(footnote-marker)' in css
     assert '@supports not (float: footnote)' in css
+    # Lemma-range markers need their own polyfill rule with a trailing space:
+    # browsers ignore margins on ::marker, so without it the preview shows
+    # "a-a." glued to the note text.
+    assert '[data-range="end"][data-footnote-marker]::marker' in css
+    assert 'attr(data-n) "-" attr(data-n) ". "' in css
 
 
 def test_docbook_print_uses_print_template_not_handbook(tmp_path: Path, monkeypatch) -> None:

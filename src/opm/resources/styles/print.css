@@ -132,8 +132,8 @@
        Browsers reject `float: footnote`, so this branch applies only under
        the polyfill; native renderers drop it. Browsers also ignore margins
        on `::marker`, so the gap comes from a trailing space in `content`.
-       Kept last so these rules win over the labelled rules above once
-       Paged.js has rewritten their pseudo-elements. */
+       Kept last so these rules win over the labelled and lemma-range rules
+       above once Paged.js has rewritten their pseudo-elements. */
     @supports not (float: footnote) {
         [data-footnote-marker]::marker {
             content: counter(footnote-marker) ". ";
@@ -142,6 +142,10 @@
 
         .footnote[data-n][data-footnote-marker]::marker {
             content: attr(data-n) ". ";
+        }
+
+        .footnote[data-n][data-range="end"][data-footnote-marker]::marker {
+            content: attr(data-n) "-" attr(data-n) ". ";
         }
     }
 
