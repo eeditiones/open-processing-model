@@ -244,6 +244,32 @@ Renditions defined in the ODD itself (`tei-*` and `simple_*` classes) do not use
 this dictionary: the ODD compiler emits a Typst function for each of them, and
 those are called directly.
 
+### Writing Typst directly
+
+To write Typst directly, use a `pb:template` in a model with `@output="typst"`.
+Its text goes into the output as it is, without escaping. Since the template
+is parsed as XML before the placeholders are substituted, wrap the Typst code
+in a CDATA section: a `<`, `>` or `&` would otherwise break the parse.
+`[[content]]` is replaced by the processed children of the element; further
+`[[name]]` placeholders are filled from `<param>` elements on the model.
+
+For example, to right-align a `dateline`:
+
+```xml
+<elementSpec ident="dateline" mode="change">
+    <model output="typst" behaviour="pass-through">
+        <pb:template xmlns="" xml:space="preserve"><![CDATA[#align(right)[[[content]]]]]></pb:template>
+    </model>
+    <model behaviour="block"/>
+</elementSpec>
+```
+
+The template is evaluated first and its result is passed on by the behaviour,
+unescaped. The triple brackets in `[[[content]]]` are a literal `[`, the
+`[[content]]` placeholder and a literal `]`, since `#align(right)[…]` takes its
+body in square brackets. The second model leaves the other output modes
+unchanged. See `examples/serafin/odd/serafin.odd` for a larger example.
+
 ### PDF
 
 With the [`typst`](https://typst.app/open-source/) command on your `PATH`,
