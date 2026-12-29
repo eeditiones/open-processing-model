@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The TEI sample `opm init` writes is now a short exchange of (invented) letters with inline markup: names of persons and places, a deletion and an addition, and an abbreviation with its expansion
+
 ### Fixed
 
 - ODD class members are expanded in declaration order, not A–Z: a `classRef/@expand` of `sequence…` in a compiled schema now lists members as declared (as the TEI Stylesheets do), so e.g. `decoDesc` after `objectDesc` in `physDesc` validates instead of being rejected
