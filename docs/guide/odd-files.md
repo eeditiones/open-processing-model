@@ -1,3 +1,7 @@
+---
+description: An ODD file carries the processing model instructions that opm compiles into a Python transform module and caches for reuse.
+---
+
 # ODD files
 
 An **ODD** (One Document Does it all) file is a TEI XML document which includes

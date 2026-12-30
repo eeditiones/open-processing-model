@@ -1,3 +1,7 @@
+---
+description: Templates describe the page around the transformed text, from the head and menu to the footer, and CSS styles the result.
+---
+
 # Templates & CSS
 
 The transform turns your XML into HTML, but that alone is not yet a

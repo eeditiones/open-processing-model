@@ -153,6 +153,11 @@ def main() -> None:
     command = get_command(app)
     body = _render_command(command, 'opm', heading=2)
     OUT.write_text(
+        '---\n'
+        'description: All opm commands and their options, generated from the '
+        'command-line interface itself.\n'
+        '---\n'
+        '\n'
         '# CLI Reference\n'
         '\n'
         'The `opm` command is a [Typer](https://typer.tiangolo.com/) application. '

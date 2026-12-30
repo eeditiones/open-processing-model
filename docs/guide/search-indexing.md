@@ -1,3 +1,7 @@
+---
+description: opm index builds the search index of a published edition and writes one JSON record per passage of text.
+---
+
 # Search indexing
 
 A published edition is only as findable as its index. `opm index` prepares

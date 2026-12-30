@@ -1,3 +1,7 @@
+---
+description: Scaffold a project, transform a sample document and build a static website, all in a few commands.
+---
+
 # Quickstart
 
 This walkthrough scaffolds a local project, transforms a sample document, and

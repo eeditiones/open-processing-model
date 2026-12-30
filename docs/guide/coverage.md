@@ -1,3 +1,7 @@
+---
+description: opm odd coverage shows which processing models never run and which elements of your documents remain unhandled.
+---
+
 # ODD coverage
 
 `opm odd coverage` is a useful debugging tool. It runs your documents through the ODD and reports on the ODD, not on the documents: the processing models that never run, and what elements the sources contain that were never handled. (`opm coverage` remains as a hidden alias.)

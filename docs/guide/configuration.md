@@ -1,3 +1,7 @@
+---
+description: opm reads its defaults from an opm.toml file in the project root, and options on the command line override them.
+---
+
 # Configuration (`opm.toml`)
 
 Place an `opm.toml` file in the project root to set defaults for all CLI

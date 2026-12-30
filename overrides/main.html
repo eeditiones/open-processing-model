@@ -2,4 +2,30 @@
 
 {% block extrahead %}
   <meta name="google-site-verification" content="iX80q5kIRQfVx_tEH2zzsXhuJT4Hn9fIMOeO6N6-m5I" />
+  {#- Link previews when a docs page is shared (Mastodon, Slack, LinkedIn, …).
+      Title and description follow the same logic as <title> and the meta
+      description in base.html, so a page's front matter wins over the site
+      defaults. #}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  {% if page.meta and page.meta.title %}
+  <meta property="og:title" content="{{ page.meta.title }} - {{ config.site_name }}">
+  {% elif page.title and not page.is_homepage %}
+  <meta property="og:title" content="{{ page.title | striptags }} - {{ config.site_name }}">
+  {% else %}
+  <meta property="og:title" content="{{ config.site_name }}">
+  {% endif %}
+  {% if page.meta and page.meta.description %}
+  <meta property="og:description" content="{{ page.meta.description }}">
+  {% else %}
+  <meta property="og:description" content="{{ config.site_description }}">
+  {% endif %}
+  {% if page.canonical_url %}
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  {% endif %}
+  <meta property="og:image" content="{{ config.site_url }}images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open Processing Model — convert TEI, DocBook or JATS XML to HTML, PDF, EPUB, Word and Markdown">
+  <meta name="twitter:card" content="summary_large_image">
 {% endblock %}

@@ -1,3 +1,7 @@
+---
+description: opm page templates are written in jinks, the template language of TEI Publisher 10, so existing templates carry over.
+---
+
 # jinks templates
 
 Templates define the page around your transformed text: the HTML head, the
