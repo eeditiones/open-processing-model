@@ -1841,6 +1841,104 @@ def index_cmd(
         _die(str(e), cause=e)
 
 
+@app.command('iiif')
+def iiif_cmd(
+    input_xml: Annotated[
+        Optional[Path],
+        typer.Argument(
+            help=(
+                'XML file, or a directory of XML files (searched recursively). '
+                'Defaults to iiif.source in opm.toml, else ./data.'
+            ),
+        ),
+    ] = None,
+    output_dir: Annotated[
+        Optional[Path],
+        typer.Option(
+            '--output-dir',
+            '-o',
+            help='Directory to write to (overrides iiif.output_dir in config; default: iiif).',
+        ),
+    ] = None,
+    iiif_version: Annotated[
+        Optional[int],
+        typer.Option(
+            '--iiif-version',
+            min=2,
+            max=3,
+            help='Version of the IIIF Presentation API to write (overrides iiif.version in config).',
+        ),
+    ] = None,
+    refresh: Annotated[
+        bool,
+        typer.Option(
+            '--refresh',
+            help=(
+                'Ask the image server for the size of every image again, instead of '
+                'taking known sizes from the existing manifests.'
+            ),
+        ),
+    ] = False,
+    config: Annotated[
+        Optional[Path],
+        typer.Option(
+            '--config',
+            '-c',
+            help='Path to a TOML configuration file (default: opm.toml in the current directory).',
+        ),
+    ] = None,
+) -> None:
+    """Write a IIIF manifest of the page images for every document.
+
+    Each document gets <output-dir>/<document>/manifest.json, the list of its
+    page images a facsimile viewer reads. The settings are in [iiif] in
+    opm.toml. The image server is asked for the size of each new image.
+    """
+    try:
+        project = _load_project(config)
+        source = input_xml if input_xml is not None else project.config.iiif.source
+        files = _corpus_files(source)
+        with _chunk_progress() as progress:
+            file_task = progress.add_task('Documents', total=len(files))
+            image_task = progress.add_task('Images', total=None)
+
+            def _on_document(position: int, path: Path) -> None:
+                progress.update(file_task, completed=position)
+                progress.update(image_task, completed=0, description=f'Images of {path.name}')
+
+            results = project.iiif_manifests(
+                source,
+                output_dir=output_dir,
+                version=iiif_version,
+                refresh=refresh,
+                on_document=_on_document,
+                on_image=lambda done, total: progress.update(
+                    image_task, completed=done, total=total,
+                ),
+            )
+            progress.update(file_task, completed=len(files))
+
+        for result in results:
+            if result.manifest is not None:
+                typer.echo(f'{_relative_path(result.manifest)}: {result.pages} pages')
+            for warning in result.warnings:
+                _note(f'{result.document}: {warning}')
+        failed = [result for result in results if result.errors]
+        for result in failed:
+            _stderr_message(
+                'error', 'bold red',
+                f'{result.document}: no manifest written, {len(result.errors)} image(s) '
+                'could not be read:\n  ' + '\n  '.join(result.errors[:10])
+                + (f'\n  … and {len(result.errors) - 10} more' if len(result.errors) > 10 else ''),
+            )
+        if failed:
+            raise typer.Exit(1)
+        if not any(result.manifest for result in results):
+            _die('no page images found in any document, so no manifest was written.')
+    except (FileNotFoundError, ImportError, AttributeError, OSError, ValueError) as e:
+        _die(str(e), cause=e)
+
+
 def _coverage_table(
     console,
     title: str,

@@ -68,6 +68,7 @@
       "items": { "$ref": "#/definitions/page" }
     },
     "index": { "$ref": "#/definitions/index" },
+    "iiif": { "$ref": "#/definitions/iiif" },
     "document": {
       "description": "Makes this project an `opm odd document` site.",
       "type": "object",
@@ -393,6 +394,28 @@
           "items": { "$ref": "#/definitions/fragment" }
         },
         "enabled": { "description": "false switches the page off, e.g. one a profile contributes with the same path.", "type": "boolean", "default": true }
+      }
+    },
+    "iiif": {
+      "description": "IIIF manifests of the facsimiles, written by `opm iiif`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": { "description": "The documents: a directory, searched recursively, or a file. Manifest paths are relative to it.", "type": "string", "default": "data" },
+        "output_dir": { "description": "Directory the manifests are written to, as <document>/manifest.json.", "type": "string", "default": "iiif" },
+        "image_base": { "description": "Address of the IIIF image server, put before each image name. Not needed if the documents give full addresses.", "type": "string" },
+        "base_uri": { "description": "Web address the manifests are published under; manifest and page identifiers start with it.", "type": "string" },
+        "version": { "description": "Version of the IIIF Presentation API to write. pb-tify reads version 3 only from pb-components after 3.6.10; opm pins 3.7.0, so 3 is the default. Set 2 for older viewers.", "type": "integer", "enum": [2, 3], "default": 3 },
+        "language": { "description": "Language code of title, labels and metadata, e.g. en (version 3 only).", "type": "string" },
+        "pages": { "description": "XPath selecting the pages of a document.", "type": "string", "default": "//pb" },
+        "image": { "description": "XPath evaluated on each page: the image name, or a full address. Default: @facs without its prefix, or the graphic it points to.", "type": "string" },
+        "label": { "description": "XPath evaluated on each page: its label. Default: 'Page ' and @n.", "type": "string" },
+        "title": { "description": "XPath evaluated on the document. Default: the title in its header.", "type": "string" },
+        "metadata": {
+          "description": "Further information shown by the viewer: label = XPath evaluated on the document.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
       }
     },
     "index": {

@@ -118,6 +118,7 @@ nav:
       - Project: api/project.md
       - transform: api/transform.md
       - chunking: api/chunking.md
+      - iiif: api/iiif.md
       - indexing: api/indexing.md
       - coverage: api/coverage.md
       - odd_graph: api/odd-graph.md

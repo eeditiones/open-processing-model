@@ -55,6 +55,7 @@ dev = [
     # Build backend, needed here so tests can exercise hatch_build.py directly.
     "hatchling",
     "jsonschema>=4.26.0",
+    "iiif-prezi3>=3.2",
 ]
 docs = [
     "zensical>=0.0.38",

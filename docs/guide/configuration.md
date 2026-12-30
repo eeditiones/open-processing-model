@@ -136,6 +136,7 @@ index_title = "Correspondence"
 | `[transform.<type>.context]` | Per-output-type overlay on `[context]` | [Templates & CSS](templates-and-css.md#template-context) |
 | `[chunking]` | Splitting rules, output, templates, fragments | [Chunking](chunking.md) |
 | `[index]` | `granularity`, `max_chars`, `min_chars`, `overlap`, `[[index.units]]` and `[[index.fields]]` for `opm index` | [Search indexing](search-indexing.md) |
+| `[iiif]` | `image_base`, `base_uri`, `version`, XPath expressions and `[iiif.metadata]` for `opm iiif` | [Profiles](profiles.md#creating-the-manifests) |
 
 Loaded programmatically, these map to
 [`ProjectConfig`](../api/config.md) and

@@ -36,4 +36,4 @@ label = "Facsimile"
 [context.pb_page]
 endpoint = "."
 api-version = "1.0.0"
-theme = "https://cdn.jsdelivr.net/npm/@teipublisher/pb-components@3.6.8/css/components.css"
+theme = "https://cdn.jsdelivr.net/npm/@teipublisher/pb-components@3.7.0/css/components.css"

@@ -111,19 +111,19 @@ per-document subdirectory while `[chunking] assets` copies every
 between them. So the viewer works straight from `opm serve`, with no ODD
 override anywhere.
 
-`iiif/F-ado.xml/manifest.json` is checked in, built by
-`scripts/build_manifest.py` from the 21 `pb/@facs` values:
+`iiif/F-ado.xml/manifest.json` is checked in. `opm iiif` built it from the 21
+`pb/@facs` values, following the `[iiif]` settings in `opm.toml`:
 
 ```bash
-python scripts/build_manifest.py
+opm iiif
 ```
 
-The script reads each image's IIIF `info.json` for its true dimensions — the
-folios differ, and Tify places deep-zoom tiles from them — and writes to
-`iiif/<document-name>/manifest.json` in the project. `[chunking] assets` is what
-puts it where the `<pb>` model looks, under `assets/` in the output. With no
-argument the script covers every document in `data/`; name one to rebuild just
-that. Re-run it after changing a source document, or if the image server moves.
+The command asks the image server for the true size of each image, since the
+folios differ and Tify places deep-zoom tiles from them. It covers every
+document in `data/`. Run it again after changing a document: sizes already in
+the manifest are kept, so only new images are looked up. If the image server
+moves, change `image_base`. Before publishing your own edition, set `base_uri`
+to the address of your site's `assets/` directory.
 
 The images come from the same public server the TEI Publisher demo uses, so they
 are fetched over the network: that is the one part of this example that is not
@@ -197,8 +197,7 @@ opm transform data/F-ado.xml -t epub -o folio.epub
 - `templates/book.typ.tpl` — Folger-style print edition (line numbers, running heads)
 - `templates/epub.css` — EPUB reading text (scene chapters, no page furniture)
 - `opm.toml` — page chunking, `[context]`, `$global:` settings, chunk fragments
-- `iiif/<document>.xml/manifest.json` — IIIF manifests, copied to `chunks/assets/`
-- `scripts/build_manifest.py` — regenerates that manifest from `pb/@facs`
+- `iiif/<document>.xml/manifest.json` — IIIF manifests written by `opm iiif`, copied to `chunks/assets/`
 - `data/F-ado.xml` — the Folio text
 
 ## Licence

@@ -86,7 +86,7 @@ webcomponents = false
 # The pb-components bundle URL is an ordinary template value with a pinned
 # default, not a setting of its own. Serve it yourself, or pin another version:
 # [transform.web.context]
-# webcomponents_url = "https://cdn.jsdelivr.net/npm/@teipublisher/pb-components@3.6.8/dist/pb-components-bundle.js"
+# webcomponents_url = "https://cdn.jsdelivr.net/npm/@teipublisher/pb-components@3.7.0/dist/pb-components-bundle.js"
 
 # Free-form values handed to every template as `context`, e.g.
 # [[ $context?site_name ]]. TOML types are preserved, so booleans, numbers,

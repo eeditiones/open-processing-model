@@ -30,6 +30,7 @@ opm [OPTIONS] COMMAND [ARGS]...
 - [`transform`](#opm-transform): Transform an XML document via an ODD with...
 - [`chunk`](#opm-chunk): Chunk a large XML document into smaller...
 - [`index`](#opm-index): Emit embedding-ready JSONL records for a...
+- [`iiif`](#opm-iiif): Write a IIIF manifest of the page images...
 - [`serve`](#opm-serve): Start a local HTTP server rooted at the...
 - [`odd`](#opm-odd): Inspect or document an ODD: corpus...
 - [`profile`](#opm-profile): List the profiles a project can use, and...
@@ -200,6 +201,37 @@ opm index [OPTIONS] [INPUT_XML]
 | `--min-chars INTEGER` | Drop units shorter than this — bare headings are retrieval noise. Falls back to index.min_chars in opm.toml (default: 40). |
 | `--overlap INTEGER` | Records of context carried into the next part when a unit splits. Falls back to index.overlap in opm.toml (default: 1). |
 | `--strict` | Exit with an error when an XPath expression fails at run time, instead of treating it as false or empty. Expressions opm cannot run at all (eXist functions, XQuery syntax) are reported when the ODD is compiled and do not count. |
+| `--config, -c PATH` | Path to a TOML configuration file (default: opm.toml in the current directory). |
+| `--help` | Show this message and exit. |
+
+### `opm iiif`
+
+Write a IIIF manifest of the page images for every document.
+
+Each document gets <output-dir>/<document>/manifest.json, the list of its
+page images a facsimile viewer reads. The settings are in [iiif] in
+opm.toml. The image server is asked for the size of each new image.
+
+**Usage:**
+
+```text
+opm iiif [OPTIONS] [INPUT_XML]
+```
+
+**Arguments:**
+
+| Argument | Description |
+| --- | --- |
+| `INPUT_XML` | XML file, or a directory of XML files (searched recursively). Defaults to iiif.source in opm.toml, else ./data. |
+
+
+**Options:**
+
+| Option | Description |
+| --- | --- |
+| `--output-dir, -o PATH` | Directory to write to (overrides iiif.output_dir in config; default: iiif). |
+| `--iiif-version INTEGER RANGE` | Version of the IIIF Presentation API to write (overrides iiif.version in config). |
+| `--refresh` | Ask the image server for the size of every image again, instead of taking known sizes from the existing manifests. |
 | `--config, -c PATH` | Path to a TOML configuration file (default: opm.toml in the current directory). |
 | `--help` | Show this message and exit. |
 

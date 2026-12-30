@@ -64,6 +64,7 @@ from opm.transform import (
 if TYPE_CHECKING:
     from opm.coverage import CoverageReport
     from opm.odd_graph import OddGraph
+    from opm.iiif import ManifestResult
     from opm.indexing import IndexOptions
 
 #: An XML input: a file, or a tree or element parsed with lxml.
@@ -1306,6 +1307,52 @@ class Project:
                 ),
             )
         return records
+
+    def iiif_manifests(
+        self,
+        sources: Path | str | Iterable[Path | str] | None = None,
+        *,
+        output_dir: Path | str | None = None,
+        version: int | None = None,
+        refresh: bool = False,
+        on_document: Callable[[int, Path], None] | None = None,
+        on_image: Callable[[int, int], None] | None = None,
+    ) -> list[ManifestResult]:
+        """Write a IIIF manifest for each document, as ``opm iiif`` does.
+
+        Args:
+            sources: An XML file, a directory (searched recursively), or a
+                list of either. ``None`` uses ``[iiif] source``.
+            output_dir: Where to write, instead of ``[iiif] output_dir``.
+            version: IIIF Presentation version, instead of ``[iiif] version``.
+            refresh: Ask the image server for every image size again.
+            on_document: Called with the position and path of each document.
+            on_image: Called with the number of images read and their total.
+
+        A document with an image that cannot be read gets no manifest; its
+        result says why.
+        """
+        from opm.iiif import VERSIONS, build_manifests
+
+        settings = self.config.iiif
+        if output_dir is not None:
+            settings = replace(settings, output_dir=Path(output_dir))
+        if version is not None:
+            settings = replace(settings, version=version)
+        if settings.version not in VERSIONS:
+            raise ValueError(f'IIIF version must be 2 or 3, got {settings.version!r}')
+        if sources is None:
+            sources = settings.source
+        items = [sources] if isinstance(sources, (str, Path)) else list(sources)
+        return build_manifests(
+            _corpus_files(items),
+            settings=settings,
+            config=self.config,
+            folders=[Path(item) for item in items if Path(item).is_dir()],
+            refresh=refresh,
+            on_document=on_document,
+            on_image=on_image,
+        )
 
     def coverage(
         self,

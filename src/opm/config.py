@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 DEFAULT_WEBCOMPONENTS_URL = (
     'https://cdn.jsdelivr.net/npm/@teipublisher/pb-components'
-    '@3.6.8/dist/pb-components-bundle.js'
+    '@3.7.0/dist/pb-components-bundle.js'
 )
 """Bundle loaded when web-component mode is on and the project names no URL.
 
@@ -623,6 +623,34 @@ class DocumentConfig:
 
 
 @dataclass
+class IiifConfig:
+    """The ``[iiif]`` table: how ``opm iiif`` builds the manifests of the facsimiles.
+
+    *pages* is an XPath expression evaluated on the document, *image* and
+    *label* on each page it selects, *title* and the values of *metadata* on
+    the document again. Where one is ``None``, the default in
+    [`opm.iiif`][opm.iiif] applies.
+    """
+
+    source: Path = Path('data')
+    """The documents, and the directory manifest paths are relative to."""
+    output_dir: Path = Path('iiif')
+    image_base: str | None = None
+    """Address of the IIIF image server, put before each image name."""
+    base_uri: str | None = None
+    """Web address the manifests are published under."""
+    version: int = 3
+    """Version of the IIIF Presentation API to write, 2 or 3."""
+    language: str | None = None
+    """Language code of the texts in a version 3 manifest."""
+    pages: str | None = None
+    image: str | None = None
+    label: str | None = None
+    title: str | None = None
+    metadata: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
 class CollectionConfig:
     """One ``fn:collection`` URI and the documents it contains.
 
@@ -714,6 +742,33 @@ def _document_config(value: Any, config_path: Path) -> DocumentConfig | None:
     return DocumentConfig(
         source=config_path.parent / str(source) if source else None,
         lang=str(lang) if lang else None,
+    )
+
+
+def _iiif_config(value: Any, base_dir: Path) -> IiifConfig:
+    """``[iiif]``, with paths resolved against *base_dir*; the defaults without it."""
+    table = {} if value is None else value
+    if not isinstance(table, dict):
+        raise ValueError('opm.toml: [iiif] must be a table')
+    texts = {'image_base', 'base_uri', 'language', 'pages', 'image', 'label', 'title'}
+    unknown = sorted(set(table) - texts - {'source', 'output_dir', 'version', 'metadata'})
+    if unknown:
+        raise ValueError(f'opm.toml: [iiif] has unknown key(s): {", ".join(unknown)}')
+    for key in sorted(texts & set(table)):
+        if not isinstance(table[key], str):
+            raise ValueError(f'opm.toml: iiif.{key} must be a string')
+    version = table.get('version', IiifConfig.version)
+    if isinstance(version, bool) or version not in (2, 3):
+        raise ValueError(f'opm.toml: iiif.version must be 2 or 3, got {version!r}')
+    metadata = table.get('metadata', {})
+    if not isinstance(metadata, dict) or not all(isinstance(v, str) for v in metadata.values()):
+        raise ValueError('opm.toml: [iiif.metadata] must be a table of label = XPath expression')
+    return IiifConfig(
+        source=base_dir / str(table.get('source', 'data')),
+        output_dir=base_dir / str(table.get('output_dir', 'iiif')),
+        version=version,
+        metadata=dict(metadata),
+        **{key: table[key] or None for key in texts & set(table)},
     )
 
 
@@ -1065,6 +1120,8 @@ class ProjectConfig:
     own; a project entry with the same ``path`` replaces the profile's."""
     document: DocumentConfig | None = None
     """``[document]``: set when the project is an ``opm odd document`` site."""
+    iiif: IiifConfig = field(default_factory=IiifConfig)
+    """``[iiif]``: how ``opm iiif`` builds the manifests of the facsimiles."""
     index_max_chars: int = 1500
     """``[index] max_chars`` — split a section longer than this for ``opm index``."""
     index_min_chars: int = 40
@@ -1500,6 +1557,7 @@ def load_project_config(path: Path | None = None) -> ProjectConfig:
         chunking_runs=tuple(chunking_runs),
         pages=pages,
         document=_document_config(document_data, config_path),
+        iiif=_iiif_config(data.get('iiif'), config_path.parent),
         index_max_chars=int(index_data.get('max_chars', 1500)),
         index_min_chars=int(index_data.get('min_chars', 40)),
         index_overlap=int(index_data.get('overlap', 1)),

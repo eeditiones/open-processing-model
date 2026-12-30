@@ -101,6 +101,20 @@ site_name = "Shakespeare Plays"
 # same name works on chunk pages and on a whole-document page.
 logo = "icon.png"
 
+# `opm iiif` writes iiif/<document>/manifest.json, the list of page images the
+# facsimile viewer reads: one page per <pb facs="FFimg:…"/>, the prefix removed.
+# Run it again after changing a document. [transform.web] assets publishes them.
+[iiif]
+image_base = "https://apps.existsolutions.com/cantaloupe/iiif/2"
+# Where the manifests are published. Change it to the address of your own site.
+base_uri = "https://example.org/shakespeare/assets"
+# Language of the manifest's texts; version 3 marks every text with one.
+language = "en"
+label = "'Folio ' || @n"
+
+[iiif.metadata]
+Source = "'Bodleian First Folio, Arch. G c.7'"
+
 # One chunk per <pb/> milestone rather than per division: `tei_pb_chunks`
 # reconstructs the page as a synthetic tree, carrying the intervening <div>,
 # <sp> and <lg> structure across the page boundary. `view = "page"` matches the
