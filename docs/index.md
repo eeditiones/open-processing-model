@@ -63,7 +63,7 @@ description: opm converts TEI, JATS, Docbook or other XML languages to HTML, PDF
 
 <div class="opm-callout" markdown>
 
-<p class="opm-callout__lead">Each example above ships with <code>opm</code>. Pick the one closest to your material and start your own project from it.</p>
+<p class="opm-callout__lead">Each example above ships with <code>opm</code>. Pick the one closest to your material and start your own project from it — or open it in <a href="https://studio.e-editiones.org/">OPM Studio</a> and explore it right in your browser.</p>
 
 ```bash
 opm init my-edition --example escher
@@ -105,6 +105,10 @@ Describe in an ODD file how each element should look, transform single documents
 
 ## Next steps
 
+- Want to try before you install?
+  [OPM Studio](https://studio.e-editiones.org/) runs `opm` entirely in your
+  browser: edit the rules (the ODD) and your XML side by side and watch the
+  output change as you type. Nothing is uploaded to a server.
 - New here? Start with [Installation](getting-started/installation.md) and the
   [Quickstart](getting-started/quickstart.md), or follow one of the tutorials:
   [Convert XML to HTML](tutorials/tei-to-html.md),
