@@ -1,3 +1,7 @@
+---
+description: For HTML and Markdown opm places the footnotes itself, while Typst, EPUB, Word and print CSS handle them on their own.
+---
+
 # Footnotes
 
 For most output formats, footnotes are handled by the target: Typst, LaTeX,

@@ -1,3 +1,7 @@
+---
+description: Generate full documentation for an ODD as a website or a single document.
+---
+
 # ODD documentation
 
 While OPM obviously focuses on the processing model parts of the ODD, the specification was initially created for a different purpose: to formally describe a TEI customization, i.e.

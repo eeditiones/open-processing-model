@@ -1,3 +1,7 @@
+---
+description: Profiles switch on ready-made building blocks for a digital edition, such as search, registers of people and places, or a facsimile viewer.
+---
+
 # Profiles
 
 Many digital editions need the same building blocks: a search box, links to

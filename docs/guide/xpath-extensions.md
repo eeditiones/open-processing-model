@@ -1,3 +1,7 @@
+---
+description: Your own Python functions can be called from ODD predicates and parameters through the tp namespace.
+---
+
 # Extension modules
 
 ODD predicates and parameters are XPath 3.1 expressions. You can extend them with

@@ -1,3 +1,7 @@
+---
+description: opm copies the stylesheets, fonts, images and scripts your pages need into the output, next to the HTML.
+---
+
 # Assets
 
 A web page rarely consists of HTML alone. Your template will usually need a

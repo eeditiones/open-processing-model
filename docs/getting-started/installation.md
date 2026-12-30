@@ -1,3 +1,7 @@
+---
+description: opm installs with pip or uv and requires Python 3.12 or later.
+---
+
 # Installation
 
 The minimum supported Python version is **3.12**.

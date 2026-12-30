@@ -1,3 +1,7 @@
+---
+description: opm pre-renders documents into the sections pb-view would show, so TEI Publisher serves ready-made files instead of transforming XML on the fly.
+---
+
 # Integration with TEI Publisher
 
 [TEI Publisher](https://tei-publisher.org) normally turns XML into HTML at the moment a reader opens a page.

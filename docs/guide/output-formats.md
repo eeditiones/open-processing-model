@@ -1,3 +1,7 @@
+---
+description: opm writes HTML, PDF, EPUB, Word, Markdown and Typst, and the output format is fixed when the ODD is compiled.
+---
+
 # Output formats
 
 `opm` can transform XML to a number of output formats. The format is chosen (at **compile**

@@ -1,3 +1,7 @@
+---
+description: opm chunk turns a whole collection of XML documents into the pages of a static website, splitting large texts at page boundaries or per division.
+---
+
 # Chunking
 
 While `opm transform` transforms a single input to a single output, `opm chunk` operates on a whole collection of XML files.
