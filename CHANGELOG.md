@@ -16,6 +16,60 @@ All notable changes to this project are documented here. The format follows
 - `[[transform.odd_rules]]`: choose the ODD per document, by an XPath test on the document (`when`), a glob on its path (`path`), or both. `[[transform.<type>.odd_rules]]` does it for one output type; `opm transform`, `opm chunk` and `opm index` all follow the rules, and a `[[chunking]]` run may set `odd_rules` of its own
 - LaTeX output mode (`-t latex`, `[transform.latex]`), written to be read and edited: standard LaTeX commands, indented environments, Unicode left as it is. ODD renditions become one macro per element (`\persName`), notes with their own `@n` marker go into a second footnote series (bigfoot), and `-o out.pdf` or `--preview` typeset it with `lualatex`, or with `tectonic` or `xelatex` (`[transform.latex] engine`). Whitespace with a line break between two elements (`</note>⏎<hi>`) stays a space instead of being dropped as pretty-print padding, and a note's marker sits on the word before it
 - `opm update` brings the files `opm init` copied up to date with a newer opm: untouched files are replaced, files changed on both sides get an `.opm-new` copy beside them, and profiles whose version changed are listed. `opm init` records what it wrote in `.opm/init.json`
+- `opm templates list` and `opm templates show <name>` (`--header`, `--path`) list or display the default templates of opm without copying them into the project (`opm/layout.html.tpl`, `opm/defaults.toml`, `opm/opm-layout.css`, profile templates).
+- `doc()` opens any XML file in the project directory the first time an expression asks for it, without listing it under `[transform] documents`; `[transform] document_roots` adds further directories. A master file can reach its chapters through `doc(@href)` on each `xi:include`, each chapter keeping its own tree (and its own `xml:id`s)
+- EPUB footnotes link back to the place that cites them (`role="doc-backlink"`): the note's number, or a trailing ↩ for a note without one. Readers that show notes at the end of the chapter instead of as popups (Adobe Digital Editions and others) otherwise offer no way back
+
+### Changed
+
+- The `note` behaviour shows its `label` exactly as the ODD passes it, as `pmf:note` in tei-publisher-lib does. opm no longer formats lemma ranges itself (`a-` … `-a`, `a-a` on the footnote, the `place="start"` convention, `data-range`): ODDs that want those markers write them, as the monograph example now does. The packaged `teipublisher.odd` drops its lemma-range `anchor` model and matches upstream again
+- The stylesheet compiled from an ODD (CSS and Typst) carries only the renditions of models the output mode can reach: not those of a `modelSequence` or `modelGrp` whose `@output` excludes the mode, nor those after a model without a predicate
+
+### Fixed
+
+- LaTeX to PDF with `lualatex` or `xelatex` reruns until the `.aux` and `.toc` files settle (at most four runs), so a table of contents several pages long no longer gives page numbers that are a page or two short
+- A path returning mixed content (`dateline/node()`) keeps its text nodes in document order; they used to sort after every element, so a `pb:template` parameter like `[[dateline]]` came out scrambled
+- `opm chunk` parses the `[transform] documents` and `[[transform.collections]]` once per build instead of once per document chunked, and XPath evaluation no longer re-checks every one of them for each expression. A project with a few hundred collection documents built in 11 minutes before and in under a minute now, with the same output
+- `opm chunk --run` keeps the project's own landing page (a `[[pages]]` entry at `index.html`) instead of overwriting it with the generated collection index
+- `doc()` and `doc-available()` accept a node, as XPath requires: `doc(@href)` failed with `XPTY0004` (elementpath does not atomize the argument)
+- EPUB chapter titles in the table of contents: a page number or note marker at the start of a chapter no longer hides the heading after it ("Untitled")
+- EPUB: only the heading at the very top of a chapter file loses its top margin; the baseline stylesheet took it from every heading that opens a division, so section titles sat close against the text before them
+
+## [0.11.2] - 2026-12-30
+
+### Changed
+
+- The TEI sample `opm init` writes is now a short exchange of (invented) letters with inline markup: names of persons and places, a deletion and an addition, and an abbreviation with its expansion
+
+### Fixed
+
+- ODD class members are expanded in declaration order, not A–Z: a `classRef/@expand` of `sequence…` in a compiled schema now lists members as declared (as the TEI Stylesheets do), so e.g. `decoDesc` after `objectDesc` in `physDesc` validates instead of being rejected
+
+## [0.11.1] - 2026-12-16
+
+### Added
+
+- `opm.schema.json`, a JSON Schema for `opm.toml`, shipped in the package so editors can check and complete the configuration
+- `iiif` profile: `type = "image"` lets `pb-facsimile` show plain image files (PNG, JPEG) instead of images from a IIIF server; a relative or empty `base_uri` then points to the output's `assets/` folder
+
+### Changed
+
+- Escher example: line positions on the facsimile come from each letter's own `<facsimile>`, replacing the Python extension and the separate mapping files
+
+### Fixed
+
+- Escher example: a plain web transform no longer shows an empty facsimile viewer; the viewer is on in the diplomatic chunking run only
+- `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
+- `teipublisher.odd`: `<facsimile>` is left out of the output, and `pb-facs-link` no longer gets a garbled `facs` attribute
+- Chapbook theme: footnote references are styled properly
+- Markdown, Typst and DOCX keep the space between two inline elements on separate lines (`<hi>Collegen</hi>⏎  <persName>…`), which they used to drop, running the words together
+
+## [0.11.0] - 2026-12-04
+
+Page templates now use jinks, the templating language of TEI Publisher, instead of Jinja, so templates can be shared between both. Reusable functionality such as IIIF facsimiles, edition navigation, register pages and Pagefind search comes as profiles, which `opm init` can add to a project. Chunking can produce additional pages beside the document pages, and the packaged layout and designs have been rebuilt on a common set of design tokens.
+
+### Added
+
 - Design tokens in `opm-layout.css` (`--opm-surface`, `--opm-font-display`, `--opm-color-accent-soft`, `--opm-radius`, `--opm-shadow`, …) with a default "rubric" palette and an opt-in dark scheme (`theme.color_scheme = "auto"` or `"dark"`)
 - Collection index redesigned: masthead with `site_name`, `description` and counts, a filter box, list/grid views and a length bar per document; its words are under `theme.index`
 - `theme.index.hero` (`image`, `position`, `text`) and `--opm-masthead-image` / `-position` / `-overlay` / `-min-height` / `-color*`: a picture behind the index masthead with a scrim for light or dark text
@@ -28,13 +82,9 @@ All notable changes to this project are documented here. The format follows
 - Every `[[chunking]]` run may read its own `input`, with its own `document_name`, ODD and template: several collections published side by side
 - A `[[pages]]` entry with `path = "index.html"` replaces the generated collection index: the site's own landing page
 - Template expressions can read the project's documents and `[[transform.collections]]` with `doc()` and `collection()`
-- `opm templates list` and `opm templates show <name>` (`--header`, `--path`) list or display the default templates of opm without copying them into the project (`opm/layout.html.tpl`, `opm/defaults.toml`, `opm/opm-layout.css`, profile templates).
-- `doc()` opens any XML file in the project directory the first time an expression asks for it, without listing it under `[transform] documents`; `[transform] document_roots` adds further directories. A master file can reach its chapters through `doc(@href)` on each `xi:include`, each chapter keeping its own tree (and its own `xml:id`s)
-- EPUB footnotes link back to the place that cites them (`role="doc-backlink"`): the note's number, or a trailing ↩ for a note without one. Readers that show notes at the end of the chapter instead of as popups (Adobe Digital Editions and others) otherwise offer no way back
 
 ### Changed
 
-- The `note` behaviour shows its `label` exactly as the ODD passes it, as `pmf:note` in tei-publisher-lib does. opm no longer formats lemma ranges itself (`a-` … `-a`, `a-a` on the footnote, the `place="start"` convention, `data-range`): ODDs that want those markers write them, as the monograph example now does. The packaged `teipublisher.odd` drops its lemma-range `anchor` model and matches upstream again
 - A `/` in the value of `[chunking] document_name` now nests the document directory; it used to be replaced by `-`
 - `opm/base.html.tpl` writes `<pb-page>` only on pages built with web components; elsewhere it was an inert wrapper
 - Theme stylesheets are named `opm-theme-<name>.css`: `opm-theme-chapbook.css`, `opm-theme-handbook.css`, `opm-theme-journal.css`, which `opm init` copies beside the template of the same name. The monograph and Escher examples' design is the theme `opm-theme-paper.css` (formerly their `chapbook.css`)
@@ -44,25 +94,14 @@ All notable changes to this project are documented here. The format follows
 - The monograph and Escher design ("Der Römerbrief") hands its palette to the tokens and switches to dark through `theme.color_scheme` instead of its own `data-theme`; the docbook, monograph and Escher examples set `color_scheme = "auto"`
 - The Serafin example uses the packaged collection index (its parchment as the masthead picture) instead of its own, and its wordmark through `context.logo` instead of a logo override; `letter.css` is built on the design tokens
 - Shakespeare's facsimile column moved to its own `facsimile.css`, so its `chapbook.css` is the scaffold's again; the jats example's `journal.*` are the scaffold's
-- The stylesheet compiled from an ODD (CSS and Typst) carries only the renditions of models the output mode can reach: not those of a `modelSequence` or `modelGrp` whose `@output` excludes the mode, nor those after a model without a predicate
 
 ### Fixed
 
-- ODD class members are expanded in declaration order, not A–Z: a `classRef/@expand` of `sequence…` in a compiled schema now lists members as declared (as the TEI Stylesheets do), so e.g. `decoDesc` after `objectDesc` in `physDesc` validates instead of being rejected
-- Escher example: a plain web transform no longer shows an empty facsimile viewer; the viewer is on in the diplomatic chunking run only
-- `opm.navigation.tei_div_chunks`: if a document has no `div`, take the entire body content
-- LaTeX to PDF with `lualatex` or `xelatex` reruns until the `.aux` and `.toc` files settle (at most four runs), so a table of contents several pages long no longer gives page numbers that are a page or two short
-- A path returning mixed content (`dateline/node()`) keeps its text nodes in document order; they used to sort after every element, so a `pb:template` parameter like `[[dateline]]` came out scrambled
-- `opm chunk` parses the `[transform] documents` and `[[transform.collections]]` once per build instead of once per document chunked, and XPath evaluation no longer re-checks every one of them for each expression. A project with a few hundred collection documents built in 11 minutes before and in under a minute now, with the same output
 - Menubar: the title beside a `context.logo` image is centred on it, no longer lifted to the top of the row (the logo link aligned its contents by baseline)
-- `opm chunk --run` keeps the project's own landing page (a `[[pages]]` entry at `index.html`) instead of overwriting it with the generated collection index
 - iiif profile: `pb-facsimile` stayed empty when the page's `<pb-facs-link>` elements subscribe to "transcription" (as `teipublisher.odd`'s pb-facsimile model writes them): it did not emit on that channel, so the links did not wait for it and announced their images before it listened. It now emits on "transcription", like `pb-tify`
 - Breadcrumbs no longer inherit the toolbar's wide gap between items, and wrap even where an ODD stylesheet sets them `nowrap`
 - Focus rings in a coloured menubar take its text colour
 - The journal line in the journal masthead shows in the accent colour again
-- `doc()` and `doc-available()` accept a node, as XPath requires: `doc(@href)` failed with `XPTY0004` (elementpath does not atomize the argument)
-- EPUB chapter titles in the table of contents: a page number or note marker at the start of a chapter no longer hides the heading after it ("Untitled")
-- EPUB: only the heading at the very top of a chapter file loses its top margin; the baseline stylesheet took it from every heading that opens a division, so section titles sat close against the text before them
 
 ## [0.10.0] - 2026-10-29
 
@@ -112,6 +151,9 @@ signals that the CLI and `opm.toml` surface may still change before 1.0.
 - `opm.toml` project configuration for templates, CSS, XPath extensions,
   chunking rules, and Python path additions.
 
-[Unreleased]: https://github.com/eeditiones/open-processing-model/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/eeditiones/open-processing-model/compare/v0.11.2...HEAD
+[0.11.2]: https://github.com/eeditiones/open-processing-model/compare/v0.11.1...v0.11.2
+[0.11.1]: https://github.com/eeditiones/open-processing-model/compare/v0.11.0...v0.11.1
+[0.11.0]: https://github.com/eeditiones/open-processing-model/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/eeditiones/open-processing-model/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/eeditiones/open-processing-model/releases/tag/v0.9.0
