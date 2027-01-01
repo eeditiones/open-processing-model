@@ -22,6 +22,7 @@ from typing import Any, Sequence
 
 from lxml import etree
 
+from opm.assets import resolve_image_sources
 from opm.config import ChunkingConfig
 from opm.navigation import load_selector
 from opm.resources import packaged_epub_css
@@ -619,32 +620,6 @@ def _image_media_type(path: str) -> str:
     return guessed or 'application/octet-stream'
 
 
-def _resolve_image_sources(
-    hrefs: Sequence[str],
-    base_dir: Path | None,
-) -> dict[str, Path]:
-    """Map each ``img/@src`` to a file on disk, dropping the ones that are missing.
-
-    Looked up next to the source document and in a sibling ``images/``
-    directory, the layout TEI Publisher uses. Unresolved images are left out of
-    the manifest entirely — an OPF item without a file makes the EPUB invalid.
-    """
-    resolved: dict[str, Path] = {}
-    for href in hrefs:
-        candidate = Path(href)
-        if candidate.is_absolute():
-            if candidate.is_file():
-                resolved[href] = candidate
-            continue
-        if base_dir is None:
-            continue
-        for path in (base_dir / href, base_dir / 'images' / href):
-            if path.is_file():
-                resolved[href] = path
-                break
-    return resolved
-
-
 def _collect_img_srcs(*docs: etree._Element) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []
@@ -937,7 +912,7 @@ def build_epub(
     if cover_image and cover_image not in referenced:
         referenced = list(referenced) + [cover_image]
     base_dir = input_path.parent if input_path is not None else None
-    images = _resolve_image_sources(referenced, base_dir)
+    images = resolve_image_sources(referenced, base_dir)
     image_hrefs = list(images)
 
     font_names = [p.name for p in fonts if p.is_file()]

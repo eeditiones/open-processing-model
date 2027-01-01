@@ -11,12 +11,11 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, asdict
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any, Callable
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
 if TYPE_CHECKING:
     from opm.project import Project
@@ -24,9 +23,8 @@ if TYPE_CHECKING:
 from lxml import etree
 from lxml import html as lxml_html
 
-from opm.assets import ASSETS_DIR, asset_styles, copy_assets, resolve_assets
+from opm.assets import ASSETS_DIR, asset_styles, copy_assets, copy_referenced_images, resolve_assets
 from opm.config import ChunkingConfig, FragmentConfig, ProjectConfig
-from opm.epub import _resolve_image_sources
 from opm.navigation import load_selector
 from opm.runtime import source_map
 from opm.runtime.context import RunState
@@ -377,37 +375,11 @@ class ChunkProcessor:
     def copy_referenced_images(self, html: str) -> None:
         """Copy the local images *html* references into `output_dir`.
 
-        An ``img/@src`` is written relative to the source document, and the
-        chunk pages sit flat in the output directory, so each image goes to the
-        same relative path there.  Files are looked up the way EPUB output does:
-        next to the source document, then in a sibling ``images/`` directory.
-        Remote and root-relative URLs are left alone, as are paths that would
-        land outside the output directory and images that cannot be found.
+        See [`copy_referenced_images`][opm.assets.copy_referenced_images]; the
+        hrefs handled so far are kept for the whole run, so an image referenced
+        by several chunks is looked up and copied once.
         """
-        if self.source_dir is None or not html or '<img' not in html:
-            return
-        try:
-            root = lxml_html.fromstring(f'<div>{html}</div>')
-        except (etree.ParserError, ValueError):
-            return
-        out_root = self.output_dir.resolve()
-        for img in root.iter('img'):
-            src = img.get('src') or ''
-            parts = urlsplit(src)
-            if not parts.path or parts.scheme or parts.netloc or src.startswith('/'):
-                continue
-            href = unquote(parts.path)
-            if href in self._copied_images:
-                continue
-            self._copied_images.add(href)
-            source = _resolve_image_sources([href], self.source_dir).get(href)
-            if source is None:
-                continue
-            target = (self.output_dir / href).resolve()
-            if not target.is_relative_to(out_root) or target == source.resolve():
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
+        copy_referenced_images(html, self.source_dir, self.output_dir, self._copied_images)
 
     def entry_file(self) -> str:
         """Return the filename of this document's first chunk (its entry point).

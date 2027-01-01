@@ -195,6 +195,53 @@ def test_transform_output_copies_web_assets(tmp_path: Path, monkeypatch) -> None
     assert (out.parent / 'assets' / 'paper.jpg').is_file()
 
 
+def _project_with_referenced_images(tmp_path: Path) -> Path:
+    """A project whose document references images beside it and in images/."""
+    (tmp_path / 'tiny.odd').write_text(
+        '<?xml version="1.0"?>\n'
+        '<TEI xmlns="http://www.tei-c.org/ns/1.0">'
+        '<teiHeader><fileDesc><titleStmt><title>t</title></titleStmt>'
+        '<publicationStmt><p>p</p></publicationStmt>'
+        '<sourceDesc><p>s</p></sourceDesc></fileDesc></teiHeader>'
+        '<text><body>'
+        '<schemaSpec ident="teipublisher" ns="">'
+        '<elementSpec ident="doc"><model behaviour="document"/></elementSpec>'
+        '<elementSpec ident="p"><model behaviour="paragraph"/></elementSpec>'
+        '<elementSpec ident="graphic"><model behaviour="graphic">'
+        '<param name="url" value="@url"/>'
+        '</model></elementSpec>'
+        '</schemaSpec>'
+        '</body></text></TEI>',
+        encoding='utf-8',
+    )
+    (tmp_path / 'opm.toml').write_text('[transform.web]\nodd = "tiny.odd"\n', encoding='utf-8')
+    (tmp_path / 'pic.png').write_bytes(b'\x89PNG')
+    (tmp_path / 'images').mkdir()
+    (tmp_path / 'images' / 'fallback.png').write_bytes(b'fallback')
+    xml = tmp_path / 'in.xml'
+    xml.write_text(
+        '<doc><p>content</p><graphic url="pic.png"/>'
+        '<graphic url="fallback.png"/><graphic url="missing.png"/></doc>',
+        encoding='utf-8',
+    )
+    return xml
+
+
+def test_transform_output_copies_referenced_images(tmp_path: Path, monkeypatch) -> None:
+    """Images the document references are copied beside the output, as `opm chunk` does."""
+    xml = _project_with_referenced_images(tmp_path)
+    out = tmp_path / 'site' / 'out.html'
+    out.parent.mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    rc = main(['transform', str(xml), '-c', 'opm.toml', '--output', str(out)])
+    assert rc == 0
+    assert '<img' in out.read_text(encoding='utf-8')
+    assert (out.parent / 'pic.png').read_bytes() == b'\x89PNG'
+    assert (out.parent / 'fallback.png').read_bytes() == b'fallback'
+    assert not (out.parent / 'missing.png').exists()
+
+
 def test_transform_preview_puts_web_assets_beside_the_page(tmp_path: Path, monkeypatch) -> None:
     xml = _project_with_web_assets(tmp_path)
     monkeypatch.chdir(tmp_path)
