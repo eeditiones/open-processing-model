@@ -50,7 +50,7 @@ from opm.project import (
     is_multi_document,
     runs_ignoring_source,
 )
-from opm.assets import copy_assets
+from opm.assets import copy_assets, copy_referenced_images
 from opm.transform import load_transform_module, template_assets
 from opm.runtime.xpath_diagnostics import XPathErrorLog, collect_xpath_errors
 
@@ -1119,6 +1119,9 @@ def transform_cmd(
             else:
                 output.write_text(out, encoding='utf-8')
                 copy_assets(project.root, assets, output.parent)
+                # Images the document itself references, as `opm chunk` copies
+                # them: next to the output, at the path the HTML points to.
+                copy_referenced_images(out, input_xml.resolve().parent, output.parent)
         elif view:
             # Typst has already opened the PDF; nothing goes to stdout.
             pass
