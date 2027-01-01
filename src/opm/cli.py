@@ -15,6 +15,7 @@ import shutil
 import sys
 import tempfile
 import webbrowser
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, Any, Callable, NoReturn, Optional, TYPE_CHECKING
 
@@ -55,7 +56,7 @@ from opm.project import (
     runs_ignoring_source,
     select_runs,
 )
-from opm.assets import copy_assets, copy_referenced_images
+from opm.assets import copy_assets, copy_images
 from opm.transform import load_transform_module, template_assets
 from opm.runtime.xpath_diagnostics import XPathErrorLog, collect_xpath_errors
 
@@ -669,13 +670,13 @@ def _load_project(path: Path | None) -> Project:
 
 def _preview_output(
     out: str | bytes, mode: OutputMode, assets: tuple[Path, ...] = (),
-    source_dir: Path | None = None,
+    source_dir: Path | None = None, images: Sequence[str] = (),
 ) -> None:
     """Show *out* the way ``--preview`` does for *mode* (see ``OutputMode.preview``).
 
     *assets* are copied beside a browser preview, where its template links them,
-    and so are the images the page references, found relative to *source_dir*,
-    the directory of the source document.
+    and so are the images the run emitted (*images*, found relative to
+    *source_dir*, the directory of the source document).
     """
     if mode.preview == 'app':
         label = mode.name.upper()
@@ -689,7 +690,7 @@ def _preview_output(
         return
     text = out.decode('utf-8') if isinstance(out, bytes) else out
     if mode.preview == 'browser':
-        _preview_html_in_browser(text, assets, source_dir)
+        _preview_html_in_browser(text, assets, source_dir, images)
     elif mode.preview == 'markdown':
         _preview_markdown_terminal(text)
     elif mode.preview == 'json':
@@ -749,11 +750,12 @@ def _pdf_request(
 
 def _preview_html_in_browser(
     html: str, assets: tuple[Path, ...] = (), source_dir: Path | None = None,
+    images: Sequence[str] = (),
 ) -> None:
     # A directory of its own, so the page finds its assets and images beside it.
     directory = Path(tempfile.mkdtemp(prefix='opm-preview-'))
     copy_assets(Path.cwd(), assets, directory)
-    copy_referenced_images(html, source_dir, directory)
+    copy_images(images, source_dir, directory)
     path = directory / 'index.html'
     path.write_text(html, encoding='utf-8')
     webbrowser.open(path.as_uri())
@@ -1224,6 +1226,7 @@ def transform_cmd(
             # Fail before transforming rather than after.
             _pdf_compiler(mode.compiler, project.config)[1]()
         with collect_xpath_errors() as xpath_log:
+            images: list[str] = []
             out = project.transform(
                 input_xml,
                 mode=effective_type,
@@ -1233,6 +1236,7 @@ def transform_cmd(
                 parameters=_parameters_from_cli(param or None),
                 webcomponents=webcomponents,
                 template=template,
+                images=images,
             )
         if pdf:
             # Image paths in the output are the XML's own, relative to its directory.
@@ -1247,14 +1251,15 @@ def transform_cmd(
             else:
                 output.write_text(out, encoding='utf-8')
                 copy_assets(project.root, assets, output.parent)
-                # Images the document itself references, as `opm chunk` copies
-                # them: next to the output, at the path the HTML points to.
-                copy_referenced_images(out, input_xml.resolve().parent, output.parent)
+                # Images the run emitted, as `opm chunk` copies them: next to
+                # the output, at the path the output points to. Collected from
+                # the run itself, so markdown and typst output is covered too.
+                copy_images(images, input_xml.resolve().parent, output.parent)
         elif view:
             # The compiler has already opened the PDF; nothing goes to stdout.
             pass
         elif preview:
-            _preview_output(out, mode, assets, input_xml.resolve().parent)
+            _preview_output(out, mode, assets, input_xml.resolve().parent, images)
         elif isinstance(out, bytes):
             sys.stdout.buffer.write(out)
         else:

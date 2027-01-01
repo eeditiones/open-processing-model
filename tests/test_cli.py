@@ -195,7 +195,9 @@ def test_transform_output_copies_web_assets(tmp_path: Path, monkeypatch) -> None
     assert (out.parent / 'assets' / 'paper.jpg').is_file()
 
 
-def _project_with_referenced_images(tmp_path: Path) -> Path:
+def _project_with_referenced_images(
+    tmp_path: Path, toml: str = '[transform.web]\nodd = "tiny.odd"\n',
+) -> Path:
     """A project whose document references images beside it and in images/."""
     (tmp_path / 'tiny.odd').write_text(
         '<?xml version="1.0"?>\n'
@@ -214,7 +216,7 @@ def _project_with_referenced_images(tmp_path: Path) -> Path:
         '</body></text></TEI>',
         encoding='utf-8',
     )
-    (tmp_path / 'opm.toml').write_text('[transform.web]\nodd = "tiny.odd"\n', encoding='utf-8')
+    (tmp_path / 'opm.toml').write_text(toml, encoding='utf-8')
     (tmp_path / 'pic.png').write_bytes(b'\x89PNG')
     (tmp_path / 'images').mkdir()
     (tmp_path / 'images' / 'fallback.png').write_bytes(b'fallback')
@@ -237,6 +239,36 @@ def test_transform_output_copies_referenced_images(tmp_path: Path, monkeypatch) 
     rc = main(['transform', str(xml), '-c', 'opm.toml', '--output', str(out)])
     assert rc == 0
     assert '<img' in out.read_text(encoding='utf-8')
+    assert (out.parent / 'pic.png').read_bytes() == b'\x89PNG'
+    assert (out.parent / 'fallback.png').read_bytes() == b'fallback'
+    assert not (out.parent / 'missing.png').exists()
+
+
+def test_transform_markdown_output_copies_referenced_images(tmp_path: Path, monkeypatch) -> None:
+    """Markdown output references images too; the run's own collection covers it."""
+    xml = _project_with_referenced_images(tmp_path, '[transform]\nodd = "tiny.odd"\n')
+    out = tmp_path / 'site' / 'out.md'
+    out.parent.mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    rc = main(['transform', str(xml), '-c', 'opm.toml', '-t', 'markdown', '--output', str(out)])
+    assert rc == 0
+    assert '![](pic.png)' in out.read_text(encoding='utf-8')
+    assert (out.parent / 'pic.png').read_bytes() == b'\x89PNG'
+    assert (out.parent / 'fallback.png').read_bytes() == b'fallback'
+    assert not (out.parent / 'missing.png').exists()
+
+
+def test_transform_typst_output_copies_referenced_images(tmp_path: Path, monkeypatch) -> None:
+    """Typst output references images too; the run's own collection covers it."""
+    xml = _project_with_referenced_images(tmp_path, '[transform]\nodd = "tiny.odd"\n')
+    out = tmp_path / 'site' / 'out.typ'
+    out.parent.mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    rc = main(['transform', str(xml), '-c', 'opm.toml', '-t', 'typst', '--output', str(out)])
+    assert rc == 0
+    assert 'image("pic.png")' in out.read_text(encoding='utf-8')
     assert (out.parent / 'pic.png').read_bytes() == b'\x89PNG'
     assert (out.parent / 'fallback.png').read_bytes() == b'fallback'
     assert not (out.parent / 'missing.png').exists()
