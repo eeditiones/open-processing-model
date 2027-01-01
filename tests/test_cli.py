@@ -242,6 +242,19 @@ def test_transform_output_copies_referenced_images(tmp_path: Path, monkeypatch) 
     assert not (out.parent / 'missing.png').exists()
 
 
+def test_transform_preview_puts_referenced_images_beside_the_page(tmp_path: Path, monkeypatch) -> None:
+    xml = _project_with_referenced_images(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    opened: list[str] = []
+    monkeypatch.setattr(cli.webbrowser, 'open', opened.append)
+
+    rc = main(['transform', str(xml), '-c', 'opm.toml', '--preview'])
+    assert rc == 0
+    page = Path(urlsplit(opened[0]).path)
+    assert (page.parent / 'pic.png').read_bytes() == b'\x89PNG'
+    assert (page.parent / 'fallback.png').read_bytes() == b'fallback'
+
+
 def test_transform_preview_puts_web_assets_beside_the_page(tmp_path: Path, monkeypatch) -> None:
     xml = _project_with_web_assets(tmp_path)
     monkeypatch.chdir(tmp_path)

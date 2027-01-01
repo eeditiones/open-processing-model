@@ -669,10 +669,13 @@ def _load_project(path: Path | None) -> Project:
 
 def _preview_output(
     out: str | bytes, mode: OutputMode, assets: tuple[Path, ...] = (),
+    source_dir: Path | None = None,
 ) -> None:
     """Show *out* the way ``--preview`` does for *mode* (see ``OutputMode.preview``).
 
-    *assets* are copied beside a browser preview, where its template links them.
+    *assets* are copied beside a browser preview, where its template links them,
+    and so are the images the page references, found relative to *source_dir*,
+    the directory of the source document.
     """
     if mode.preview == 'app':
         label = mode.name.upper()
@@ -686,7 +689,7 @@ def _preview_output(
         return
     text = out.decode('utf-8') if isinstance(out, bytes) else out
     if mode.preview == 'browser':
-        _preview_html_in_browser(text, assets)
+        _preview_html_in_browser(text, assets, source_dir)
     elif mode.preview == 'markdown':
         _preview_markdown_terminal(text)
     elif mode.preview == 'json':
@@ -744,23 +747,15 @@ def _pdf_request(
     return False, False
 
 
-def _preview_html_in_browser(html: str, assets: tuple[Path, ...] = ()) -> None:
-    if assets:
-        # A directory of its own, so the page finds assets/ beside it.
-        directory = Path(tempfile.mkdtemp(prefix='opm-preview-'))
-        copy_assets(Path.cwd(), assets, directory)
-        path = directory / 'index.html'
-        path.write_text(html, encoding='utf-8')
-    else:
-        with tempfile.NamedTemporaryFile(
-            mode='w',
-            encoding='utf-8',
-            suffix='.html',
-            delete=False,
-            prefix='opm-preview-',
-        ) as f:
-            f.write(html)
-            path = Path(f.name)
+def _preview_html_in_browser(
+    html: str, assets: tuple[Path, ...] = (), source_dir: Path | None = None,
+) -> None:
+    # A directory of its own, so the page finds its assets and images beside it.
+    directory = Path(tempfile.mkdtemp(prefix='opm-preview-'))
+    copy_assets(Path.cwd(), assets, directory)
+    copy_referenced_images(html, source_dir, directory)
+    path = directory / 'index.html'
+    path.write_text(html, encoding='utf-8')
     webbrowser.open(path.as_uri())
 
 
@@ -1259,7 +1254,7 @@ def transform_cmd(
             # The compiler has already opened the PDF; nothing goes to stdout.
             pass
         elif preview:
-            _preview_output(out, mode, assets)
+            _preview_output(out, mode, assets, input_xml.resolve().parent)
         elif isinstance(out, bytes):
             sys.stdout.buffer.write(out)
         else:
