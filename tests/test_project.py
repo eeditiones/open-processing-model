@@ -158,6 +158,51 @@ def test_transform_accepts_an_element_not_read_from_a_file(tmp_path: Path) -> No
     assert 'first chunk has' not in out
 
 
+def test_transform_collects_the_image_urls_it_emits(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    _odd(tmp_path / 'tiny.odd', _MODELS + (
+        '<elementSpec ident="graphic"><model behaviour="graphic">'
+        '<param name="url" value="@url"/>'
+        '</model></elementSpec>'
+    ))
+    xml = tmp_path / 'doc.xml'
+    xml.write_text(
+        '<doc><text><body><div type="chunk" xml:id="a"><p>See '
+        '<graphic url="a.png"/> and <graphic url="figs/b.png"/> '
+        'and <graphic url="a.png"/> again.</p></div></body></text></doc>',
+        encoding='utf-8',
+    )
+
+    images: list[str] = []
+    out = project.transform(xml, images=images)
+
+    # Each url once, in order of first use, as the output writes it.
+    assert images == ['a.png', 'figs/b.png']
+    assert 'src="a.png"' in out
+
+
+def test_transform_records_an_element_url_by_its_xlink_href(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    _odd(tmp_path / 'tiny.odd', _MODELS + (
+        '<elementSpec ident="graphic"><model behaviour="graphic">'
+        '<param name="url" value="."/>'
+        '</model></elementSpec>'
+    ))
+    xml = tmp_path / 'doc.xml'
+    xml.write_text(
+        '<doc xmlns:xlink="http://www.w3.org/1999/xlink"><text><body>'
+        '<div type="chunk" xml:id="a"><p><graphic xlink:href="c.png"/></p></div>'
+        '</body></text></doc>',
+        encoding='utf-8',
+    )
+
+    images: list[str] = []
+    out = project.transform(xml, images=images)
+
+    assert images == ['c.png']
+    assert 'src="c.png"' in out
+
+
 def test_modules_and_registers_are_loaded_once(tmp_path: Path, monkeypatch) -> None:
     import opm.project
 

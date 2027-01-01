@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 #: Options of a generated ``transform()`` that configure the run rather than
 #: being ``$parameters``. ``input_path`` is both: models may read it too.
 RUN_OPTIONS = frozenset(
-    {'webcomponents', 'docx_template', 'metadata', 'footnote_order'}
+    {'webcomponents', 'docx_template', 'metadata', 'footnote_order', 'images'}
 )
 
 
@@ -222,10 +222,15 @@ def build_context(
     parameters = {k: v for k, v in opts.items() if k not in RUN_OPTIONS}
     metadata = opts.get('metadata')
     order = opts.get('footnote_order')
+    images = opts.get('images')
+    # Behaviours of the project's extension modules join the stock ones.
+    pmf = extended_output_functions(entry.output_functions(), env.extensions, entry.name)()
+    if isinstance(images, list):
+        from .output_functions import with_image_recording  # noqa: PLC0415
+        pmf = with_image_recording(pmf, images)
     return RenderContext(
         output=entry.name,
-        # Behaviours of the project's extension modules join the stock ones.
-        pmf=extended_output_functions(entry.output_functions(), env.extensions, entry.name)(),
+        pmf=pmf,
         parameters=parameters,
         xpath=env.for_odd(odd_namespaces).with_parameters(parameters),
         webcomponents=bool(opts.get('webcomponents')) and entry.webcomponents,
