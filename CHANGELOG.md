@@ -13,7 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- `opm transform -o` copies the images the document itself references (the `<img src>` of the generated HTML) next to the output file, at the relative path the HTML points to, looked up next to the source document and in a sibling `images/` directory — the same resolution `opm chunk` and EPUB output use. Before, only the template's `[transform.web] assets` were copied, so a transformed page kept references to images that were never written. The copying logic is now shared in `opm.assets.copy_referenced_images`
+- `opm transform -o` and `--preview` copy the images the document itself references (the `<img src>` of the generated HTML) next to the output file or the previewed page, at the relative path the HTML points to, looked up next to the source document and in a sibling `images/` directory — the same resolution `opm chunk` and EPUB output use. Before, only the template's `[transform.web] assets` were copied, so a transformed page kept references to images that were never written. The copying logic is now shared in `opm.assets.copy_referenced_images`
 
 ## [0.11.2] - 2026-12-30
 
