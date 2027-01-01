@@ -622,12 +622,35 @@ class ProcessingModelFunctions(ABC):
         return nodes
 
 
+def with_image_recording(pmf: ProcessingModelFunctions, images: list[str]) -> ProcessingModelFunctions:
+    """Wrap *pmf*'s ``graphic`` method so every image url a run emits lands in *images*.
+
+    The url arrives as the ODD model passed it — a string, or an element whose
+    xlink:href names the file — and is recorded as the output modes write it,
+    each once, in order of first use. Installed by
+    [`build_context`][opm.runtime.context.build_context] only when the caller
+    passed a list (see [`run_transform`][opm.transform.run_transform]'s *images*),
+    so runs that do not ask pay nothing.
+    """
+    original = pmf.graphic
+
+    def graphic(config, node, cls, content, url=None, **kwargs):
+        href = (url.get(XLINK_HREF) or '') if isinstance(url, etree._Element) else (str(url) if url else '')
+        if href and href not in images:
+            images.append(href)
+        return original(config, node, cls, content, url=url, **kwargs)
+
+    pmf.graphic = graphic
+    return pmf
+
+
 __all__ = [
     'ProcessingModelFunctions',
     'PMResult',
     'TEI_NS',
     'XML_ID',
     'XLINK_HREF',
+    'with_image_recording',
     'child_nodes',
     'normalize',
     'param_str',

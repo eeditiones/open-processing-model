@@ -463,6 +463,7 @@ def run_transform(
     footnote_order: str | Callable | None = None,
     xpath_env: XPathEnvironment | None = None,
     project: Any = None,
+    images: list[str] | None = None,
 ) -> str | bytes:
     """Run *mod* against *root* and return the serialized output.
 
@@ -503,6 +504,11 @@ def run_transform(
             [`inject_cached_footnotes`][opm.runtime.pm_runtime.inject_cached_footnotes].
         xpath_env: The XPath environment to evaluate in (see
             [`project_xpath_env`][opm.transform.project_xpath_env]); an empty one when omitted.
+        images: A list the run fills with the image urls its ``graphic``
+            behaviours emit, as written in the output — each once, in order of
+            first use. Callers that render the output themselves can resolve
+            the references without parsing it. ``None`` (the default) collects
+            nothing.
     """
     serialize = getattr(mod, 'serialize', _default_serialize)
 
@@ -539,6 +545,9 @@ def run_transform(
     metadata: dict = {}
     if mode.collects_metadata:
         transform_opts['metadata'] = metadata
+    if images is not None:
+        # The caller's list, filled with every image url the run emits.
+        transform_opts['images'] = images
 
     result = mod.transform(root, transform_opts or None, xpath_env=env)
 
@@ -625,6 +634,7 @@ def transform_node(
     footnote_order: str | Callable | None = None,
     xpath_env: XPathEnvironment | None = None,
     project: Any = None,
+    images: list[str] | None = None,
 ) -> str | bytes:
     """Load *script_path* as a transform module and apply it to *root*.
 
@@ -689,6 +699,7 @@ def transform_node(
         footnote_order=footnote_order,
         xpath_env=env,
         project=project,
+        images=images,
     )
 
 
@@ -703,6 +714,7 @@ def transform_file(
     template: Path | None = None,
     config: ProjectConfig | None = None,
     documents: tuple[dict[str, Any], dict[str, list]] | None = None,
+    images: list[str] | None = None,
 ) -> str | bytes:
     """Transform *xml_path* (or an XPath-selected element within it) with the project's settings.
 
@@ -728,6 +740,8 @@ def transform_file(
             When ``None``, ``opm.toml`` is loaded from the CWD.
         documents: A [`load_project_documents`][opm.transform.load_project_documents] result to reuse instead
             of parsing the registers again.
+        images: A list the run fills with the image urls it emits, as
+            [`run_transform`][opm.transform.run_transform] documents.
 
     Returns ``str`` for text output modes (HTML, Markdown, Typst) and ``bytes``
     for binary ones (DOCX, EPUB). To get a PDF, pass Typst output to
@@ -744,6 +758,7 @@ def transform_file(
         webcomponents=webcomponents,
         template=template,
         documents=documents,
+        images=images,
     )
 
 
@@ -760,6 +775,7 @@ def transform_with_config(
     template: Path | None = None,
     documents: tuple[dict[str, Any], dict[str, list]] | None = None,
     project: Any = None,
+    images: list[str] | None = None,
 ) -> str | bytes:
     """Transform the already parsed *root* with *config*'s settings.
 
@@ -804,6 +820,7 @@ def transform_with_config(
             if is_web and xpath is None else None
         ),
         project=project,
+        images=images,
     )
 
 

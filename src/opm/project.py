@@ -670,6 +670,7 @@ class Project:
         xpath_extensions: Sequence[str] | None = None,
         webcomponents: bool | None = None,
         template: Path | None = None,
+        images: list[str] | None = None,
     ) -> str | bytes:
         """Transform *source*, as ``opm transform`` does.
 
@@ -686,6 +687,8 @@ class Project:
                 configured ones.
             webcomponents: Enable web-component mode. ``None`` uses the config.
             template: The document template to use instead of the configured one.
+            images: A list the run fills with the image urls it emits, as
+                [`run_transform`][opm.transform.run_transform] documents.
 
         Returns:
             ``str`` for text output (HTML, Markdown, Typst, JSON) and ``bytes``
@@ -703,6 +706,7 @@ class Project:
             template=template,
             documents=self._documents(),
             project=self,
+            images=images,
         )
 
     # ── chunking ─────────────────────────────────────────────────────────────
