@@ -24,14 +24,36 @@
 % \label become plain text instead of a broken link.
 \newcommand{\xref}[2]{\ifcsname r@#1\endcsname\hyperref[#1]{#2}\else #2\fi}
 
-% An image that cannot be found shows its file name in a box, with a warning,
-% instead of stopping the build.
+% An image wider than the line is scaled down to fit it (the ODD's
+% max-width: 100%); one that fits keeps its natural size, so a small
+% image is not blown up. An image that opens a paragraph allows for
+% the paragraph indent, so it does not stick out into the margin. An
+% image that cannot be found shows its file name in a box, with a
+% warning, instead of stopping the build.
 \makeatletter
+\newbox\opm@imagebox
+\newdimen\opm@imagewidth
 \let\opm@includegraphics\includegraphics
 \renewcommand{\includegraphics}[2][]{%
-  \IfFileExists{#2}{\opm@includegraphics[#1]{#2}}{%
+  % In vertical mode the image opens a paragraph, whose first line
+  % carries \parindent; mid-paragraph it gets a line of its own.
+  \ifvmode
+    \opm@imagewidth\linewidth
+    \advance\opm@imagewidth-\parindent
+  \else
+    \opm@imagewidth\linewidth
+  \fi
+  \leavevmode
+  \IfFileExists{#2}{%
+    \sbox\opm@imagebox{\opm@includegraphics[#1]{#2}}%
+    \ifdim\wd\opm@imagebox>\opm@imagewidth
+      \opm@includegraphics[width=\opm@imagewidth]{#2}%
+    \else
+      \box\opm@imagebox
+    \fi
+  }{%
     \fbox{\ttfamily\detokenize{#2}}%
-    \PackageWarning{opm}{Image #2 not found}}}
+    \PackageWarning{opm}{Image #2 not found}}}%
 \makeatother
 
 % A note set off with a heading, such as a DocBook <note>: "Note" when the title is

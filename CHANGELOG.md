@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- LaTeX output now scales a big image down to the line width; an image that fits keeps its natural size.
 - `opm transform -o` and `--preview` copy images using the references the run collects (the `images` list above) instead of parsing the output, so markdown and typst output get their images beside the output too
 - `opm transform -o` and `--preview` copy the images the document itself references (the `<img src>` of the generated HTML) next to the output file or the previewed page, at the relative path the HTML points to, looked up next to the source document and in a sibling `images/` directory — the same resolution `opm chunk` and EPUB output use. Before, only the template's `[transform.web] assets` were copied, so a transformed page kept references to images that were never written.
 - LaTeX to PDF with `lualatex` or `xelatex` reruns until the `.aux` and `.toc` files settle (at most four runs), so a table of contents several pages long no longer gives page numbers that are a page or two short

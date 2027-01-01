@@ -183,6 +183,63 @@ def test_tei_test_compiles_to_pdf(tmp_path: Path) -> None:
     assert compile_pdf(str(source), root=REPO / 'examples').startswith(b'%PDF')
 
 
+# ── images ───────────────────────────────────────────────────────────────────
+
+@pytest.mark.skipif(shutil.which('lualatex') is None, reason='lualatex is not installed')
+def test_an_image_wider_than_the_line_is_scaled_down_to_fit(tmp_path: Path) -> None:
+    """A graphic wider than \\linewidth must not stick out over the page edge.
+
+    The document shell scales such an image down to the line width (the ODD's
+    max-width: 100%); without that, it is set at its natural size and overflows
+    the page, which shows as an overfull hbox in the log.
+    """
+    import os
+    import subprocess
+
+    # 1024px wide, so about 14in at the 72dpi TeX assumes: far wider than the line.
+    image = REPO / 'examples' / 'docbook' / 'data' / 'doc' / 'home-explore.png'
+    xml = tmp_path / 'doc.xml'
+    xml.write_text(
+        f'<TEI {TEI}><teiHeader><fileDesc><titleStmt><title>Doc</title></titleStmt>'
+        f'</fileDesc></teiHeader><text><body><p>Text</p>'
+        f'<p><graphic url="{image}"/></p></body></text></TEI>',
+        encoding='utf-8',
+    )
+    project = Project.load(None, root=tmp_path)
+    source = project.transform(xml, mode='latex')
+    assert r'\includegraphics' in source
+    (tmp_path / 'document.tex').write_text(source, encoding='utf-8')
+    env = dict(os.environ)
+    env['TEXINPUTS'] = f'{tmp_path}{os.pathsep}{env.get("TEXINPUTS", "")}'
+    result = subprocess.run(
+        ['lualatex', '-interaction=nonstopmode', '-halt-on-error', 'document.tex'],
+        cwd=tmp_path, env=env, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout[-2000:]
+    log = (tmp_path / 'document.log').read_text(encoding='utf-8', errors='replace')
+    assert 'Overfull \\hbox' not in log
+
+
+def test_docbook_imagedata_width_reaches_the_latex_output(tmp_path: Path) -> None:
+    """The DocBook ODD's latex model for imagedata passes @width on, like its
+    other models do: ``width="512px"`` becomes ``width=384pt``."""
+    from opm.resources import packaged_odd
+
+    toml = tmp_path / 'opm.toml'
+    toml.write_text(f'[transform]\nodd = "{packaged_odd("docbook")}"\n', encoding='utf-8')
+    xml = tmp_path / 'guide.xml'
+    xml.write_text(
+        '<article xmlns="http://docbook.org/ns/docbook" version="5.0">'
+        '<info><title>Guide</title></info><section><title>One</title>'
+        '<para>Text</para><figure><title>Fig</title><mediaobject><imageobject>'
+        '<imagedata fileref="pic.png" width="512px"/>'
+        '</imageobject></mediaobject></figure></section></article>',
+        encoding='utf-8',
+    )
+    source = Project.load(toml).transform(xml, mode='latex')
+    assert r'\includegraphics[width=384pt]{pic.png}' in source
+
+
 @pytest.mark.skipif(shutil.which('lualatex') is None, reason='lualatex is not installed')
 def test_tei_test_compiles_to_tagged_pdf(tmp_path: Path) -> None:
     toml = tmp_path / 'opm.toml'
