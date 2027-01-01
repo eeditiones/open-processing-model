@@ -114,6 +114,34 @@ def resolve_image_sources(hrefs: Sequence[str], base_dir: Path | None) -> dict[s
     return resolved
 
 
+def copy_images(refs: Sequence[str], source_dir: Path | None, output_dir: Path) -> None:
+    """Copy the image urls a run emitted (see `run_transform`'s *images*) into *output_dir*.
+
+    Each ref goes to the same relative path in *output_dir*, looked up the way
+    [`resolve_image_sources`][opm.assets.resolve_image_sources] resolves it: next
+    to the source document, then in a sibling ``images/`` directory. Remote and
+    root-relative refs are left alone, as are paths that would land outside
+    *output_dir*, refs that cannot be found, and files already in place.
+    """
+    if source_dir is None:
+        return
+    hrefs: list[str] = []
+    for ref in refs:
+        parts = urlsplit(ref)
+        if not parts.path or parts.scheme or parts.netloc or ref.startswith('/'):
+            continue
+        href = unquote(parts.path)
+        if href not in hrefs:
+            hrefs.append(href)
+    out_root = output_dir.resolve()
+    for href, source in resolve_image_sources(hrefs, source_dir).items():
+        target = (output_dir / href).resolve()
+        if not target.is_relative_to(out_root) or target == source.resolve():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+
+
 def copy_referenced_images(
     html: str,
     source_dir: Path | None,
@@ -123,10 +151,10 @@ def copy_referenced_images(
     """Copy the local images *html* references into *output_dir*.
 
     An ``img/@src`` is written relative to the source document, so each image
-    goes to the same relative path in *output_dir*. Files are looked up the way
-    EPUB output resolves them: next to the source document, then in a sibling
-    ``images/`` directory. Remote and root-relative URLs are left alone, as are
-    paths that would land outside *output_dir* and images that cannot be found.
+    goes to the same relative path in *output_dir*. Remote and root-relative
+    URLs are left alone, as are paths that would land outside *output_dir* and
+    images that cannot be found; the copying itself is
+    [`copy_images`][opm.assets.copy_images].
 
     *copied* tracks the hrefs already handled, so a caller copying page by page
     (chunking) passes one set for the whole run and an image is looked up once,
@@ -139,7 +167,7 @@ def copy_referenced_images(
     except (etree.ParserError, ValueError):
         return
     seen = copied if copied is not None else set()
-    out_root = output_dir.resolve()
+    hrefs: list[str] = []
     for img in root.iter('img'):
         src = img.get('src') or ''
         parts = urlsplit(src)
@@ -149,11 +177,5 @@ def copy_referenced_images(
         if href in seen:
             continue
         seen.add(href)
-        source = resolve_image_sources([href], source_dir).get(href)
-        if source is None:
-            continue
-        target = (output_dir / href).resolve()
-        if not target.is_relative_to(out_root) or target == source.resolve():
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+        hrefs.append(href)
+    copy_images(hrefs, source_dir, output_dir)
