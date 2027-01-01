@@ -51,7 +51,11 @@ _CSS_TO_TYPST_WRAPPERS = [
     ('font-weight', 'bold', 'strong'),
     ('font-style', 'italic', 'emph'),
     ('font-style', 'oblique', 'emph'),
+    ('font-variant', 'small-caps', 'smallcaps'),
     ('text-decoration', 'line-through', 'strike'),
+    ('text-decoration', 'underline', 'underline'),
+    ('vertical-align', 'super', 'super'),
+    ('vertical-align', 'sub', 'sub'),
 ]
 
 

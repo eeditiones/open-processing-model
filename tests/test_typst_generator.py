@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from opm.odd_compiler.typst_generator import (
     collect_odd_generated_typst,
     css_body_to_typst_function,
@@ -52,6 +54,22 @@ def test_css_body_to_typst_function_content_before() -> None:
 def test_css_body_to_typst_function_bold() -> None:
     fn = css_body_to_typst_function('simple_bold', 'font-weight: bold;')
     assert 'strong(body)' in fn
+
+
+@pytest.mark.parametrize(
+    ('css', 'expected'),
+    [
+        ('font-weight: 600;', 'strong(body)'),
+        ('font-variant: small-caps;', 'smallcaps(body)'),
+        ('text-decoration: underline;', 'underline(body)'),
+        ('text-decoration: underline line-through;', 'underline(strike(body))'),
+        ('vertical-align: super;', 'super(body)'),
+        ('vertical-align: sub;', 'sub(body)'),
+        ('vertical-align: top;', 'body'),
+    ],
+)
+def test_css_property_maps_to_typst_function(css: str, expected: str) -> None:
+    assert css_body_to_typst_function('styled', css) == f'#let styled(body) = {expected}\n'
 
 
 def test_collect_odd_generated_typst_skips_models_without_rendition() -> None:

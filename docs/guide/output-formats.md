@@ -246,7 +246,23 @@ Mind these points:
 
 Renditions defined in the ODD itself (`tei-*` and `simple_*` classes) do not use
 this dictionary: the ODD compiler emits a Typst function for each of them, and
-those are called directly.
+those are called directly. The following CSS properties are translated:
+
+| CSS | Typst |
+|---|---|
+| `font-weight: bold` (or 600 and above) | `strong` |
+| `font-style: italic` or `oblique` | `emph` |
+| `font-variant: small-caps` | `smallcaps` |
+| `text-decoration: underline` | `underline` |
+| `text-decoration: line-through` | `strike` |
+| `vertical-align: super` | `super` |
+| `vertical-align: sub` | `sub` |
+| `color: red` or `#a0b1c2` | `text(fill: …)` |
+| `font-size: small`, `1.2em`, `120%` or `11pt` | `text(size: …)` |
+
+Small capitals only appear if the font provides them.
+
+Text content provided in the scopes `before` or `after` will be output as well.
 
 ### Writing Typst directly
 

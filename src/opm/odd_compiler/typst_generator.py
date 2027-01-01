@@ -119,14 +119,23 @@ def _wrap_typst_styling(expr: str, props: dict[str, str]) -> str:
     """Wrap *expr* (Typst identifier ``body``) with styling from CSS properties."""
     result = expr
     fw = props.get('font-weight', '').lower()
-    if 'bold' in fw or fw in ('700', '800', '900'):
+    if 'bold' in fw or fw in ('600', '700', '800', '900'):
         result = f'strong({result})'
     fs = props.get('font-style', '').lower()
-    if 'italic' in fs or fs == 'oblique':
+    if 'italic' in fs or 'oblique' in fs:
         result = f'emph({result})'
+    if 'small-caps' in props.get('font-variant', '').lower():
+        result = f'smallcaps({result})'
     td = props.get('text-decoration', '').lower()
     if 'line-through' in td:
         result = f'strike({result})'
+    if 'underline' in td:
+        result = f'underline({result})'
+    valign = props.get('vertical-align', '').strip().lower()
+    if valign == 'super':
+        result = f'super({result})'
+    elif valign == 'sub':
+        result = f'sub({result})'
     color = props.get('color', '').strip()
     size = _css_font_size_to_typst(props.get('font-size', ''))
     # One text() call carries both, so a rendition setting colour and size does
