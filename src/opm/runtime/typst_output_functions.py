@@ -292,6 +292,16 @@ def _typst_string_literal(value: str) -> str:
     return f'"{escaped}"'
 
 
+def _align_typst_classes(config: dict, cls: list, inner: str) -> str:
+    """Wrap *inner*, text on lines of its own, in the alignment its ODD renditions set."""
+    defined = _get_typst_functions(config)
+    for name in _typst_wrap_class_names(cls, defined):
+        fn = typst_ident_from_class(name) + '_block'
+        if name.startswith(('tei-', 'simple_')) and fn in defined:
+            inner = f'#{fn}[{inner}]'
+    return inner
+
+
 def _wrap_typst_classes(config: dict, cls: list, inner: str) -> str:
     """Wrap *inner* in Typst functions for ODD renditions and ``@cssClass`` names."""
     defined = _get_typst_functions(config)
@@ -436,6 +446,7 @@ class TypstOutputFunctions(ProcessingModelFunctions):
         else:
             config.apply_children(config, node, content, body)
         text = _wrap_typst_classes(config, cls, _join_buf(body))
+        text = _align_typst_classes(config, cls, text)
         out: list = []
         ind = config.indent
         if ind:
@@ -455,6 +466,7 @@ class TypstOutputFunctions(ProcessingModelFunctions):
         body: list = []
         config.apply_children(config, node, content, body)
         text = _wrap_typst_classes(config, cls, _join_buf(body))
+        text = _align_typst_classes(config, cls, text)
         out: list = []
         if node.getprevious() is not None:
             out.append('\n')
@@ -476,7 +488,11 @@ class TypstOutputFunctions(ProcessingModelFunctions):
         body: list = []
         config.apply_children(config, node, content, body)
         text = _wrap_typst_classes(config, cls, _join_buf(body))
-        return ['\n', config.indent, hashes, ' ', text, '\n\n']
+        line = f'{config.indent}{hashes} {text}'
+        aligned = _align_typst_classes(config, cls, f'\n{line}\n')
+        if aligned != f'\n{line}\n':
+            line = aligned
+        return ['\n', line, '\n\n']
 
     def section(self, config, node, cls, content) -> PMResult:
         return self.block(config, node, cls, content)

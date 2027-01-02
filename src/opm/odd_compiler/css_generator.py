@@ -38,6 +38,22 @@ def _model_ordinal(spec_el, model_el) -> int:
     return 1
 
 
+#: Behaviours whose output stands on lines of its own, so ``text-align`` applies.
+ALIGNED_BEHAVIOURS = frozenset({'block', 'paragraph', 'heading'})
+
+
+def css_text_align(props: dict[str, str]) -> str | None:
+    """The ``text-align`` of *props* if it is one the Typst and LaTeX outputs translate."""
+    value = props.get('text-align', '').strip().lower()
+    return value if value in ('left', 'center', 'right', 'justify') else None
+
+
+def css_is_monospace(props: dict[str, str]) -> bool:
+    """Whether ``font-family`` names the generic ``monospace``, alone or as a fallback."""
+    families = props.get('font-family', '').lower().split(',')
+    return 'monospace' in (family.strip() for family in families)
+
+
 def _normalize_css_body(text: str) -> str:
     return ' '.join(text.split())
 

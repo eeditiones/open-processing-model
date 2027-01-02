@@ -115,30 +115,38 @@ def _macros(config) -> dict[str, str]:
     return config.latex_macros
 
 
-def _class_macros(config, cls: list) -> list[str]:
-    """The rendition macros for *cls*, innermost first: the model's, then ``simple:``."""
+def _class_macros(config, cls: list, block: bool = False) -> list[str]:
+    """The rendition macros for *cls*, innermost first: the model's, then ``simple:``.
+
+    For a *block*, those that align its text follow, as they end the paragraph.
+    """
     defined = _macros(config)
     model: list[str] = []
     simple: list[str] = []
+    aligning: list[str] = []
     seen: set[str] = set()
     for item in cls:
         if not item:
             continue
         for name in str(item).split():
-            if name in seen or name not in defined:
+            if name in seen:
                 continue
             seen.add(name)
+            if block and f'{name}@block' in defined:
+                aligning.append(defined[f'{name}@block'])
+            if name not in defined:
+                continue
             (simple if name.startswith('simple_') else model).append(defined[name])
-    return model + simple
+    return model + simple + aligning
 
 
-def _wrap(config, cls: list, text: str) -> str:
+def _wrap(config, cls: list, text: str, block: bool = False) -> str:
     """Wrap *text* in the rendition macros for *cls*.
 
     Commands like ``\\textbf`` cannot span paragraphs, so text of several
     paragraphs is wrapped paragraph by paragraph; environments are left alone.
     """
-    macros = _class_macros(config, cls)
+    macros = _class_macros(config, cls, block)
     if not macros:
         return text
     if not text.strip():
@@ -182,6 +190,29 @@ def _split_paragraphs(text: str) -> list[str]:
             start = m.end()
     parts.append(text[start:])
     return parts
+
+
+_NOTE_COMMAND_RE = re.compile(r'\\(?:footnote[A-Za-z]*|labellednote|marginnote)(?=\{)')
+_BRACE_RE = re.compile(r'\\.|[{}]', re.DOTALL)
+
+
+def _without_notes(text: str) -> str:
+    """*text* without its note commands and their arguments."""
+    kept: list[str] = []
+    pos = 0
+    while m := _NOTE_COMMAND_RE.search(text, pos):
+        kept.append(text[pos:m.start()])
+        pos = m.end()
+        while text[pos:pos + 1] == '{':
+            depth = 0
+            for brace in _BRACE_RE.finditer(text, pos):
+                depth += {'{': 1, '}': -1}.get(brace.group(0), 0)
+                if depth == 0:
+                    break
+            else:
+                return text
+            pos = brace.end()
+    return ''.join(kept) + text[pos:]
 
 
 def _wrap_one(macros: list[str], text: str) -> str:
@@ -277,11 +308,11 @@ class LatexOutputFunctions(ProcessingModelFunctions):
             apply_children_without_normalization(config, node, content, body)
         else:
             config.apply_children(config, node, content, body)
-        text = _wrap(config, cls, _join_buf(body).strip())
+        text = _wrap(config, cls, _join_buf(body).strip(), block=True)
         return [text, '\n\n'] if text else []
 
     def paragraph(self, config, node, cls, content) -> PMResult:
-        text = _wrap(config, cls, _render(config, node, content).strip())
+        text = _wrap(config, cls, _render(config, node, content).strip(), block=True)
         return ['\n', text, '\n\n'] if text else []
 
     def heading(self, config, node, cls, content, level) -> PMResult:
@@ -290,10 +321,17 @@ class LatexOutputFunctions(ProcessingModelFunctions):
         except ValueError:
             lvl = 1
         command = _SECTIONING[max(1, min(len(_SECTIONING), lvl)) - 1]
-        text = _wrap(config, cls, _render(config, node, content).strip())
+        rendered = _render(config, node, content).strip()
+        text = _wrap(config, cls, rendered)
+        aligned = _wrap(config, cls, rendered, block=True)
+        short = _without_notes(text)
+        if aligned != short:
+            # The table of contents and running heads take a title without
+            # alignment and notes, which would stop LaTeX there.
+            command += f'[{{{short}}}]'
         label = latex_label(_heading_label(node))
         tail = f'\\label{{{label}}}' if label else ''
-        return [f'\n\n\\{command}{{{text}}}{tail}\n\n']
+        return [f'\n\n\\{command}{{{aligned}}}{tail}\n\n']
 
     def section(self, config, node, cls, content) -> PMResult:
         return [_render(config, node, content), '\n\n']

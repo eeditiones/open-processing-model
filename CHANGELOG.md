@@ -13,7 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- extend typst output mode to accept the same CSS properties as LaTeX: small capitals, underline, super- and subscript, and a font weight of 600
+- extend typst output mode to accept the same CSS properties as LaTeX: small capitals, underline, super- and subscript, and a font weight of 600; add `text-align`, `font-family:monospace`, `letter-spacing` and `text-transform`
 - `Project.transform`, `transform_file` and `run_transform` accept an `images` list that the run fills with the image urls its `graphic` behaviours emit, as written in the output — each once, in order of first use. Callers that render the output themselves (a browser preview, say) can resolve the references without parsing it
 - `opm iiif` writes a IIIF manifest of the page images for every document of a collection, in version 2 or 3 of the IIIF Presentation API (version 3 by default). The new `[iiif]` table names the image server and, as XPath expressions, the pages, images, labels and metadata. It replaces the script of the Shakespeare example
 - `[[transform.odd_rules]]`: choose the ODD per document, by an XPath test on the document (`when`), a glob on its path (`path`), or both. `[[transform.<type>.odd_rules]]` does it for one output type; `opm transform`, `opm chunk` and `opm index` all follow the rules, and a `[[chunking]]` run may set `odd_rules` of its own
@@ -30,6 +30,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A heading containing a footnote no longer stops the LaTeX build: the table of contents and running heads take the title without the note
 - LaTeX output now scales a big image down to the line width; an image that fits keeps its natural size.
 - `opm transform -o` and `--preview` copy images using the references the run collects (the `images` list above) instead of parsing the output, so markdown and typst output get their images beside the output too
 - `opm transform -o` and `--preview` copy the images the document itself references (the `<img src>` of the generated HTML) next to the output file or the previewed page, at the relative path the HTML points to, looked up next to the source document and in a sibling `images/` directory — the same resolution `opm chunk` and EPUB output use. Before, only the template's `[transform.web] assets` were copied, so a transformed page kept references to images that were never written.

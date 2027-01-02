@@ -110,8 +110,8 @@
                     </attList>
                     <model output="typst" predicate="contains(@rend, 'rightJustified')" behaviour="block" cssClass="stage-right"/>
                     <model output="typst" behaviour="block" cssClass="stage-center">
-                        <desc>The Folger centres entrances and exits; text-align has no
-                            Typst equivalent in the generator, so the class carries it.</desc>
+                        <desc>The Folger centres entrances and exits; the Typst
+                            template defines the class.</desc>
                     </model>
                     <model predicate="contains(@rend, 'rightJustified')" behaviour="block">
             <outputRendition xml:space="preserve">

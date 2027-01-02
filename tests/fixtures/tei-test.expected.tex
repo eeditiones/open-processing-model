@@ -173,17 +173,22 @@
 
 % Styles from the ODD: one macro per styled element.
 \newcommand{\rendBold}[1]{\textbf{#1}}                    % rendition bold
+\NewDocumentCommand{\rendCentre}{+m}{{\centering #1\par}}  % rendition centre
 \newcommand{\rendDoublestrikethrough}[1]{\textcolor{red}{\sout{#1}}}  % rendition doublestrikethrough
 \newcommand{\rendDoubleunderline}[1]{\textcolor{red}{\uline{#1}}}  % rendition doubleunderline
 \newcommand{\rendDropcap}[1]{{\fontsize{6em}{7.2em}\selectfont \textcolor[HTML]{CC0000}{\textbf{#1}}}}  % rendition dropcap
 \newcommand{\rendFloat}[1]{{\small #1}}                   % rendition float
 \newcommand{\rendItalic}[1]{\textit{#1}}                  % rendition italic
 \newcommand{\rendLarger}[1]{{\large #1}}                  % rendition larger
+\NewDocumentCommand{\rendLeft}{+m}{{\raggedright #1\par}}  % rendition left
+\newcommand{\rendLiteral}[1]{\texttt{#1}}                 % rendition literal
+\NewDocumentCommand{\rendRight}{+m}{{\raggedleft #1\par}}  % rendition right
 \newcommand{\rendSmallcaps}[1]{\textsc{#1}}               % rendition smallcaps
 \newcommand{\rendSmaller}[1]{{\small #1}}                 % rendition smaller
 \newcommand{\rendStrikethrough}[1]{\sout{#1}}             % rendition strikethrough
 \newcommand{\rendSubscript}[1]{{\small #1}}               % rendition subscript
 \newcommand{\rendSuperscript}[1]{{\small \textsuperscript{#1}}}  % rendition superscript
+\newcommand{\rendTypewriter}[1]{\texttt{#1}}              % rendition typewriter
 \newcommand{\rendUnderline}[1]{\uline{#1}}                % rendition underline
 \newcommand{\rendWavyunderline}[1]{\uline{#1}}            % rendition wavyunderline
 \newcommand{\corr}[1]{[#1]}                               % <corr>

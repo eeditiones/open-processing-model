@@ -12,9 +12,12 @@ from lxml import etree
 from opm.runtime.output_functions import XML_ID
 
 from .css_generator import (
+    ALIGNED_BEHAVIOURS,
     _collect_tagsdecl_renditions,
     _model_ordinal,
     _normalize_css_body,
+    css_is_monospace,
+    css_text_align,
     _sanitize_ident,
 )
 from .codegen import reachable_models
@@ -115,9 +118,20 @@ def _css_color_to_typst(css_color: str) -> str | None:
     return None
 
 
+def _css_letter_spacing_to_typst(value: str) -> str | None:
+    """Map a CSS letter-spacing in ``em`` or ``pt`` to a Typst length, or None."""
+    m = re.fullmatch(r'(-?\d*\.?\d+)(em|pt)', value.strip().lower())
+    return f'{float(m.group(1)):g}{m.group(2)}' if m and float(m.group(1)) else None
+
+
 def _wrap_typst_styling(expr: str, props: dict[str, str]) -> str:
     """Wrap *expr* (Typst identifier ``body``) with styling from CSS properties."""
     result = expr
+    transform = props.get('text-transform', '').strip().lower()
+    if transform == 'uppercase':
+        result = f'upper({result})'
+    elif transform == 'lowercase':
+        result = f'lower({result})'
     fw = props.get('font-weight', '').lower()
     if 'bold' in fw or fw in ('600', '700', '800', '900'):
         result = f'strong({result})'
@@ -138,9 +152,15 @@ def _wrap_typst_styling(expr: str, props: dict[str, str]) -> str:
         result = f'sub({result})'
     color = props.get('color', '').strip()
     size = _css_font_size_to_typst(props.get('font-size', ''))
-    # One text() call carries both, so a rendition setting colour and size does
-    # not nest two wrappers.
+    # One text() call carries them all, so a rendition setting colour and size
+    # does not nest two wrappers.
     text_args = []
+    if css_is_monospace(props):
+        # The monospaced font that comes with Typst itself.
+        text_args.append('font: "DejaVu Sans Mono"')
+    spacing = _css_letter_spacing_to_typst(props.get('letter-spacing', ''))
+    if spacing:
+        text_args.append(f'tracking: {spacing}')
     if size:
         text_args.append(f'size: {size}')
     if color:
@@ -150,6 +170,25 @@ def _wrap_typst_styling(expr: str, props: dict[str, str]) -> str:
     if text_args:
         result = f'text({", ".join(text_args)})[#{result}]'
     return result
+
+
+def css_text_align_to_typst(renditions: list[tuple[str, str | None]]) -> str | None:
+    """The body of a function aligning the paragraphs and headings in ``body``, or None.
+
+    It is a function of its own, as only content on separate lines is aligned.
+    The ``set`` rules reach a heading without becoming part of its text, which
+    Typst repeats in the table of contents.
+    """
+    props: dict[str, str] = {}
+    for css_body, _scope in renditions:
+        props.update(_parse_css_properties(css_body))
+    align = css_text_align(props)
+    if align is None:
+        return None
+    if align == 'justify':
+        return '{ set par(justify: true); body }'
+    # A template may justify all text, which would stretch the lines again.
+    return f'{{ set align({align}); set par(justify: false); body }}'
 
 
 def renditions_to_typst_expr(renditions: list[tuple[str, str | None]]) -> str:
@@ -202,6 +241,10 @@ def collect_odd_generated_typst(
         fn_name = typst_ident_from_class(f'simple_{rid}')
         fn_names.add(fn_name)
         chunks.append(css_body_to_typst_function(fn_name, body))
+        aligned = css_text_align_to_typst([(body, None)])
+        if aligned:
+            fn_names.add(f'{fn_name}_block')
+            chunks.append(f'#let {fn_name}_block(body) = {aligned}\n')
 
     chunks.append('')
     chunks.append('// Model rendition functions')
@@ -227,6 +270,10 @@ def collect_odd_generated_typst(
             if rend_pairs:
                 model_exprs[fn_name] = renditions_to_typst_expr(rend_pairs)
                 fn_names.add(fn_name)
+                aligned = css_text_align_to_typst(rend_pairs)
+                if aligned and model_el.get('behaviour') in ALIGNED_BEHAVIOURS:
+                    model_exprs[f'{fn_name}_block'] = aligned
+                    fn_names.add(f'{fn_name}_block')
 
     for fn_name in sorted(model_exprs):
         chunks.append(f'#let {fn_name}(body) = {model_exprs[fn_name]}\n')

@@ -7,6 +7,8 @@ import pytest
 from opm.odd_compiler.typst_generator import (
     collect_odd_generated_typst,
     css_body_to_typst_function,
+    css_text_align_to_typst,
+    renditions_to_typst_expr,
     typst_ident_from_class,
 )
 from opm.resources import packaged_odd
@@ -66,10 +68,23 @@ def test_css_body_to_typst_function_bold() -> None:
         ('vertical-align: super;', 'super(body)'),
         ('vertical-align: sub;', 'sub(body)'),
         ('vertical-align: top;', 'body'),
+        ('text-transform: uppercase;', 'upper(body)'),
+        ('font-family: Courier, monospace;', 'text(font: "DejaVu Sans Mono")[#body]'),
+        ('font-family: cursive;', 'body'),
+        ('letter-spacing: 0.5em;', 'text(tracking: 0.5em)[#body]'),
+        ('letter-spacing: normal;', 'body'),
+        ('text-align: center;', 'body'),
     ],
 )
 def test_css_property_maps_to_typst_function(css: str, expected: str) -> None:
     assert css_body_to_typst_function('styled', css) == f'#let styled(body) = {expected}\n'
+
+
+def test_text_align_is_a_function_of_its_own() -> None:
+    css = [('font-style: italic; text-align: center;', None)]
+    assert renditions_to_typst_expr(css) == 'emph(body)'
+    assert css_text_align_to_typst(css) == '{ set align(center); set par(justify: false); body }'
+    assert css_text_align_to_typst([('color: red;', None)]) is None
 
 
 def test_collect_odd_generated_typst_skips_models_without_rendition() -> None:

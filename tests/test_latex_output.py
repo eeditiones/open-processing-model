@@ -94,6 +94,25 @@ def test_untranslatable_css_gives_no_macro() -> None:
     assert renditions_to_latex([('display: block; margin-left: 2em', None)]) is None
 
 
+def test_monospace() -> None:
+    assert renditions_to_latex([('font-family: monospace', None)]) == r'\texttt{#1}'
+    assert renditions_to_latex([('letter-spacing: 0.5em', None)]) is None
+
+
+def test_text_align_applies_to_blocks_only() -> None:
+    css = [('font-style: italic; text-align: center', None)]
+    assert renditions_to_latex(css) == r'\textit{#1}'
+    assert renditions_to_latex(css, aligned=True) == r'{\centering \textit{#1}\par}'
+    assert renditions_to_latex([('text-align: justify', None)], aligned=True) is None
+
+
+def test_alignment_goes_outside_other_macros_of_a_block() -> None:
+    config = RenderContext(latex_macros={'tei-stage1@block': 'stage', 'simple_underline': 'rendU'})
+    cls = ['tei-stage1', 'simple_underline']
+    assert _wrap(config, cls, 'Exit', block=True) == r'\stage{\rendU{Exit}}'
+    assert _wrap(config, cls, 'Exit') == r'\rendU{Exit}'
+
+
 def test_colours_and_sizes() -> None:
     assert css_color_to_latex('grey') == '{gray}'
     assert css_color_to_latex('#c00') == '[HTML]{CC0000}'
@@ -151,6 +170,20 @@ def test_tidy_drops_newline_after_leading_sourcepage() -> None:
 def test_headings_paragraphs_and_labels(tmp_path: Path) -> None:
     out = _latex(tmp_path, '<div xml:id="intro"><head>Einleitung</head><p>Text.</p></div>')
     assert '\\section{Einleitung}\\label{intro}\n\nText.\n' in out
+
+
+def test_aligned_heading_keeps_alignment_out_of_the_contents(tmp_path: Path) -> None:
+    out = _latex(tmp_path, '<div><head rend="simple_centre">Titel</head><p>Text.</p></div>')
+    assert '\\section[{Titel}]{\\rendCentre{Titel}}' in out
+
+
+def test_heading_keeps_notes_out_of_the_contents(tmp_path: Path) -> None:
+    out = _latex(
+        tmp_path,
+        '<div><head>Titel<note place="foot">A {<hi rend="bold">b</hi></note>, Teil'
+        '<note place="foot" n="a">Variante</note></head><p>Text.</p></div>',
+    )
+    assert '\\section[{Titel, Teil}]{Titel\\footnote{' in out
 
 
 def test_footnotes_and_labelled_notes(tmp_path: Path) -> None:

@@ -259,7 +259,14 @@ those are called directly. The following CSS properties are translated:
 | `vertical-align: sub` | `sub` |
 | `color: red` or `#a0b1c2` | `text(fill: …)` |
 | `font-size: small`, `1.2em`, `120%` or `11pt` | `text(size: …)` |
+| `font-family: monospace` | `text(font: "DejaVu Sans Mono")` |
+| `letter-spacing: 0.1em` or `1pt` | `text(tracking: 0.1em)` |
+| `text-transform: uppercase` or `lowercase` | `upper`, `lower` |
+| `text-align: left`, `center` or `right` | `set align(…)` |
+| `text-align: justify` | `set par(justify: true)` |
 
+`text-align` only takes effect on models with the behaviour `block`, `paragraph` or
+`heading`.
 Small capitals only appear if the font provides them.
 
 Text content provided in the scopes `before` or `after` will be output as well.
@@ -449,6 +456,16 @@ The following CSS properties will be mapped to the corresponding LaTeX counterpa
 | `color: #a0b1c2` | `\textcolor[HTML]{A0B1C2}{…}` |
 | `font-size: small`, `large`, `x-large` … | `\small`, `\large`, `\Large` … |
 | `font-size: 1.2em`, `120%` or `11pt` | `\fontsize{1.2em}{1.44em}\selectfont` |
+| `font-family: monospace` | `\texttt{…}` |
+| `text-align: left`, `center` or `right` | `\raggedright`, `\centering`, `\raggedleft` |
+
+`text-align` only takes effect on models with the behaviour `block`, `paragraph` or
+`heading`.
+Justified text is LaTeX's default, so `justify` is not translated.
+`letter-spacing` is not supported, because it only works with fonts the template
+selects through `fontspec`.
+`text-transform` is not supported, because LaTeX's `\MakeUppercase` fails on text
+containing footnotes or colours.
 
 Colours can be hex values or names the `xcolor` package knows, such as
 `red`, `blue`, `gray` or `teal`.

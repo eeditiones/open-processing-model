@@ -4,11 +4,12 @@
 """LaTeX macros for an ODD's renditions.
 
 Each styled model and each ``tagsDecl`` rendition becomes one
-``\\newcommand`` in the document preamble, named after the element it styles
+command in the document preamble, named after the element it styles
 (``\\persName``) so the generated LaTeX stays readable. Only inline styling
 that LaTeX expresses with a standard command is translated: bold, italic, small
-capitals, underline, strike-through, super- and subscript, colour, font size
-and ``content`` before or after. A rendition with nothing translatable gets no
+capitals, underline, strike-through, super- and subscript, monospaced
+text, colour, font size and ``content`` before or after, plus the alignment of
+blocks, paragraphs and headings. A rendition with nothing translatable gets no
 macro at all, and its elements are output without a wrapper.
 """
 
@@ -20,9 +21,12 @@ from importlib import resources
 
 from .codegen import reachable_models
 from .css_generator import (
+    ALIGNED_BEHAVIOURS,
     _collect_tagsdecl_renditions,
     _model_ordinal,
     _normalize_css_body,
+    css_is_monospace,
+    css_text_align,
 )
 from .parse_odd import ParsedOdd, iter_element_specs
 
@@ -161,10 +165,25 @@ def css_color_to_latex(css_color: str) -> str | None:
     return '[HTML]{' + hex_.upper() + '}'
 
 
-def renditions_to_latex(renditions: list[tuple[str, str | None]]) -> str | None:
+_ALIGNMENTS = {'left': r'\raggedright', 'center': r'\centering', 'right': r'\raggedleft'}
+
+
+def css_text_align_to_latex(props: dict[str, str]) -> str | None:
+    """The command for a ``text-align``; none for ``justify``, which is LaTeX's default."""
+    return _ALIGNMENTS.get(css_text_align(props) or '')
+
+
+def _align_latex(command: str, body: str) -> str:
+    # The alignment takes effect where the paragraph ends, so \par has to come
+    # before the group closes.
+    return rf'{{{command} {body}\par}}'
+
+
+def renditions_to_latex(renditions: list[tuple[str, str | None]], aligned: bool = False) -> str | None:
     """The body of a one-argument macro for *renditions*, or ``None`` when none applies.
 
     *renditions* are ``(css_body, scope)`` pairs; ``#1`` stands for the content.
+    ``text-align`` only counts when *aligned* is set, for a paragraph of its own.
     """
     # Imported here: the runtime imports the compiler's helpers, not the other way.
     from opm.runtime.latex_output_functions import escape_latex_text  # noqa: PLC0415
@@ -180,6 +199,8 @@ def renditions_to_latex(renditions: list[tuple[str, str | None]]) -> str | None:
     body = ''.join(before) + '#1' + ''.join(after)
     styled = bool(before or after)
 
+    if css_is_monospace(props):
+        body, styled = rf'\texttt{{{body}}}', True
     weight = props.get('font-weight', '').lower()
     if 'bold' in weight or weight in ('600', '700', '800', '900'):
         body, styled = rf'\textbf{{{body}}}', True
@@ -204,6 +225,9 @@ def renditions_to_latex(renditions: list[tuple[str, str | None]]) -> str | None:
     size = css_font_size_to_latex(props.get('font-size', ''))
     if size:
         body, styled = f'{{{size} {body}}}', True
+    alignment = css_text_align_to_latex(props) if aligned else None
+    if alignment:
+        body, styled = _align_latex(alignment, body), True
     return body if styled else None
 
 
@@ -215,9 +239,12 @@ def collect_odd_generated_latex(
 
     Returns ``(preamble, macros)`` where *macros* maps a dispatch class
     (``tei-persName1``, ``simple_italic``) to its macro name (``persName``).
-    The runtime wraps an element's content only in macros listed there.
+    The runtime wraps an element's content only in macros listed there. A class
+    ending in ``@block`` is a macro that aligns its content, used for blocks,
+    paragraphs and headings only and placed outside all others.
     """
     defs: list[tuple[str, str, str]] = []  # (macro, body, comment)
+    aligning: set[str] = set()
     macros: dict[str, str] = {}
     used: set[str] = set()
 
@@ -231,13 +258,19 @@ def collect_odd_generated_latex(
 
     simple_rules, _sources = _collect_tagsdecl_renditions(parsed)
     for rid, css in simple_rules.items():
-        body = renditions_to_latex([(css, None)])
-        if body is None:
-            continue
         rend = _camel(rid)
-        name = claim('rend' + rend[:1].upper() + rend[1:])
-        macros[f'simple_{rid}'] = name
-        defs.append((name, body, f'rendition {rid}'))
+        base = 'rend' + rend[:1].upper() + rend[1:]
+        body = renditions_to_latex([(css, None)])
+        if body is not None:
+            name = claim(base)
+            macros[f'simple_{rid}'] = name
+            defs.append((name, body, f'rendition {rid}'))
+        alignment = css_text_align_to_latex(_parse_css_properties(css))
+        if alignment:
+            name = claim(base if body is None else base + 'Align')
+            macros[f'simple_{rid}@block'] = name
+            aligning.add(name)
+            defs.append((name, _align_latex(alignment, '#1'), f'rendition {rid}'))
 
     for spec in iter_element_specs(parsed):
         ident = spec.get('ident')
@@ -252,11 +285,15 @@ def collect_odd_generated_latex(
             ]
             if not pairs:
                 continue
-            latex = renditions_to_latex(pairs)
+            aligned = model_el.get('behaviour') in ALIGNED_BEHAVIOURS
+            latex = renditions_to_latex(pairs, aligned)
             if latex is None:
                 continue
             name = claim(base)
             cls = f'tei-{ident.replace(":", "_")}{_model_ordinal(spec, model_el)}'
+            if aligned and latex != renditions_to_latex(pairs):
+                cls += '@block'
+                aligning.add(name)
             macros[cls] = name
             predicate = model_el.get('predicate')
             comment = f'<{ident}>' + (f' where {predicate}' if predicate else '')
@@ -265,7 +302,15 @@ def collect_odd_generated_latex(
     if not defs:
         return '', {}
     lines = ['% Styles from the ODD: one macro per styled element.']
-    definitions = [(rf'\newcommand{{\{name}}}[1]{{{body}}}', comment) for name, body, comment in defs]
+    definitions = []
+    for name, body, comment in defs:
+        if name in aligning:
+            # Protected, unlike \newcommand: inside a heading, the \par must not
+            # get into the table of contents or the PDF bookmarks.
+            definition = rf'\NewDocumentCommand{{\{name}}}{{+m}}{{{body}}}'
+        else:
+            definition = rf'\newcommand{{\{name}}}[1]{{{body}}}'
+        definitions.append((definition, comment))
     # Comments line up in one column, unless a long definition pushes its own out.
     width = min(max(len(d) for d, _ in definitions), 56)
     for definition, comment in definitions:

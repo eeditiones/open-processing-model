@@ -61,6 +61,19 @@ def test_wrap_typst_classes_output_rendition_and_css_class() -> None:
     assert wrapped == '#opm-css("customEmph")[#tei_emphasis1[text]]'
 
 
+def test_alignment_is_wrapped_around_the_whole_heading() -> None:
+    config = RenderContext(
+        typst_functions=frozenset({'simple_centre', 'simple_centre_block'}),
+        apply_children=lambda config, node, content, out: out.append('Title'),
+    )
+    node = etree.fromstring('<head/>')
+    functions = TypstOutputFunctions()
+    assert ''.join(functions.heading(config, node, ['simple_centre'], node, 1)) == (
+        '\n#simple_centre_block[\n= #simple_centre[Title]\n]\n\n'
+    )
+    assert ''.join(functions.inline(config, node, ['simple_centre'], node)) == '#simple_centre[Title]'
+
+
 def test_wrap_typst_classes_skips_undefined_renditions() -> None:
     inner = 'hello'
     config = RenderContext(typst_functions=frozenset({'tei_del1'}))
